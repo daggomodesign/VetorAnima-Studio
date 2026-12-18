@@ -10,7 +10,7 @@ jobs:
       - name: Reconstruir arquivo original
         shell: bash
         run: |
-          if [ "$(find .upload-parts -type f 2>/dev/null | wc -l)" -ne 8 ]; then exit 0; fi
+          if [ "$(find .upload-parts -type f 2>/dev/null | wc -l)" -ne 16 ]; then exit 0; fi
           python3 -c "import base64,zlib,pathlib,zipfile; p=pathlib.Path('.upload-parts'); data=''.join(x.read_text() for x in sorted(p.iterdir())); out=pathlib.Path('VetorAnima-Studio.zip'); out.write_bytes(zlib.decompress(base64.b64decode(data))); zipfile.ZipFile(out).extractall('.')"
           rm -rf .upload-parts
           git config user.name 'github-actions[bot]'
