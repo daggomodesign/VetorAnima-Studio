@@ -46,7 +46,7 @@ export default function Manager() {
         <IBtn icon="bug" label={t('Diagnóstico')} onClick={() => S.openDialog('diag')} />
         <IBtn icon="settings" label={t('Preferências')} onClick={() => S.openDialog('settings')} />
       </div>
-      <div className="bar" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
+      <div className="bar" style={{ flexWrap: 'wrap', padding: '4px var(--gap)' }}>
         {([['projects', 'Projetos', 'folder'], ['templates', 'Modelos', 'template'], ['library', 'Biblioteca', 'lib']] as const).map(([id, l, ic]) => <button key={id} className={`btn ${tab === id ? 'pri' : ''}`} onClick={() => setTab(id)}><Ic n={ic} s={16} />{t(l)}</button>)}
         <span className="flex-1" />
         <Btn pri icon="plus" onClick={() => S.openDialog('new')}>{t('Novo projeto')}</Btn>

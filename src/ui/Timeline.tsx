@@ -35,11 +35,11 @@ export function Transport() {
       <IBtn icon="stepF" label={t('Quadro seguinte (→)')} onClick={() => stepTo(S.frame + 1)} sm />
       <IBtn icon="toEnd" label={t('Fim (End)')} onClick={() => stepTo(S.range ? S.range[1] : shot.dur - 1)} sm />
       <IBtn icon={S.loopMode === 'pingpong' ? 'pingpong' : 'loop'} label={t('Modo de repetição: ') + ({ once: t('uma vez'), loop: t('loop'), pingpong: t('ping-pong') }[S.loopMode])} on={S.loopMode !== 'once'} onClick={() => a.set({ loopMode: S.loopMode === 'once' ? 'loop' : S.loopMode === 'loop' ? 'pingpong' : 'once' })} sm />
-      <div className="row" style={{ gap: 2 }}>
+      <div className="row" style={{ gap: 2, flex: 'none', whiteSpace: 'nowrap' }}>
         <input className="inp" style={{ width: 52, textAlign: 'center' }} inputMode="numeric" value={S.frame + 1} onChange={(e) => { const v = parseInt(e.target.value); if (!isNaN(v)) stepTo(v - 1); }} aria-label={t('Quadro atual')} />
         <span className="lbl">/ {shot.dur}</span>
       </div>
-      <span className="lbl" style={{ minWidth: 62 }}>{timecode(S.frame, project.fps)}</span>
+      <span className="lbl" style={{ minWidth: 62, flex: 'none', whiteSpace: 'nowrap' }}>{timecode(S.frame, project.fps)}</span>
       <select className="inp" style={{ width: 64 }} value={S.speed} onChange={(e) => a.set({ speed: +e.target.value })} aria-label={t('Velocidade')}>{[0.25, 0.5, 1, 1.5, 2].map((v) => <option key={v} value={v}>{v}×</option>)}</select>
       <IBtn icon={S.playScope === 'all' ? 'film' : 'timeline'} label={S.playScope === 'all' ? t('Reprodução: episódio completo') : t('Reprodução: só este plano')} on={S.playScope === 'all'} onClick={() => a.set({ playScope: S.playScope === 'all' ? 'shot' : 'all' })} sm />
       <IBtn icon="key" label={t('Adicionar keyframes de pose à seleção (K)')} fam="cam" onClick={() => { if (!S.sel.length) { a.toast(t('Selecione um objeto.')); return; } a.mutate('Keyframe de pose', (p) => keyPose(shotOf(p, S.shotId), evalShot(shot, S.frame, project.fps), S.sel, S.frame)); }} sm />

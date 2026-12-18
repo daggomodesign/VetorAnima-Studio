@@ -17,6 +17,7 @@ import { TOOLS as _T } from './Toolbar';
 void _T;
 
 const MODES: [Mode, string, string, Panel][] = [['draw', 'Desenho', 'pen', 'layers'], ['rig', 'Rigging', 'rig', 'rig'], ['anim', 'Animação', 'key', 'props'], ['curves', 'Curvas', 'curve', 'props'], ['compose', 'Composição', 'layers', 'lib'], ['chars', 'Personagens', 'chars', 'chars']];
+const SHORT: Partial<Record<Mode, string>> = { compose: 'Compor', chars: 'Elenco', rig: 'Rig' };
 const PANELS: [Panel, string, string][] = [['layers', 'Camadas', 'layers'], ['props', 'Propriedades', 'props'], ['lib', 'Biblioteca', 'lib'], ['rig', 'Rigging', 'rig'], ['chars', 'Personagens', 'chars'], ['proj', 'Projeto', 'folder']];
 
 function useWide() { const [w, setW] = useState(innerWidth >= 900); useEffect(() => { const f = () => setW(innerWidth >= 900); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []); return w; }
@@ -126,24 +127,36 @@ export default function Studio() {
       {!wide && S.panelOpen && <IBtn icon="chevD" sm label={t('Fechar painel')} onClick={() => S.set({ panelOpen: false })} />}
     </div>
   );
-  const top = !S.zen && (
-    <div className="bar" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
-      <IBtn icon="home" label={t('Gestor de projetos')} onClick={() => S.closeProject()} />
-      <button className="btn sm" style={{ border: 0, background: 'transparent', maxWidth: wide ? 220 : 90, overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 700 }} onClick={() => { const n = prompt(t('Nome do projeto'), project.name); if (n) S.mutate('Renomear projeto', (p) => { p.name = n; }); }}>{project.name}{S.dirty ? ' •' : ''}</button>
-      <select className="inp" style={{ width: wide ? 200 : 96 }} value={S.shotId} onChange={(e) => S.setShot(e.target.value)} aria-label={t('Plano')}>{fl.map((x) => <option key={x.shot.id} value={x.shot.id}>{x.scene.name.split('—')[0]}· {x.shot.name}</option>)}</select>
-      <span className="flex-1" />
-      <div className="row" style={{ gap: 0 }}>{MODES.map(([m, l, ic, pn]) => <IBtn key={m} icon={ic} label={t(l)} on={S.mode === m} fam="select" onClick={() => goMode(m, pn)} sm={!wide} />)}</div>
-      {S.prevMode !== S.mode && <IBtn icon="undo" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
-      <IBtn icon="undo" label={t('Desfazer (Ctrl+Z)')} onClick={() => S.doUndo()} disabled={!S.undo.length} sm />
-      <IBtn icon="redo" label={t('Refazer (Ctrl+Shift+Z)')} onClick={() => S.doRedo()} disabled={!S.redo.length} sm />
+  const viewBtns = (<>
       <IBtn icon="camera" label={S.viewMode === 'camera' ? t('Voltar à vista de edição') : t('Vista da câmara')} on={S.viewMode === 'camera'} fam="cam" onClick={() => S.set({ viewMode: S.viewMode === 'camera' ? 'edit' : 'camera' })} sm />
       <IBtn icon="grid" label={t('Grelha/snap (pressão longa: guias, réguas)')} on={S.snap.grid || S.snap.show} onClick={() => S.set({ snap: { ...S.snap, grid: !S.snap.grid, show: !S.snap.grid } })} onLong={(p) => S.set({ menu: { x: p.x, y: p.y, items: [{ label: (S.snap.rulers ? '✓ ' : '') + t('Réguas'), run: () => S.set({ snap: { ...S.snap, rulers: !S.snap.rulers } }) }, { label: (S.snap.smart ? '✓ ' : '') + t('Guias inteligentes'), run: () => S.set({ snap: { ...S.snap, smart: !S.snap.smart } }) }, { label: (S.snap.show ? '✓ ' : '') + t('Mostrar grelha'), run: () => S.set({ snap: { ...S.snap, show: !S.snap.show } }) }, { label: t('Tamanho da grelha: {n}px', { n: S.snap.size }), run: () => { const n = parseInt(prompt(t('Tamanho da grelha (px)'), String(S.snap.size)) || ''); if (n > 2) S.set({ snap: { ...S.snap, size: n } }); } }, { label: t('Apagar guias do plano'), danger: true, run: () => S.mutate('Apagar guias', (p) => { shotOf(p, S.shotId).guides = []; }) }] } })} sm />
       <IBtn icon="zoomfit" label={t('Ajustar vista ao palco')} onClick={() => { const el = document.querySelector('[aria-label="Área de desenho"]') as SVGElement | null; const w = el?.clientWidth || 600, h = el?.clientHeight || 400; S.set({ view: { x: project.width / 2, y: project.height / 2, rot: 0, zoom: Math.min(w / project.width, h / project.height) * 0.92 } }); }} sm />
       <IBtn icon={S.settings.quality === 'light' ? 'warn' : 'settings'} on={S.settings.quality === 'light'} label={t('Modo leve (pré-visualização)')} fam="rig" onClick={() => S.setSettings({ quality: S.settings.quality === 'light' ? 'full' : 'light' })} sm />
       <IBtn icon="zen" label={t('Canvas sem distrações')} onClick={() => S.set({ zen: true })} sm />
+  </>);
+  const modeRow = !wide && (
+    <div className="modes" role="tablist" aria-label={t('Modos')}>
+      {MODES.map(([m, l, ic, pn]) => <button key={m} title={t(l)} aria-label={t(l)} role="tab" aria-selected={S.mode === m} className={`modeb ${S.mode === m ? 'on' : ''}`} onClick={() => goMode(m, pn)}><Ic n={ic} s={18} /><span>{t(SHORT[m] ?? l)}</span></button>)}
+    </div>
+  );
+  const top = !S.zen && (
+    <>
+    <div className="bar" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
+      <IBtn icon="home" label={t('Gestor de projetos')} onClick={() => S.closeProject()} />
+      <button className="btn sm" style={{ border: 0, background: 'transparent', maxWidth: wide ? 220 : undefined, flex: wide ? undefined : 1, minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 700 }} onClick={() => { const n = prompt(t('Nome do projeto'), project.name); if (n) S.mutate('Renomear projeto', (p) => { p.name = n; }); }}>{project.name}{S.dirty ? ' •' : ''}</button>
+      <select className="inp" style={{ width: wide ? 200 : 108, flex: 'none' }} value={S.shotId} onChange={(e) => S.setShot(e.target.value)} aria-label={t('Plano')}>{fl.map((x) => <option key={x.shot.id} value={x.shot.id}>{x.scene.name.split('—')[0]}· {x.shot.name}</option>)}</select>
+      {wide && <span className="flex-1" />}
+      {wide && (<div className="row" style={{ gap: 0 }}>{MODES.map(([m, l, ic, pn]) => <IBtn key={m} icon={ic} label={t(l)} on={S.mode === m} fam="select" onClick={() => goMode(m, pn)} sm={!wide} />)}</div>)}
+      {wide && S.prevMode !== S.mode && <IBtn icon="undo" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
+      <IBtn icon="undo" label={t('Desfazer (Ctrl+Z)')} onClick={() => S.doUndo()} disabled={!S.undo.length} sm />
+      <IBtn icon="redo" label={t('Refazer (Ctrl+Shift+Z)')} onClick={() => S.doRedo()} disabled={!S.redo.length} sm />
+      {wide && viewBtns}
       <IBtn icon="save" label={t('Guardar (Ctrl+S)')} on={S.dirty} onClick={() => S.saveNow(t('Ponto manual'))} sm dot={S.saving} />
       <IBtn icon="menu" label={t('Menu')} onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); menu({ x: r.left, y: r.bottom }); }} />
     </div>
+
+    {modeRow}
+    </>
   );
   const bottomBar = S.bottom === 'closed' ? (
     <div className="bar" style={{ borderTop: '1px solid var(--line)' }}><IBtn icon="chevU" label={t('Mostrar timeline')} onClick={() => S.set({ bottom: 'compact' })} sm /><Transport /></div>
@@ -158,6 +171,10 @@ export default function Studio() {
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
           <Canvas />
           {S.zen && <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 4, background: 'var(--panel)', borderRadius: 6, padding: 2, opacity: 0.9 }}><IBtn icon="play" label={t('Reproduzir')} on={S.playing} onClick={() => S.set({ playing: !S.playing })} sm /><IBtn icon="collapse" label={t('Sair do modo sem distrações')} onClick={() => S.set({ zen: false })} sm /></div>}
+          {!wide && !S.zen && <div className="vtools" role="toolbar" aria-label={t('Vista')}>
+            {viewBtns}
+            {S.prevMode !== S.mode && <IBtn icon="undo" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
+          </div>}
           {!S.zen && <><ContextBar />
             {!wide && S.panelOpen && <div className="panel" style={{ height: '40dvh', borderLeft: 0, borderTop: '1px solid var(--line)' }}>{panelBody}</div>}
             {bottomBar}
