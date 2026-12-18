@@ -1,0 +1,46 @@
+name: Revisar documentação
+on:
+  push:
+    paths: ['.github/workflows/revisar-documentacao.yml']
+permissions:
+  contents: write
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar revisões e gerar ZIP
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, pathlib, shutil, zlib, zipfile
+          patch = json.loads(zlib.decompress(base64.b64decode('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')))
+          archive = pathlib.Path('VetorAnima-Studio.zip')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == patch['zipsha']
+          for name, item in patch['files'].items():
+              path = pathlib.Path(name)
+              old = path.read_bytes()
+              assert hashlib.sha256(old).hexdigest() == item['old'], name
+              s = old.decode('utf-8')
+              for i, j, text in reversed(item['edits']):
+                  s = s[:i] + text + s[j:]
+              data = s.encode('utf-8')
+              assert hashlib.sha256(data).hexdigest() == item['new'], name
+              path.write_bytes(data)
+          original = pathlib.Path('VetorAnima-Studio-original.zip')
+          assert not original.exists()
+          shutil.copyfile(archive, original)
+          tmp = pathlib.Path('revisado-temp.zip')
+          with zipfile.ZipFile(original) as src, zipfile.ZipFile(tmp, 'w') as dst:
+              assert src.testzip() is None
+              for item in src.infolist():
+                  data = pathlib.Path(item.filename).read_bytes() if item.filename in patch['files'] else src.read(item)
+                  dst.writestr(item, data)
+          assert hashlib.sha256(tmp.read_bytes()).hexdigest() == '2a54880bef20d05850d8efe409326bcfe0f4789183cc499cc66d1eb6f103cf6f'
+          tmp.replace(archive)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '418982982+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Revisar documentação e preservar ZIP original'
+          git push
