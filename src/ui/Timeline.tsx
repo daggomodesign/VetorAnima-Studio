@@ -1,3 +1,4 @@
+import {Precision} from './Precision';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../core/store';
 import { IBtn, Pop, Seg, Num } from './widgets';
@@ -30,10 +31,10 @@ function keyFrames(shot: ReturnType<typeof shotOf>, sel: string[]) {
 }
 
 // ───────────────────────────── Transporte ─────────────────────────────
-export function Transport() {
+export function Transport({keyed=false}:{keyed?:boolean}={}) {
   const S = useApp(); const { project, shot } = useSceneInfo(); const a = S;
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const go = (f: number) => a.setFrame(f);
+  const go = (f: number) => {a.set({playing:false});a.setFrame(f)};
   const jump = (dir: 1 | -1) => {
     const fs = keyFrames(shot, S.sel); const f = dir > 0 ? fs.find((x) => x > S.frame) : [...fs].reverse().find((x) => x < S.frame);
     if (f === undefined) a.toast(dir > 0 ? t('Não há chaves à frente.') : t('Não há chaves atrás.')); else go(f);
@@ -44,13 +45,13 @@ export function Transport() {
       <IBtn icon={S.playing ? 'pause' : 'play'} label={S.playing ? t('Pausar (Espaço)') : t('Reproduzir (Espaço)')} on={S.playing} fam="draw" onClick={() => a.set({ playing: !S.playing })} />
       <IBtn icon="stepF" label={t('Quadro seguinte (→)')} onClick={() => go(S.frame + 1)} sm />
       <div className="row" style={{ gap: 2, flex: 'none', whiteSpace: 'nowrap', margin: '0 2px' }}>
-        <input className="inp" style={{ width: 40, padding: '0 2px', textAlign: 'center' }} inputMode="numeric" value={S.frame + 1} onChange={(e) => { const v = parseInt(e.target.value); if (!isNaN(v)) go(v - 1); }} aria-label={t('Quadro atual')} />
+        <input className="inp" style={{ width: 40, padding: '0 2px', textAlign: 'center' }} inputMode="numeric" key={S.frame} defaultValue={S.frame + 1} onFocus={e=>{a.set({playing:false});e.target.select()}} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}} onBlur={e=>{const v=parseInt(e.target.value);if(Number.isFinite(v))go(v-1);e.target.value=String(useApp.getState().frame+1)}} aria-label={t('Quadro atual')} />
         <span className="lbl" style={{ fontSize: 11 }}>/{shot.dur}</span>
       </div>
       <IBtn icon="keyprev" label={t('Ir à chave anterior')} onClick={() => jump(-1)} sm />
       <IBtn icon="keynext" label={t('Ir à chave seguinte')} onClick={() => jump(1)} sm />
       <IBtn icon="keyadd" label={t('Criar chave de pose na seleção (K)')} fam="cam" sm onClick={() => { if (!S.sel.length) { a.toast(t('Selecione um objeto.')); return; } a.mutate('Keyframe de pose', (p) => keyPose(shotOf(p, S.shotId), evalShot(shot, S.frame, project.fps), S.sel, S.frame)); }} />
-      <button className="btn sm" onClick={() => S.setSettings({ autoKey: !S.settings.autoKey })} title={t('Auto-key: cria chaves ao editar um objeto')} aria-pressed={S.settings.autoKey} style={{ padding: '0 6px', gap: 3, margin: '0 2px', flex: 'none', ...(S.settings.autoKey ? { background: 'var(--c-cam)', borderColor: 'var(--c-cam)', color: '#fff' } : {}) }}><Ic n="rec" s={12} />{t('Auto')}</button>
+      {keyed?<span className="keyed" title={t('Este painel sempre grava chaves no quadro atual')}>◆ {t('Auto')}</span>:<button className="btn sm" onClick={() => S.setSettings({ autoKey: !S.settings.autoKey })} title={t('Auto-key: cria chaves ao editar um objeto')} aria-pressed={S.settings.autoKey} style={{ padding: '0 6px', gap: 3, margin: '0 2px', flex: 'none', ...(S.settings.autoKey ? { background: 'var(--c-cam)', borderColor: 'var(--c-cam)', color: '#fff' } : {}) }}><Ic n="rec" s={12} />{t('Auto')}</button>}
       <IBtn icon="more" label={t('Mais opções de reprodução')} sm on={!!menu || S.onion.on || !!S.range || S.playScope === 'all' || S.loopMode !== 'loop'} onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setMenu({ x: r.right - 290, y: r.bottom + 4 }); }} />
       {menu && <TransportMenu {...menu} onClose={() => setMenu(null)} />}
     </div>
@@ -94,7 +95,7 @@ function Scrubber() {
   const at = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); setFrame(((e.clientX - r.left) / r.width) * last); };
   return (
     <div style={{ position: 'relative', height: 34, margin: '0 10px', touchAction: 'none', flex: 1, minWidth: 0 }} role="slider" aria-label={t('Linha do tempo')} aria-valuemin={1} aria-valuemax={shot.dur} aria-valuenow={frame + 1}
-      onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); at(e); }} onPointerMove={(e) => drag.current && at(e)} onPointerUp={() => (drag.current = false)} onPointerCancel={() => (drag.current = false)}>
+      onPointerDown={(e) => { useApp.getState().set({playing:false});drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); at(e); }} onPointerMove={(e) => drag.current && at(e)} onPointerUp={() => (drag.current = false)} onPointerCancel={() => (drag.current = false)}>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 15, height: 4, background: 'var(--line)', borderRadius: 2 }} />
       {range && <div style={{ position: 'absolute', top: 12, height: 10, background: 'color-mix(in srgb,var(--accent) 35%,transparent)', left: pct(range[0]), width: `${((range[1] - range[0]) / last) * 100}%` }} />}
       {shot.markers.map((m) => <div key={m.f} title={m.name} style={{ position: 'absolute', left: pct(m.f), top: 3, width: 3, height: 28, background: 'var(--warn)', borderRadius: 1 }} />)}
@@ -105,15 +106,50 @@ function Scrubber() {
 }
 
 // ───────────────────────────── Estrutura principal ─────────────────────────────
+function FrameStrip(){
+  const s=useApp(),sh=s.shot(),f=s.frame;
+  const ref=useRef<HTMLDivElement>(null);
+  const frames=useMemo(()=>new Set(keyFrames(sh,s.sel)),[sh.tracks,s.sel]);
+  const [start,scroll]=useState(0);
+  const step=44;
+  useEffect(()=>{
+    const el=ref.current;if(!el)return;
+    const follow=()=>{if(f*step<el.scrollLeft||(f+1)*step>el.scrollLeft+el.clientWidth)el.scrollLeft=(f+.5)*step-el.clientWidth/2};
+    follow();const ro=new ResizeObserver(follow);ro.observe(el);return ()=>ro.disconnect();
+  },[f]);
+  const first=Math.max(0,start-4),count=Math.max(0,Math.min(sh.dur-first,Math.ceil(innerWidth/step)+10));
+  return <div className="strip" ref={ref} onScroll={e=>scroll(Math.floor(e.currentTarget.scrollLeft/step))}>
+    <div style={{position:'relative',width:sh.dur*step,height:44}}>{Array.from({length:count},(_,i)=>{
+      const n=first+i,key=frames.has(n);
+      return <button key={n} aria-label={`${t('Quadro')} ${n+1}${key?' · '+t('Chave'):''}`} aria-current={n===f} style={{left:n*step}} onClick={()=>{s.set({playing:false});s.setFrame(n)}}>{n+1}<span>{key?'◆':'·'}</span></button>
+    })}</div>
+  </div>
+}
+function Compact({children}:{children:React.ReactNode}){
+  const s=useApp(),sh=s.shot(),id=s.sel[0],single=s.sel.length===1&&objOf(sh,id);
+  const active=s.parts&&s.tool==='select'&&s.mode!=='rig'&&s.viewMode==='edit';
+  const editing=!!s.sel.length&&s.precision&&s.tool==='select'&&!s.playing&&s.viewMode==='edit';
+  return <section className="compactVA">
+    <div className="partBar">
+      <button aria-pressed={active} onClick={()=>{if(s.penActive)return s.toast(t('Termine o caminho primeiro.'));s.set({parts:!active,tool:'select',viewMode:'edit',mode:s.mode==='rig'?'anim':s.mode,panelOpen:false,playing:false,precision:false})}}><Ic n="layers" s={16}/>{t('Partes')}</button>
+      <b title={single?single.name:''}>{single?single.name:s.sel.length?`${s.sel.length} ${t('objetos')}`:active?t('Toque em uma parte'):t('Todas as camadas')}</b>
+      {!!s.sel.length&&<button aria-pressed={editing} onClick={()=>{if(!s.penActive)s.set({precision:!editing,tool:'select',viewMode:'edit',playing:false,panelOpen:false})}}><Ic n="key" s={16}/>{editing?t('Fechar'):t('Editar')} · Q{s.frame+1}</button>}
+      {children}
+    </div>
+    {editing&&<Precision key={s.sel.join(',')}/>}
+    <div className="timeNav"><Transport keyed={editing}/><Scrubber/></div>
+    <FrameStrip key={sh.id}/>
+  </section>
+}
+
 export default function Timeline() {
   const bottom = useApp((s) => s.bottom), tab = useApp((s) => s.tlTab), set = useApp((s) => s.set); const detail = bottom === 'detail';
   const hide = <IBtn icon="chevD" label={t('Ocultar timeline')} onClick={() => set({ bottom: 'closed' })} sm />;
   const size = <IBtn icon={detail ? 'collapse' : 'expand'} label={detail ? t('Timeline compacta') : t('Timeline detalhada')} onClick={() => set({ bottom: detail ? 'compact' : 'detail' })} sm />;
   return (
     <div className="flex flex-col" style={{ background: 'var(--panel)', borderTop: '1px solid var(--line)', minHeight: 0, height: detail ? 'min(52dvh, 480px)' : undefined }}>
-      <Transport />
-      {!detail ? <div className="row" style={{ gap: 0, paddingRight: 4 }}><Scrubber />{size}{hide}</div> : (
-        <>
+      {!detail ? <Compact>{size}{hide}</Compact> : (
+        <><Transport />
           <div className="row" style={{ padding: '2px 4px', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', gap: 4 }}>
             <Seg value={tab} opts={[['layers', t('Camadas')], ['curves', t('Curvas')], ['info', t('Construção')]]} onChange={(v) => set({ tlTab: v })} />
             <span style={{ flex: 1 }} />{size}{hide}

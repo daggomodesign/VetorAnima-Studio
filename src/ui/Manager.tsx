@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useApp } from '../core/store';
 import { listProjects, loadProject, deleteProject, saveProject, copyAssets, getAssets, updateMeta, listRecovery, storageKind, type ProjMeta } from '../io/db';
 import { TEMPLATES } from '../content/projects';
-import { Btn, IBtn, Empty } from './widgets';
+import { Btn, IBtn } from './widgets';
 import { Ic } from './Icons';
 import { t, LANGS } from '../i18n';
 import { bytesFmt, download, uid } from '../core/util';
@@ -37,28 +37,38 @@ export default function Manager() {
   const createT = async (id: string) => { setBusy(t('A criar projeto…')); try { await new Promise((r) => setTimeout(r, 30)); const p = await createFromTemplate(id); await persistNew(p); await S.openProject(p); } catch (e: any) { S.toast(t('Erro: ') + e.message, 'err'); } setBusy(''); void assetsOf; };
   const total = list.reduce((a, p) => a + p.size, 0);
   return (
-    <div className="app" style={{ background: 'var(--bg)' }}>
-      <div className="bar" style={{ height: 52 }}>
-        <svg width="28" height="28" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#1c2230" /><path d="M26 92C40 40 72 30 102 36" fill="none" stroke="#00e5ff" strokeWidth="9" strokeLinecap="round" /><circle cx="26" cy="92" r="10" fill="#fff" /><circle cx="102" cy="36" r="10" fill="#ff2e93" /></svg>
-        <b style={{ fontSize: 16 }}>{APP_FULL}</b><span className="flex-1" />
-        <span className="chip" title={online ? t('Com ligação — não é necessária') : t('Sem ligação — tudo funciona offline')}>{online ? '● online' : '○ offline'}</span>
+    <div className="app manager">
+      <div className="bar brand">
+        <svg width="34" height="34" viewBox="0 0 128 128"><rect width="128" height="128" rx="24" fill="#1c2230" /><path d="M26 92C40 40 72 30 102 36" fill="none" stroke="#00e5ff" strokeWidth="9" strokeLinecap="round" /><circle cx="26" cy="92" r="10" fill="#fff" /><circle cx="102" cy="36" r="10" fill="#ff2e93" /></svg>
+        <b style={{ fontSize: 19 }}>{APP_FULL}</b><span className="flex-1" />
+        <span className="connection" title={online ? t('Com ligação — não é necessária') : t('Sem ligação — tudo funciona offline')}><i style={{background:online?'#19ac79':'var(--mute)'}}/>{online ? 'Online' : 'Offline'}</span>
         <IBtn icon="help" label={t('Manual e tutorial')} onClick={() => S.openDialog('docs')} />
         <IBtn icon="bug" label={t('Diagnóstico')} onClick={() => S.openDialog('diag')} />
         <IBtn icon="settings" label={t('Preferências')} onClick={() => S.openDialog('settings')} />
       </div>
-      <div className="bar" style={{ flexWrap: 'wrap', padding: '4px var(--gap)' }}>
-        {([['projects', 'Projetos', 'folder'], ['templates', 'Modelos', 'template'], ['library', 'Biblioteca', 'lib']] as const).map(([id, l, ic]) => <button key={id} className={`btn ${tab === id ? 'pri' : ''}`} onClick={() => setTab(id)}><Ic n={ic} s={16} />{t(l)}</button>)}
+      <div className="bar navigation">
+        <nav>{([['projects', 'Projetos', 'folder'], ['templates', 'Modelos', 'template'], ['library', 'Biblioteca', 'lib']] as const).map(([id, l, ic]) => <button key={id} aria-current={tab===id} onClick={() => setTab(id)}><Ic n={ic} s={19} />{t(l)}</button>)}</nav>
         <span className="flex-1" />
-        <Btn pri icon="plus" onClick={() => S.openDialog('new')}>{t('Novo projeto')}</Btn>
+
         <Btn icon="import" onClick={() => S.openDialog('import')}>{t('Importar')}</Btn>
         {rec > 0 && <Btn icon="warn" onClick={() => S.openDialog('recover')}>{t('Recuperar')} ({rec})</Btn>}
-        <Btn icon="save" onClick={() => S.openDialog('recover')}>{t('Versões')}</Btn>
+        <Btn icon="hist" onClick={() => S.openDialog('recover')}>{t('Versões')}</Btn>
+        <Btn pri icon="plus" onClick={() => S.openDialog('new')}>{t('Novo projeto')}</Btn>
       </div>
       <div style={{ flex: 1, overflow: 'auto', minHeight: 0 }}>
-        {tab === 'projects' && <div style={{ padding: 12 }}>
-          <div className="row" style={{ marginBottom: 10, flexWrap: 'wrap' }}><div className="row" style={{ flex: '1 1 220px' }}><Ic n="search" s={16} /><input className="inp" placeholder={t('Pesquisar projetos…')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Pesquisar')} /></div>
-            <div className="row" style={{ overflowX: 'auto' }}>{cats.map((c) => <button key={c} className={`chip ${cat === c ? 'on' : ''}`} onClick={() => setCat(c)}>{c === 'Todos' ? t('Todos') : c}</button>)}</div></div>
-          {!shown.length && <Empty>{list.length ? t('Nenhum projeto corresponde à pesquisa.') : t('Ainda não há projetos. Crie um novo, abra um modelo ou o episódio demonstrativo «Perseguição em Tóquio» no separador Modelos.')}</Empty>}
+        {tab === 'projects' && <div className="projects">
+          <div className="filters">
+            <label><Ic n="search" s={20}/><input type="search" placeholder={t('Pesquisar projetos…')} value={q} onChange={e=>setQ(e.target.value)} aria-label={t('Pesquisar')}/></label>
+            <select aria-label={t('Categoria')} value={cat} onChange={e=>setCat(e.target.value)}>{cats.map(c=><option key={c} value={c}>{c==='Todos'?t('Todos'):c}</option>)}</select>
+            <span className="flex-1"/><small>{list.length} {t('projetos')} · {bytesFmt(total)}</small>
+          </div>
+          {!shown.length && <section className="emptyProjects">
+            <svg width="82" height="72" viewBox="0 0 82 72" aria-hidden="true" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"><path fill="currentColor" fillOpacity=".13" d="M6 56V16q0-6 6-6h19l9 9h29q6 0 6 6v31q0 6-6 6H12q-6 0-6-6Z"/><path fill="currentColor" d="M36 32v17l14-8.5Z"/></svg>
+            <h1>{list.length?t('Nenhum projeto corresponde à pesquisa.'):t('Ainda não há projetos')}</h1>
+            {list.length?<Btn onClick={()=>{setCat('Todos');setQ('')}}>{t('Limpar filtros')}</Btn>:<>
+            <p>{t('Crie um novo projeto ou comece com um modelo.')}</p>
+            <div className="row"><Btn pri icon="plus" onClick={()=>S.openDialog('new')}>{t('Novo projeto')}</Btn><Btn icon="template" onClick={()=>setTab('templates')}>{t('Ver modelos')}</Btn></div></>}
+          </section>}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 12 }}>
             {shown.map((m) => (
               <div key={m.id} style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 6, overflow: 'hidden' }}>
@@ -80,7 +90,6 @@ export default function Manager() {
               </div>
             ))}
           </div>
-          <div className="lbl" style={{ marginTop: 14 }}>{list.length} {t('projetos')} · {bytesFmt(total)} · {t('armazenamento')}: {kind === 'indexeddb' ? 'IndexedDB' : kind === 'memory' ? t('MEMÓRIA (sem persistência!)') : '…'}</div>
         </div>}
         {tab === 'templates' && <div style={{ padding: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))', gap: 12 }}>
           {TEMPLATES.map((tp) => (
@@ -94,7 +103,11 @@ export default function Manager() {
         {tab === 'library' && <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}><LibraryPanel /></div>}
       </div>
       {busy && <div className="modal-bg" style={{ alignItems: 'center' }}><div className="modal" style={{ padding: 24, width: 280, textAlign: 'center', borderRadius: 8 }}>{busy}</div></div>}
-      <div className="bar bottom" style={{ fontSize: 11, color: 'var(--mute)' }}>{t('Idioma')}: {Object.entries(LANGS).map(([k, v]) => <button key={k} className={`chip ${S.settings.lang === k ? 'on' : ''}`} onClick={() => S.setSettings({ lang: k })}>{v.name}</button>)}<span className="flex-1" /><span>{t('Offline-first · dados guardados neste dispositivo')}</span></div>
+      <footer className="bar bottom">
+        <select aria-label={t('Idioma')} value={S.settings.lang} onChange={e=>S.setSettings({lang:e.target.value})}>{Object.entries(LANGS).map(([k,v])=><option key={k} value={k}>{v.name}</option>)}</select>
+        <span className="storage"><Ic n="save" s={16}/>{kind==='memory'?t('MEMÓRIA (sem persistência!)'):t('Offline-first · dados guardados neste dispositivo')}</span>
+        {document.querySelector('meta[name=downloads]') && location.protocol!=='file:' && <><span className="flex-1"/><a download href="./VetorAnima-Studio.zip"><Ic n="import" s={16}/>ZIP completo</a><a download href="./VetorAnima-Studio-offline.html"><Ic n="import" s={16}/>HTML offline</a></>}
+      </footer>
     </div>
   );
 }

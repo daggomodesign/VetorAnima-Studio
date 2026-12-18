@@ -1,3 +1,4 @@
+import {PartList} from './Precision';
 import { useEffect, useRef, useState } from 'react';
 import { useApp, type Mode, type Panel, type ToolId } from '../core/store';
 import Canvas from './Canvas';
@@ -57,6 +58,7 @@ function useKeys() {
     const f = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement; if (el.matches?.('input,textarea,select') && e.key !== 'Escape') return;
       const S = useApp.getState(); if (S.screen !== 'studio' || !S.project || S.dialog) return; const k = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+      if(S.candidates){if(k==='escape') S.set({candidates:null}); return;}
       const shot = shotOf(S.project, S.shotId);
       if (ctrl && k === 'z') { e.preventDefault(); e.shiftKey ? S.doRedo() : S.doUndo(); return; }
       if (ctrl && k === 'y') { e.preventDefault(); S.doRedo(); return; }
@@ -113,7 +115,7 @@ function Tutorial() {
 export default function Studio() {
   const S = useApp(); const wide = useWide(); const project = S.project!; usePlayback(); useKeys();
   const fl = flatShots(project); const cur = fl.find((x) => x.shot.id === S.shotId) ?? fl[0];
-  const goMode = (m: Mode, panel: Panel) => { S.setMode(m); S.set({ panel, panelOpen: true }); };
+  const goMode = (m: Mode, panel: Panel) => { S.setMode(m); S.set({ panel, panelOpen: true,precision:false }); };
   const menu = (p: { x: number; y: number }) => S.set({ menu: { x: p.x, y: p.y + 30, items: [
     { label: t('Exportar…'), run: () => S.openDialog('export') }, { label: t('Importar SVG / projeto…'), run: () => S.openDialog('import') }, { label: t('Biblioteca…'), run: () => S.openDialog('library') },
     { label: t('Guardar + ponto de restauro'), run: () => S.saveNow(t('Ponto manual')) }, { label: t('Versões e recuperação…'), run: () => S.openDialog('recover', { id: project.id }) },
@@ -122,9 +124,10 @@ export default function Studio() {
   ] } });
   const panelBody = S.panel === 'layers' ? <LayersPanel /> : S.panel === 'props' ? <PropsPanel /> : S.panel === 'lib' ? <LibraryPanel /> : S.panel === 'rig' ? <RigPanel /> : S.panel === 'chars' ? <CharsPanel /> : <ProjPanel />;
   const tabs = (
-    <div className="row" style={{ background: 'var(--panel2)', borderBottom: '1px solid var(--line)', overflowX: 'auto', flexWrap: 'nowrap', padding: '0 2px', flex: 'none' }}>
-      {PANELS.map(([id, l, ic]) => <button key={id} className="btn sm" onClick={() => S.set({ panel: id, panelOpen: S.panel === id && S.panelOpen && !wide ? false : true })} style={{ border: 0, background: S.panel === id && S.panelOpen ? 'var(--accent)' : 'transparent', color: S.panel === id && S.panelOpen ? '#fff' : undefined, height: 'calc(var(--ctl) * .78)' }}><Ic n={ic} s={16} />{(wide || S.panel === id) && t(l)}</button>)}
-      {!wide && S.panelOpen && <IBtn icon="chevD" sm label={t('Fechar painel')} onClick={() => S.set({ panelOpen: false })} />}
+    <div className={'panelTabs'+(wide&&!S.panelOpen?' rail':'')}>
+      {PANELS.map(([id,l,ic])=><button key={id} className="ib" aria-label={t(l)} title={t(l)} aria-pressed={S.panel===id&&S.panelOpen} onClick={()=>S.set({panel:id,panelOpen:S.panel!==id||!S.panelOpen,precision:false})}><Ic n={ic} s={19}/></button>)}
+      {S.panelOpen&&<IBtn icon={wide?'chevR':'chevD'} label={t('Fechar painel')} onClick={()=>S.set({panelOpen:false})}/>}
+
     </div>
   );
   const viewBtns = (<>
@@ -168,22 +171,22 @@ export default function Studio() {
     <div className="app">
       {top}
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
+        <div className="editColumn" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
           <Canvas />
           {S.zen && <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 4, background: 'var(--panel)', borderRadius: 6, padding: 2, opacity: 0.9 }}><IBtn icon="play" label={t('Reproduzir')} on={S.playing} onClick={() => S.set({ playing: !S.playing })} sm /><IBtn icon="collapse" label={t('Sair do modo sem distrações')} onClick={() => S.set({ zen: false })} sm /></div>}
           {!wide && !S.zen && <div className="vtools" role="toolbar" aria-label={t('Vista')}>
             {viewBtns}
             {S.prevMode !== S.mode && <IBtn icon="undo" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
           </div>}
-          {!S.zen && <><ContextBar />
-            {!wide && S.panelOpen && <div className="panel" style={{ height: '40dvh', borderLeft: 0, borderTop: '1px solid var(--line)' }}>{panelBody}</div>}
+          {!S.zen && <>{(S.tool!=='select'||S.bottom!=='compact'||(!!S.sel.length&&!S.precision))&&<ContextBar />}
+            {!wide && S.panelOpen && <div className="panel" style={{ height:'clamp(110px, 25dvh, 240px)', borderLeft: 0, borderTop: '1px solid var(--line)' }}>{panelBody}</div>}
             {bottomBar}
             <Toolbar />
             {!wide && tabs}</>}
         </div>
-        {wide && !S.zen && <div className="panel" style={{ width: 340, flex: 'none' }}>{tabs}{panelBody}</div>}
+        {wide && !S.zen && <div className="panel" style={{ width:S.panelOpen?310:44, flex:'none',overflow:'auto' }}>{tabs}{S.panelOpen&&panelBody}</div>}
       </div>
-      <Tutorial />
+      <PartList /><Tutorial />
       {S.settings.learn && S.perf.render > 0 && S.settings.quality !== 'light' && S.perf.render > 60 && !S.playing && <div className="toast" style={{ position: 'fixed', left: 8, top: 60, zIndex: 30, fontSize: 12 }}>{t('Renderização lenta ({n} ms). Experimente o modo leve (ícone ⚠ no topo).', { n: S.perf.render })}</div>}
     </div>
   );

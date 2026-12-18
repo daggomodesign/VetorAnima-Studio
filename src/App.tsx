@@ -9,6 +9,7 @@ import { installErrorLog } from './diag/log';
 
 let booted = false;
 export default function App() {
+  useEffect(()=>{document.title='VetorAnima Studio — Editor de animação vetorial 2D'},[]);
   const screen = useApp((s) => s.screen), st = useApp((s) => s.settings);
   if (!booted) { booted = true; setLang(useApp.getState().settings.lang); }
   useEffect(() => {

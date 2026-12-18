@@ -1,0 +1,11 @@
+import 'fake-indexeddb/auto';
+import { JSDOM } from 'jsdom';
+import { runTests } from './selftests';
+import { writeFileSync } from 'fs';
+const dom = new JSDOM('<!doctype html><html><body></body></html>');
+(globalThis as any).DOMParser = dom.window.DOMParser;
+const res = await runTests(undefined, (r) => console.log(`${r.skipped ? 'SKIP' : r.ok ? ' OK ' : 'FAIL'}  ${r.name}  (${r.ms.toFixed(0)} ms) ${r.msg}`));
+writeFileSync('test-report.json', JSON.stringify({ when: new Date().toISOString(), node: process.version, results: res }, null, 2));
+const bad = res.filter((r) => !r.ok);
+console.log(`\n${res.length - bad.length}/${res.length} passaram`);
+process.exit(bad.length ? 1 : 0);

@@ -1,5 +1,18 @@
 // Dicionário PT → EN. Chaves em falta usam o texto em português (ver docs: textos longos de ajuda ainda não traduzidos).
 export const en: Record<string, string> = {
+  'objetos': 'objects',
+  'Limpar': 'Clear',
+  'Direita': 'Right',
+  'Esquerda': 'Left',
+  'Baixo': 'Down',
+  'Cima': 'Up',
+  'Girar à esquerda': 'Rotate left',
+  'Girar à direita': 'Rotate right',
+  'Toque no nome para escolher uma parte ou marque várias.': 'Tap a name to select one part or check several.',
+  'Limpar filtros': 'Clear filters',
+  'Ver modelos': 'View templates',
+  'Crie um novo projeto ou comece com um modelo.': 'Create a project or start from a template.',
+  'Ainda não há projetos': 'No projects yet',
   '(estimativa)': '(estimate)', '2 · Pontos de restauro': '2 · Restore points', '2.º contorno': '2nd stroke', '3 · Armazenamento (controlo do utilizador)': '3 · Storage (user control)', 'A abrir…': 'Opening…', 'A criar projeto…': 'Creating project…', 'A criar…': 'Creating…', 'A executar…': 'Running…', 'A preparar…': 'Preparing…', 'A renderizar…': 'Rendering…',
   'Abra um projeto para inserir itens.': 'Open a project to insert items.', 'Abra um projeto para medir.': 'Open a project to measure.', 'Abrir': 'Open', 'Abrir caminho': 'Open path', 'Abrir como novo projeto': 'Open as new project', 'Adicionar chave de forma (morph)': 'Add shape key (morph)', 'Adicionar keyframes de pose à seleção (K)': 'Key pose on selection (K)', 'Adicionar marcador': 'Add marker', 'Adicionar nó após o selecionado': 'Add node after selected',
   'Agrupar': 'Group', 'Agrupar (Ctrl+G)': 'Group (Ctrl+G)', 'Ajustar ao palco (85%)': 'Fit to stage (85%)', 'Ajustar vista ao palco': 'Fit view to stage', 'Alinhar': 'Align', 'Alta': 'High', 'Alternar keyframe': 'Toggle keyframe', 'Altura': 'Height', 'Ambos têm de ser caminhos abertos.': 'Both must be open paths.', 'Amort.': 'Damping', 'Amostragem': 'Sampling', 'Anteriores': 'Previous',
@@ -32,3 +45,7 @@ export const en: Record<string, string> = {
   'Ferramenta de nós: selecione um caminho. Duplo toque num segmento adiciona um nó.': 'Node tool: select a path. Double-tap a segment to add a node.',
   'Offline-first · dados guardados neste dispositivo': 'Offline-first · data stored on this device',
 };
+Object.assign(en, {
+  'Início':'Home','Dê vida às suas ideias':'Bring your ideas to life','Crie e edite animações vetoriais 2D, mesmo offline.':'Create and edit 2D vector animations, even offline.', 'Modelos em destaque':'Featured templates','Ver todos':'View all','Criar a partir do modelo':'Create from template','Meus projetos':'My projects','Seus projetos aparecerão aqui.':'Your projects will appear here.',
+  'Partes':'Parts','Escolher parte':'Choose part','Toque em uma parte':'Tap a part','Todas as camadas':'All layers','Quadro':'Frame','Chave':'Key','Fino':'Fine','Girar':'Rotate','Escala':'Scale','Opacidade':'Opacity','Mover':'Move','Editar':'Edit','Arraste':'Drag','Transformar no quadro':'Transform at frame','Gravar chave no quadro':'Key current frame','Termine o caminho primeiro.':'Finish your path first.', 'Este painel sempre grava chaves no quadro atual':'This panel always keys the current frame','Objeto bloqueado':'Locked object','Propriedade com expressão':'Expression-driven property','Ciclo: edite a chave de origem':'Loop: edit the source key', 'Rotação controlada por IK':'IK-driven rotation'
+});

@@ -1,0 +1,22 @@
+Palco { x: 0, y: 89, width: 390, height: 536 }
+Opções [
+  'Cabeça (forma)Yuki (estudante) › Ancas › Tronco › Cabeça › Cabeça (forma)',
+  'Cabelo (trás)Yuki (estudante) › Ancas › Tronco › Cabeça › Cabelo (trás)',
+  'PescoçoYuki (estudante) › Ancas › Tronco › Cabeça › Pescoço',
+  'Tronco (forma)Yuki (estudante) › Ancas › Tronco › Tronco (forma)',
+  'Braço L (forma)Yuki (estudante) › Ancas › Tronco › Braço L › Braço L (forma)',
+  'Braço R (forma)Yuki (estudante) › Ancas › Tronco › Braço R › Braço R (forma)',
+  'RostoYuki (estudante) › Ancas › Tronco › Cabeça › Rosto',
+  'CabeçaYuki (estudante) › Ancas › Tronco › Cabeça',
+  'TroncoYuki (estudante) › Ancas › Tronco',
+  'Braço LYuki (estudante) › Ancas › Tronco › Braço L',
+  'Braço RYuki (estudante) › Ancas › Tronco › Braço R',
+  'AncasYuki (estudante) › Ancas',
+  'Yuki (estudante)Yuki (estudante)'
+]
+Mover 0 102.78
+Girar 0 -25
+Escala 100 83.65
+Opacidade 100 85.29
+OK: valor numérico e reabertura do braço
+OK: HTML offline, seleção, transformação, undo/redo e quadros

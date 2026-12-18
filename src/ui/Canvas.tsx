@@ -29,6 +29,16 @@ export default function Canvas() {
   const k = 1 / view.zoom;
 
   useLayoutEffect(() => { const el = wrap.current!; const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight })); ro.observe(el); setSize({ w: el.clientWidth, h: el.clientHeight }); return () => ro.disconnect(); }, []);
+  // Só acompanhar o redimensionamento se a vista estava ajustada ao palco.
+  const previousSize=useRef(size);
+  useLayoutEffect(()=>{
+    const old=previousSize.current;
+    previousSize.current=size;
+    const fit=({w,h}:typeof size)=>Math.min(w/W,h/H)*.92;
+    const a=useApp.getState(),v=a.view;
+    if(size!==old && size.w && size.h && !v.rot && v.x===W/2 && v.y===H/2 && Math.abs(v.zoom-fit(old))<1e-6 && v.zoom!==fit(size))
+      a.set({view:{...v,zoom:fit(size)}});
+  },[size,W,H]);
   // transformações de vista
   const vt = `translate(${size.w / 2} ${size.h / 2}) rotate(${view.rot}) scale(${view.zoom}) translate(${-view.x} ${-view.y})`;
   const toScene = useCallback((cx: number, cy: number): Pt => {
@@ -170,6 +180,11 @@ export default function Canvas() {
     const dbl = performance.now() - lastTap.current.t < 330 && Math.hypot(e.clientX - lastTap.current.x, e.clientY - lastTap.current.y) < 24;
     lastTap.current = { t: performance.now(), x: e.clientX, y: e.clientY };
     const t0 = a.tool;
+    if (a.parts && t0 === 'select' && !a.zen && a.bottom === 'compact' && a.mode !== 'rig' && !e.shiftKey) {
+      a.set({playing:false});
+      e.preventDefault(); G.current={type:'parts',x:e.clientX,y:e.clientY};
+      return;
+    }
     // alças de overlay
     if (h) {
       const [kind, arg] = h.split(':');
@@ -373,6 +388,22 @@ export default function Canvas() {
     ptrs.current.delete(e.pointerId);
     const g = G.current; const a = app();
     if (!g) return;
+    if (g.type === 'parts') {
+      G.current=null;
+      if(e.type==='pointercancel' || Math.hypot(g.x-e.clientX,g.y-e.clientY)>12) return;
+      const hits=new Set<string>();
+      for(const radius of [0,6,13]) for(let i=0;i<(radius?8:1);i++) {
+        const angle=i*Math.PI/4;
+        for(const el of document.elementsFromPoint(g.x+radius*Math.cos(angle),g.y+radius*Math.sin(angle))) {
+          if(!sceneG.current?.contains(el)) continue;
+          const id=el.closest('[data-id]')?.getAttribute('data-id');
+          if(id) hits.add(id);
+        }
+      }
+      if(!hits.size) { a.set({sel:[],nodeSel:[],precision:false}); return; }
+      for(const id of hits) {const parent=ev?.byId.get(id)?.o.parent;if(parent) hits.add(parent);}
+      a.set({candidates:[...hits]}); return;
+    }
     if (g.type === 'pinch') { if (ptrs.current.size < 2) G.current = g.pen ?? null; return; }
     const p = toScene(e.clientX, e.clientY);
     switch (g.type) {
@@ -431,7 +462,7 @@ export default function Canvas() {
       const top = edges[0], up = [top[0] - (cs[3][0] - cs[0][0]) * 0, top[1]], nrm = [cs[0][1] - cs[3][1], cs[3][0] - cs[0][0]], nl = Math.hypot(nrm[0], nrm[1]) || 1, rp = [up[0] + (nrm[0] / nl) * 30 * k, up[1] + (nrm[1] / nl) * 30 * k];
       void nrm;
       overlay.push(<polygon key="sb" points={poly(cs)} fill="none" stroke="var(--accent)" strokeWidth={1.5 * k} pointerEvents="none" />);
-      const locked = r.o.locked;
+      const locked = r.o.locked || (S.parts && tool==='select' && mode!=='rig' && !S.zen && S.bottom==='compact');
       if (!locked) {
         cs.forEach((c, i) => overlay.push(<rect key={'c' + i} data-h={`sc:${names[i]}`} x={c[0] - hs / 2} y={c[1] - hs / 2} width={hs} height={hs} fill="#fff" stroke="var(--accent)" strokeWidth={1.5 * k} style={{ cursor: 'nwse-resize' }} />));
         edges.forEach((c, i) => overlay.push(<rect key={'e' + i} data-h={`sc:${enames[i]}`} x={c[0] - hs / 3} y={c[1] - hs / 3} width={hs / 1.5} height={hs / 1.5} fill="var(--accent)" stroke="#fff" strokeWidth={k} />));

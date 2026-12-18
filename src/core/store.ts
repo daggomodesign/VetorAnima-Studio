@@ -28,6 +28,7 @@ export interface Toast { id: number; msg: string; kind: 'info' | 'ok' | 'err' }
 export type Panel = 'layers' | 'props' | 'lib' | 'rig' | 'chars' | 'proj' | 'audio';
 
 export interface S {
+  parts: boolean; candidates: string[] | null; precision: boolean;
   screen: 'manager' | 'studio'; project: Project | null; shotId: string;
   sel: string[]; focus: string | null; tool: ToolId; toolOpts: ToolOpts; mode: Mode; prevMode: Mode;
   frame: number; playing: boolean; loopMode: 'once' | 'loop' | 'pingpong'; speed: number; range: [number, number] | null; playScope: 'shot' | 'all';
@@ -47,6 +48,7 @@ interface A {
 let base: Project | null = null;
 let undoBase: Project | null = null;
 export const useApp = create<S & A>()((set, get) => ({
+  parts: typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, candidates:null, precision:false,
   screen: 'manager', project: null, shotId: '', sel: [], focus: null, tool: 'select',
   toolOpts: { fill: '#4f8cff', stroke: '#1a1a1a', strokeWidth: 3, sides: 5, points: 5, brush: 6, fillOn: true }, mode: 'draw', prevMode: 'draw',
   frame: 0, playing: false, loopMode: 'loop', speed: 1, range: null, playScope: 'shot', viewMode: 'edit', view: { x: 640, y: 360, zoom: 0.5, rot: 0 },
@@ -77,7 +79,7 @@ export const useApp = create<S & A>()((set, get) => ({
     await loadProjectAssets(p);
     const first = p.scenes.flatMap((s) => s.shots)[0];
     setLang(get().settings.lang);
-    set({ project: p, screen: 'studio', shotId: first?.id ?? '', sel: [], focus: null, frame: 0, playing: false, undo: [], redo: [], labels: [], dirty: false, keySel: [], nodeSel: [], tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
+    set({ project: p, screen: 'studio', candidates:null, precision:false, shotId: first?.id ?? '', sel: [], focus: null, frame: 0, playing: false, undo: [], redo: [], labels: [], dirty: false, keySel: [], nodeSel: [], tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
   },
   closeProject: async () => {
     const s = get();
@@ -99,7 +101,7 @@ export const useApp = create<S & A>()((set, get) => ({
       if (label) get().toast('Projeto guardado — ponto de restauro «' + label + '» criado.', 'ok');
     } catch (e: any) { set({ saving: false }); get().toast('Erro ao guardar: ' + e.message, 'err'); }
   },
-  setShot: (id) => set({ shotId: id, frame: 0, sel: [], focus: null, keySel: [], nodeSel: [] }),
+  setShot: (id) => set({ shotId: id, candidates:null, precision:false, frame: 0, sel: [], focus: null, keySel: [], nodeSel: [] }),
   setMode: (m) => set((s) => ({ prevMode: s.mode, mode: m, ...(m === 'curves' ? { bottom: 'detail', tlTab: 'curves' } : m === 'anim' ? { bottom: s.bottom === 'closed' ? 'compact' : s.bottom, tlTab: s.tlTab === 'curves' ? 'layers' : s.tlTab } : {}), ...(m === 'rig' ? { showRig: true } : {}) } as any)),
   backMode: () => set((s) => ({ mode: s.prevMode, prevMode: s.mode })),
   setFrame: (f) => { const s = get(), sh = s.project ? shotOf(s.project, s.shotId) : null; if (sh) set({ frame: Math.max(0, Math.min(sh.dur - 1, Math.round(f))) }); },
