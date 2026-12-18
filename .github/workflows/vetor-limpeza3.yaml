@@ -1,0 +1,25 @@
+name: Limpar entrega temporária
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vetor-limpeza3.yaml']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Remover branches temporárias e este fluxo
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git push origin --delete vetor-20261218-0 vetor-20261218-1 vetor-20261218-2
+          rm .github/workflows/vetor-limpeza3.yaml
+          git add -A
+          git commit -m 'Limpar arquivos temporários da entrega'
+          git push origin HEAD:main
