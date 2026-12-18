@@ -33,7 +33,7 @@ export interface S {
   frame: number; playing: boolean; loopMode: 'once' | 'loop' | 'pingpong'; speed: number; range: [number, number] | null; playScope: 'shot' | 'all';
   viewMode: 'edit' | 'camera'; view: { x: number; y: number; zoom: number; rot: number }; onion: Onion; snap: Snap;
   undo: Project[]; redo: Project[]; labels: string[]; dirty: boolean; lastSaved: number; saving: boolean;
-  settings: Settings; panel: Panel; panelOpen: boolean; bottom: 'closed' | 'compact' | 'detail'; tlTab: 'tracks' | 'dope' | 'curves'; zen: boolean;
+  settings: Settings; panel: Panel; panelOpen: boolean; bottom: 'closed' | 'compact' | 'detail'; tlTab: 'layers' | 'curves' | 'info'; tlFilter: 'sel' | 'anim' | 'all'; zen: boolean;
   keySel: KeySel[]; clip: ClipKey[]; nodeSel: number[]; showRig: boolean; toasts: Toast[]; showSettings: boolean; dialog: string | null; dialogArg: any; tutorial: number; menu: { x: number; y: number; items: { label: string; run: () => void; danger?: boolean }[] } | null;
   penActive: boolean; perf: { render: number };
 }
@@ -51,7 +51,7 @@ export const useApp = create<S & A>()((set, get) => ({
   toolOpts: { fill: '#4f8cff', stroke: '#1a1a1a', strokeWidth: 3, sides: 5, points: 5, brush: 6, fillOn: true }, mode: 'draw', prevMode: 'draw',
   frame: 0, playing: false, loopMode: 'loop', speed: 1, range: null, playScope: 'shot', viewMode: 'edit', view: { x: 640, y: 360, zoom: 0.5, rot: 0 },
   onion: { on: false, before: 2, after: 1, opB: 0.35, opA: 0.25, cB: '#ff3b30', cA: '#34c759', step: 1 }, snap: { grid: false, size: 20, show: false, guides: true, smart: true, rulers: false },
-  undo: [], redo: [], labels: [], dirty: false, lastSaved: 0, saving: false, settings: loadSettings(), panel: 'layers', panelOpen: false, bottom: 'compact', tlTab: 'tracks', zen: false,
+  undo: [], redo: [], labels: [], dirty: false, lastSaved: 0, saving: false, settings: loadSettings(), panel: 'layers', panelOpen: false, bottom: 'compact', tlTab: 'layers', tlFilter: 'anim', zen: false,
   keySel: [], clip: [], nodeSel: [], showRig: true, toasts: [], showSettings: false, dialog: null, dialogArg: null, tutorial: -1, menu: null, penActive: false, perf: { render: 0 },
 
   set: (p) => set(p as any),
@@ -100,7 +100,7 @@ export const useApp = create<S & A>()((set, get) => ({
     } catch (e: any) { set({ saving: false }); get().toast('Erro ao guardar: ' + e.message, 'err'); }
   },
   setShot: (id) => set({ shotId: id, frame: 0, sel: [], focus: null, keySel: [], nodeSel: [] }),
-  setMode: (m) => set((s) => ({ prevMode: s.mode, mode: m, ...(m === 'curves' ? { bottom: 'detail', tlTab: 'curves' } : m === 'anim' ? { bottom: s.bottom === 'closed' ? 'compact' : s.bottom, tlTab: s.tlTab === 'curves' ? 'tracks' : s.tlTab } : {}), ...(m === 'rig' ? { showRig: true } : {}) } as any)),
+  setMode: (m) => set((s) => ({ prevMode: s.mode, mode: m, ...(m === 'curves' ? { bottom: 'detail', tlTab: 'curves' } : m === 'anim' ? { bottom: s.bottom === 'closed' ? 'compact' : s.bottom, tlTab: s.tlTab === 'curves' ? 'layers' : s.tlTab } : {}), ...(m === 'rig' ? { showRig: true } : {}) } as any)),
   backMode: () => set((s) => ({ mode: s.prevMode, prevMode: s.mode })),
   setFrame: (f) => { const s = get(), sh = s.project ? shotOf(s.project, s.shotId) : null; if (sh) set({ frame: Math.max(0, Math.min(sh.dur - 1, Math.round(f))) }); },
   openDialog: (d, arg) => set({ dialog: d, dialogArg: arg ?? null }),

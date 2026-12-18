@@ -27,8 +27,8 @@ check(w.document.querySelector('[aria-label="Área de desenho"]')!.querySelector
 // modos, painéis, timeline
 for (const m of ['draw', 'rig', 'anim', 'curves', 'compose', 'chars'] as const) { S().setMode(m); await sleep(30); }
 for (const pn of ['layers', 'props', 'lib', 'rig', 'chars', 'proj'] as const) { S().set({ panel: pn, panelOpen: true }); await sleep(40); }
-S().set({ bottom: 'detail', tlTab: 'tracks' }); S().select([S().project!.scenes[0].shots[1].objects.find((o) => o.d.character)!.id]); await sleep(40);
-for (const tb of ['tracks', 'dope', 'curves'] as const) { S().set({ tlTab: tb }); await sleep(40); }
+S().set({ bottom: 'detail', tlTab: 'layers' }); S().select([S().project!.scenes[0].shots[1].objects.find((o) => o.d.character)!.id]); await sleep(40);
+for (const tb of ['layers', 'curves', 'info'] as const) { S().set({ tlTab: tb }); await sleep(40); }
 check(true, 'Modos, painéis e timeline (faixas/dope/curvas) renderizam sem exceções');
 // outros planos e reprodução
 S().setShot(S().project!.scenes[1].shots[1].id); await sleep(30); S().set({ viewMode: 'camera' }); await sleep(30); S().set({ viewMode: 'edit', onion: { ...S().onion, on: true } }); S().setFrame(40); await sleep(50);

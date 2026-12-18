@@ -444,19 +444,24 @@ export default function Canvas() {
         for (const r of selR) { const cs = worldAABB(r); if (cs) overlay.push(<rect key={'s' + r.o.id} x={cs.x0} y={cs.y0} width={cs.x1 - cs.x0} height={cs.y1 - cs.y0} fill="none" stroke="var(--accent)" strokeOpacity={0.5} strokeWidth={k} pointerEvents="none" />); } }
     }
   }
-  // rig: ossos e controladores
+  // rig: ossos e controladores — desenhados POR BAIXO das alças de seleção e sem roubar toques:
+  // só o osso selecionado, o pai e os filhos ficam completos/clicáveis; o resto vira um traço fino que não intercepta toques.
   if (viewMode === 'edit' && showRig) {
+    const rigMode = mode === 'rig', selSet = new Set(sel), related = new Set<string>(), rigOv: React.ReactNode[] = [];
+    for (const id of sel) { const r0 = ev.byId.get(id); if (!r0) continue; related.add(id); if (r0.o.parent) related.add(r0.o.parent); for (const kid of r0.kids) related.add(kid.o.id); }
     for (const r of ev.byId.values()) {
       if (!r.o.visible) continue;
       if (r.o.type === 'bone') {
-        const len = r.o.d.len ?? 50, w = Math.min(10, len * 0.18), pts = [[0, 0], [-w, len * 0.18], [0, len], [w, len * 0.18]].map(([x, y]) => ap(r.m, x, y)), on = sel.includes(r.o.id), tip = ap(r.m, 0, len), o0 = ap(r.m, 0, 0);
-        overlay.push(<g key={'b' + r.o.id}><polygon data-h={`bone-sel:${r.o.id}`} points={poly(pts)} fill={on ? 'rgba(14,159,142,.55)' : 'rgba(14,159,142,.16)'} stroke="#0e9f8e" strokeWidth={1.2 * k} />
-          {(on || mode === 'rig') && <><circle data-h={`bone-joint:${r.o.id}`} cx={o0[0]} cy={o0[1]} r={5 * k * (on ? 1.3 : 1)} fill="#fff" stroke="#0e9f8e" strokeWidth={1.5 * k} /><circle data-h={`bone-tip:${r.o.id}`} cx={tip[0]} cy={tip[1]} r={(on ? 8 : 5) * k} fill={on ? '#0e9f8e' : '#fff'} stroke="#0e9f8e" strokeWidth={1.5 * k} /></>}</g>);
+        const len = r.o.d.len ?? 50, w = Math.min(10, len * 0.18), pts = [[0, 0], [-w, len * 0.18], [0, len], [w, len * 0.18]].map(([x, y]) => ap(r.m, x, y)), on = selSet.has(r.o.id), rel = related.has(r.o.id), full = rigMode || rel, tip = ap(r.m, 0, len), o0 = ap(r.m, 0, 0);
+        if (!full) { rigOv.push(<line key={'b' + r.o.id} x1={o0[0]} y1={o0[1]} x2={tip[0]} y2={tip[1]} stroke="#0e9f8e" strokeWidth={1.4 * k} strokeOpacity={0.45} strokeLinecap="round" pointerEvents="none" />); continue; }
+        rigOv.push(<g key={'b' + r.o.id}><polygon data-h={`bone-sel:${r.o.id}`} points={poly(pts)} fill={on ? 'rgba(14,159,142,.55)' : 'rgba(14,159,142,.16)'} stroke="#0e9f8e" strokeWidth={1.2 * k} />
+          {(on || (rel && rigMode)) && <><circle data-h={`bone-joint:${r.o.id}`} cx={o0[0]} cy={o0[1]} r={5 * k * (on ? 1.3 : 1)} fill="#fff" stroke="#0e9f8e" strokeWidth={1.5 * k} /><circle data-h={`bone-tip:${r.o.id}`} cx={tip[0]} cy={tip[1]} r={(on ? 8 : 5) * k} fill={on ? '#0e9f8e' : '#fff'} stroke="#0e9f8e" strokeWidth={1.5 * k} /></>}</g>);
       } else if (r.o.type === 'ctrl') {
-        const c = ap(r.m, 0, 0), on = sel.includes(r.o.id), s = 9 * k;
-        overlay.push(<g key={'c' + r.o.id} data-h={`ctrl-h:${r.o.id}`} stroke="#d6336c" strokeWidth={1.8 * k} fill={on ? 'rgba(214,51,108,.35)' : 'rgba(255,255,255,.6)'}><circle cx={c[0]} cy={c[1]} r={s} /><path d={`M${c[0] - s * 1.5} ${c[1]}H${c[0] + s * 1.5}M${c[0]} ${c[1] - s * 1.5}V${c[1] + s * 1.5}`} /></g>);
+        const c = ap(r.m, 0, 0), on = selSet.has(r.o.id), live = rigMode || on || mode === 'anim', s = (live ? 9 : 6) * k;
+        rigOv.push(<g key={'c' + r.o.id} data-h={live ? `ctrl-h:${r.o.id}` : undefined} pointerEvents={live ? undefined : 'none'} opacity={live ? 1 : 0.55} stroke="#d6336c" strokeWidth={1.8 * k} fill={on ? 'rgba(214,51,108,.35)' : 'rgba(255,255,255,.6)'}><circle cx={c[0]} cy={c[1]} r={s} />{live && <path d={`M${c[0] - s * 1.5} ${c[1]}H${c[0] + s * 1.5}M${c[0]} ${c[1] - s * 1.5}V${c[1] + s * 1.5}`} />}</g>);
       }
     }
+    overlay.unshift(...rigOv);
   }
   // nós
   if (viewMode === 'edit' && tool === 'node' && sel.length === 1) {
