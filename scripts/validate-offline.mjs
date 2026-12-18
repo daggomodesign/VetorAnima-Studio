@@ -1,13 +1,13 @@
 // Validação do HTML offline num navegador headless (Chromium).
 // Não é um teste em telemóvel real: é uma simulação de viewport + motor de browser.
-import { chromium } from '/home/user/.npm/_npx/e41f203b7505f1fb/node_modules/playwright/index.mjs';
+import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const file = 'file://' + path.resolve(here, '..', 'VetorAnima-Studio-offline.html');
 const out = path.resolve(here, '..', 'validation');
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox','--disable-gpu']}:{});
 const results = { file, requests: [], pageErrors: [], consoleErrors: [], diagnostics: '', screenshots: [] };
 
 async function newPage(viewport) {
@@ -22,7 +22,7 @@ async function newPage(viewport) {
 // ---------- desktop ----------
 const { context, page } = await newPage({ width: 1280, height: 800 });
 await page.goto(file, { waitUntil: 'load' });
-await page.getByText('VetorAnima Studio').first().waitFor({ timeout: 30000 });
+await page.locator('.manager').first().waitFor({ timeout: 30000 });
 results.title = await page.title();
 results.managerText = (await page.locator('body').innerText()).slice(0, 500);
 await page.screenshot({ path: path.join(out, '01-manager-desktop.png'), fullPage: false });
@@ -46,11 +46,11 @@ results.screenshots.push('validation/02-diagnostics-desktop.png');
 await page.locator('.modal button.btn.pri').filter({ hasText: 'Fechar' }).click();
 
 // Abre o episódio demo a partir dos Modelos.
-await page.getByRole('button', { name: 'Modelos' }).click();
+await page.getByRole('button', { name: 'Modelos',exact:true }).click();
 const tokyo = page.getByText('Perseguição em Tóquio').first();
 const card = tokyo.locator('xpath=ancestor::div[.//button[contains(., "Criar projeto editável")]][1]');
 await card.getByRole('button', { name: 'Criar projeto editável' }).click();
-await page.locator('[role=toolbar]').waitFor({ timeout: 60000 });
+await page.locator('[role=toolbar]').first().waitFor({ timeout: 60000 });
 await page.waitForTimeout(1500);
 results.studioText = (await page.locator('body').innerText()).slice(0, 600);
 await page.locator('[aria-label="Área de desenho"]').first().waitFor({ timeout: 30000 }).catch(() => undefined);
@@ -63,7 +63,7 @@ await context.close();
 // ---------- viewport móvel (simulação, não telemóvel real) ----------
 const mobile = await newPage({ width: 390, height: 844 });
 await mobile.page.goto(file, { waitUntil: 'load' });
-await mobile.page.getByText('VetorAnima Studio').first().waitFor({ timeout: 30000 });
+await mobile.page.locator('.manager').first().waitFor({ timeout: 30000 });
 await mobile.page.screenshot({ path: path.join(out, '04-manager-mobile.png'), fullPage: false });
 results.screenshots.push('validation/04-manager-mobile.png');
 results.mobileText = (await mobile.page.locator('body').innerText()).slice(0, 300);

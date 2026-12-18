@@ -145,9 +145,9 @@ function Compact({children}:{children:React.ReactNode}){
 export default function Timeline() {
   const bottom = useApp((s) => s.bottom), tab = useApp((s) => s.tlTab), set = useApp((s) => s.set); const detail = bottom === 'detail';
   const hide = <IBtn icon="chevD" label={t('Ocultar timeline')} onClick={() => set({ bottom: 'closed' })} sm />;
-  const size = <IBtn icon={detail ? 'collapse' : 'expand'} label={detail ? t('Timeline compacta') : t('Timeline detalhada')} onClick={() => set({ bottom: detail ? 'compact' : 'detail' })} sm />;
+  const size = <IBtn icon={detail ? 'collapse' : 'expand'} label={detail ? t('Timeline compacta') : t('Timeline detalhada')} onClick={() => set({ bottom: detail ? 'compact' : 'detail', precision:false })} sm />;
   return (
-    <div className="flex flex-col" style={{ background: 'var(--panel)', borderTop: '1px solid var(--line)', minHeight: 0, height: detail ? 'min(52dvh, 480px)' : undefined }}>
+    <div className={'flex flex-col timelineDock '+(detail?'expanded '+tab:'')} style={{background:'var(--panel)',borderTop:'1px solid var(--line)',minHeight:0}}>
       {!detail ? <Compact>{size}{hide}</Compact> : (
         <><Transport />
           <div className="row" style={{ padding: '2px 4px', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', gap: 4 }}>
@@ -173,7 +173,7 @@ function PlayheadLine({ LW, pxf }: { LW: number; pxf: number }) {
 }
 function PlayheadFlag({ LW, pxf }: { LW: number; pxf: number }) {
   const f = useApp((s) => s.frame);
-  return <div style={{ position: 'absolute', left: LW + f * pxf + pxf / 2 - 17, top: 1, width: 34, height: 16, borderRadius: 8, background: 'var(--accent)', color: '#fff', fontSize: 10, fontWeight: 700, textAlign: 'center', lineHeight: '16px', pointerEvents: 'none', zIndex: 3 }}>{f + 1}</div>;
+  return <div style={{ position: 'absolute', left: LW + f * pxf + pxf / 2 - 17, top: 1, width: 34, height: 16, borderRadius: 8, background: 'var(--fill)', color: '#fff', fontSize: 10, fontWeight: 700, textAlign: 'center', lineHeight: '16px', pointerEvents: 'none', zIndex: 3 }}>{f + 1}</div>;
 }
 
 function LayersView() {

@@ -127,5 +127,5 @@ export function Toasts() {
 export const Empty = ({ children }: { children: ReactNode }) => <div className="lbl" style={{ padding: 14, textAlign: 'center' }}>{children}</div>;
 export function Hint({ children }: { children: ReactNode }) {
   const learn = useApp((s) => s.settings.learn);
-  return learn ? <div className="lbl" style={{ padding: '4px 8px', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', borderRadius: 4, lineHeight: 1.35 }}>💡 {children}</div> : null;
+  return learn ? <div className="lbl" style={{ padding: '4px 8px', background: 'color-mix(in srgb, var(--accent) 10%, transparent)', borderRadius: 4, lineHeight: 1.35 }}>{children}</div> : null;
 }

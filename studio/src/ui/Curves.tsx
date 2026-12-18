@@ -16,7 +16,7 @@ export default function CurveEditor() {
   const [hidden, setHidden] = useState<Set<string>>(new Set()); const [norm, setNorm] = useState(true);
   const ref = useRef<SVGSVGElement>(null); const drag = useRef<any>(null);
   const [size] = useState({ w: 640, h: 190 });
-  if (!target) return <div className="lbl" style={{ padding: 16 }}>{t('Selecione um objeto animado (ou anime a câmara) para editar as suas curvas.')}</div>;
+  if (!target) return <div className="lbl noCurve" style={{ padding: 10 }}>{t('Selecione um objeto animado ou anime a câmara.')}</div>;
   const tracks = Object.entries(shot.tracks[target]).filter(([, tr]) => tr.k.length && typeof tr.k[0].v === 'number');
   const vis = tracks.filter(([p]) => !hidden.has(p));
   const colorOf = (p: string) => COLORS[tracks.findIndex(([q]) => q === p) % COLORS.length];
@@ -62,7 +62,7 @@ export default function CurveEditor() {
   });
   return (
     <div className="flex flex-col" style={{ flex: 1, minHeight: 0 }}>
-      <div className="row" style={{ padding: '2px 6px', overflowX: 'auto', flexWrap: 'nowrap' }}>
+      <div className="row" style={{ flex:'none',padding: '2px 6px', overflowX: 'auto', flexWrap: 'nowrap' }}>
         {tracks.map(([p]) => <button key={p} className="chip" onClick={() => setHidden((h) => { const n = new Set(h); n.has(p) ? n.delete(p) : n.add(p); return n; })} style={{ borderColor: colorOf(p), opacity: hidden.has(p) ? 0.4 : 1, borderWidth: 2 }}>{propLabel(p)}</button>)}
         <button className={`chip ${norm ? 'on' : ''}`} onClick={() => setNorm(!norm)}>{t('Normalizar')}</button>
         {selK && selKey && <>
@@ -72,7 +72,7 @@ export default function CurveEditor() {
           {selK.i === 'spring' && <><Num label={t('Ciclos')} value={selK.sp?.[0] ?? 2.5} step={0.1} anim={false} onChange={(v) => S.mutate('Mola', (pr) => { const k = shotOf(pr, S.shotId).tracks[target][selKey.prop].k.find((x) => x.f === selKey.f)!; k.sp = [v, k.sp?.[1] ?? 0.35]; })} /><Num label={t('Amort.')} value={selK.sp?.[1] ?? 0.35} step={0.05} min={0.05} max={0.95} anim={false} onChange={(v) => S.mutate('Mola', (pr) => { const k = shotOf(pr, S.shotId).tracks[target][selKey.prop].k.find((x) => x.f === selKey.f)!; k.sp = [k.sp?.[0] ?? 2.5, v]; })} /></>}
         </>}
       </div>
-      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: '100%', flex: 1, minHeight: 110, background: 'var(--panel3)', touchAction: 'none' }} onPointerMove={onMove} onPointerUp={end} onPointerCancel={end}
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: '100%', flex: 1, minHeight: 76, background: 'var(--panel3)', touchAction: 'none' }} onPointerMove={onMove} onPointerUp={end} onPointerCancel={end}
         onPointerDown={(e) => { const p = pt(e); S.setFrame(fOf(p.x)); }}>
         {Array.from({ length: 11 }, (_, i) => <line key={i} x1={PAD} x2={W - PAD} y1={PAD + (i * (H - 2 * PAD)) / 10} y2={PAD + (i * (H - 2 * PAD)) / 10} stroke="var(--line)" strokeWidth=".5" />)}
         {els}

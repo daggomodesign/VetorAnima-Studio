@@ -17,7 +17,7 @@ import { copyKeys, deleteObjs, deleteKeys, duplicateObjs, groupObjs, keyPose, pa
 import { TOOLS as _T } from './Toolbar';
 void _T;
 
-const MODES: [Mode, string, string, Panel][] = [['draw', 'Desenho', 'pen', 'layers'], ['rig', 'Rigging', 'rig', 'rig'], ['anim', 'Animação', 'key', 'props'], ['curves', 'Curvas', 'curve', 'props'], ['compose', 'Composição', 'layers', 'lib'], ['chars', 'Personagens', 'chars', 'chars']];
+const MODES: [Mode, string, string][] = [['draw', 'Desenho', 'pen'], ['rig', 'Rigging', 'rig'], ['anim', 'Animação', 'key'], ['curves', 'Curvas', 'curve'], ['compose', 'Composição', 'layers'], ['chars', 'Personagens', 'chars']];
 const SHORT: Partial<Record<Mode, string>> = { compose: 'Compor', chars: 'Elenco', rig: 'Rig' };
 const PANELS: [Panel, string, string][] = [['layers', 'Camadas', 'layers'], ['props', 'Propriedades', 'props'], ['lib', 'Biblioteca', 'lib'], ['rig', 'Rigging', 'rig'], ['chars', 'Personagens', 'chars'], ['proj', 'Projeto', 'folder']];
 
@@ -95,7 +95,7 @@ const TUTORIAL: [string, (s: any, shot: any) => boolean][] = [
   ['Escolha a ferramenta Retângulo (barra inferior) e arraste no palco para desenhar uma forma.', (_s, sh) => sh.objects.some((o: any) => o.type === 'rect')],
   ['Com a ferramenta Seleção (V), toque na forma para a selecionar. Use as alças para a escalar ou rodar.', (s) => s.tool === 'select' && s.sel.length > 0],
   ['Ative «Auto-key» na timeline, avance para o quadro 25 (→ ou toque na barra) e mova a forma: criou animação!', (s, sh) => s.sel.some((id: string) => Object.values(sh.tracks[id] || {}).some((tr: any) => tr.k.length >= 2))],
-  ['Prima ▶ (ou Espaço) para reproduzir a animação.', (s) => s.playing],
+  ['Prima Reproduzir ou Espaço para reproduzir a animação.', (s) => s.playing],
   ['Abra o painel Personagens e insira um personagem com rig; depois aplique-lhe uma caminhada.', (_s, sh) => sh.objects.some((o: any) => o.d.character)],
   ['Abra o menu ⋯ → Exportar para ver os formatos disponíveis neste dispositivo.', (s) => s.dialog === 'export'],
 ];
@@ -115,7 +115,7 @@ function Tutorial() {
 export default function Studio() {
   const S = useApp(); const wide = useWide(); const project = S.project!; usePlayback(); useKeys();
   const fl = flatShots(project); const cur = fl.find((x) => x.shot.id === S.shotId) ?? fl[0];
-  const goMode = (m: Mode, panel: Panel) => { S.setMode(m); S.set({ panel, panelOpen: true,precision:false }); };
+  const goMode = (m: Mode) => S.setMode(m);
   const menu = (p: { x: number; y: number }) => S.set({ menu: { x: p.x, y: p.y + 30, items: [
     { label: t('Exportar…'), run: () => S.openDialog('export') }, { label: t('Importar SVG / projeto…'), run: () => S.openDialog('import') }, { label: t('Biblioteca…'), run: () => S.openDialog('library') },
     { label: t('Guardar + ponto de restauro'), run: () => S.saveNow(t('Ponto manual')) }, { label: t('Versões e recuperação…'), run: () => S.openDialog('recover', { id: project.id }) },
@@ -125,7 +125,7 @@ export default function Studio() {
   const panelBody = S.panel === 'layers' ? <LayersPanel /> : S.panel === 'props' ? <PropsPanel /> : S.panel === 'lib' ? <LibraryPanel /> : S.panel === 'rig' ? <RigPanel /> : S.panel === 'chars' ? <CharsPanel /> : <ProjPanel />;
   const tabs = (
     <div className={'panelTabs'+(wide&&!S.panelOpen?' rail':'')}>
-      {PANELS.map(([id,l,ic])=><button key={id} className="ib" aria-label={t(l)} title={t(l)} aria-pressed={S.panel===id&&S.panelOpen} onClick={()=>S.set({panel:id,panelOpen:S.panel!==id||!S.panelOpen,precision:false})}><Ic n={ic} s={19}/></button>)}
+      {PANELS.map(([id,l,ic])=><button key={id} className="ib" aria-label={t(l)} title={t(l)} aria-pressed={S.panel===id&&S.panelOpen} onClick={()=>S.set({panel:id,...(!wide?{bottom:'compact' as const}:{}),panelOpen:S.panel!==id||!S.panelOpen,precision:false})}><Ic n={ic} s={19}/></button>)}
       {S.panelOpen&&<IBtn icon={wide?'chevR':'chevD'} label={t('Fechar painel')} onClick={()=>S.set({panelOpen:false})}/>}
 
     </div>
@@ -139,7 +139,7 @@ export default function Studio() {
   </>);
   const modeRow = !wide && (
     <div className="modes" role="tablist" aria-label={t('Modos')}>
-      {MODES.map(([m, l, ic, pn]) => <button key={m} title={t(l)} aria-label={t(l)} role="tab" aria-selected={S.mode === m} className={`modeb ${S.mode === m ? 'on' : ''}`} onClick={() => goMode(m, pn)}><Ic n={ic} s={18} /><span>{t(SHORT[m] ?? l)}</span></button>)}
+      {MODES.map(([m, l, ic]) => <button key={m} title={t(l)} aria-label={t(l)} role="tab" aria-selected={S.mode === m} className={`modeb ${S.mode === m ? 'on' : ''}`} onClick={() => goMode(m)}><Ic n={ic} s={18} /><span>{t(SHORT[m] ?? l)}</span></button>)}
     </div>
   );
   const top = !S.zen && (
@@ -149,8 +149,8 @@ export default function Studio() {
       <button className="btn sm" style={{ border: 0, background: 'transparent', maxWidth: wide ? 220 : undefined, flex: wide ? undefined : 1, minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 700 }} onClick={() => { const n = prompt(t('Nome do projeto'), project.name); if (n) S.mutate('Renomear projeto', (p) => { p.name = n; }); }}>{project.name}{S.dirty ? ' •' : ''}</button>
       <select className="inp" style={{ width: wide ? 200 : 108, flex: 'none' }} value={S.shotId} onChange={(e) => S.setShot(e.target.value)} aria-label={t('Plano')}>{fl.map((x) => <option key={x.shot.id} value={x.shot.id}>{x.scene.name.split('—')[0]}· {x.shot.name}</option>)}</select>
       {wide && <span className="flex-1" />}
-      {wide && (<div className="row" style={{ gap: 0 }}>{MODES.map(([m, l, ic, pn]) => <IBtn key={m} icon={ic} label={t(l)} on={S.mode === m} fam="select" onClick={() => goMode(m, pn)} sm={!wide} />)}</div>)}
-      {wide && S.prevMode !== S.mode && <IBtn icon="undo" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
+      {wide && (<div className="row" style={{ gap: 0 }}>{MODES.map(([m, l, ic]) => <IBtn key={m} icon={ic} label={t(l)} on={S.mode === m} fam="select" onClick={() => goMode(m)} sm={!wide} />)}</div>)}
+      {wide && S.prevMode !== S.mode && <IBtn icon="left" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
       <IBtn icon="undo" label={t('Desfazer (Ctrl+Z)')} onClick={() => S.doUndo()} disabled={!S.undo.length} sm />
       <IBtn icon="redo" label={t('Refazer (Ctrl+Shift+Z)')} onClick={() => S.doRedo()} disabled={!S.redo.length} sm />
       {wide && viewBtns}
@@ -161,25 +161,26 @@ export default function Studio() {
     {modeRow}
     </>
   );
-  const bottomBar = S.bottom === 'closed' ? (
-    <div className="bar" style={{ borderTop: '1px solid var(--line)' }}><IBtn icon="chevU" label={t('Mostrar timeline')} onClick={() => S.set({ bottom: 'compact' })} sm /><Transport /></div>
+  const bottomBar = (!wide && S.panelOpen) || S.bottom === 'closed' ? (
+    <div className="bar transportOnly" style={{ borderTop: '1px solid var(--line)' }}><IBtn icon="chevU" label={t('Mostrar timeline')} onClick={() => S.set({ bottom: S.mode==='curves'&&!S.panelOpen?'detail':'compact', panelOpen:false })} sm /><Transport /></div>
   ) : <Timeline />;
   const fitOnce = useRef(false);
   useEffect(() => { if (!fitOnce.current) { fitOnce.current = true; setTimeout(() => { const el = document.querySelector('[aria-label="Área de desenho"]') as SVGElement | null; if (el) S.set({ view: { x: project.width / 2, y: project.height / 2, rot: 0, zoom: Math.min((el.clientWidth || 800) / project.width, (el.clientHeight || 500) / project.height) * 0.92 } }); }, 60); } /* eslint-disable-next-line */ }, []);
   void cur;
   return (
-    <div className="app">
+    <div className="app studio">
       {top}
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <div className="editColumn" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
-          <Canvas />
+          <div className="stageArea"><Canvas />
           {S.zen && <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 4, background: 'var(--panel)', borderRadius: 6, padding: 2, opacity: 0.9 }}><IBtn icon="play" label={t('Reproduzir')} on={S.playing} onClick={() => S.set({ playing: !S.playing })} sm /><IBtn icon="collapse" label={t('Sair do modo sem distrações')} onClick={() => S.set({ zen: false })} sm /></div>}
           {!wide && !S.zen && <div className="vtools" role="toolbar" aria-label={t('Vista')}>
             {viewBtns}
-            {S.prevMode !== S.mode && <IBtn icon="undo" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
+            {S.prevMode !== S.mode && <IBtn icon="left" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
           </div>}
-          {!S.zen && <>{(S.tool!=='select'||S.bottom!=='compact'||(!!S.sel.length&&!S.precision))&&<ContextBar />}
-            {!wide && S.panelOpen && <div className="panel" style={{ height:'clamp(110px, 25dvh, 240px)', borderLeft: 0, borderTop: '1px solid var(--line)' }}>{panelBody}</div>}
+          </div>
+          {!S.zen && <>{!S.precision && (S.tool!=='select'||(S.mode==='draw'&&!!S.sel.length))&&<ContextBar />}
+            {!wide && S.panelOpen && <div className="panel mobilePanel" style={{ height:S.panel==='lib'?'clamp(241px,36dvh,320px)':'clamp(110px,25dvh,240px)' , borderLeft: 0, borderTop: '1px solid var(--line)' }}>{panelBody}</div>}
             {bottomBar}
             <Toolbar />
             {!wide && tabs}</>}
@@ -187,7 +188,7 @@ export default function Studio() {
         {wide && !S.zen && <div className="panel" style={{ width:S.panelOpen?310:44, flex:'none',overflow:'auto' }}>{tabs}{S.panelOpen&&panelBody}</div>}
       </div>
       <PartList /><Tutorial />
-      {S.settings.learn && S.perf.render > 0 && S.settings.quality !== 'light' && S.perf.render > 60 && !S.playing && <div className="toast" style={{ position: 'fixed', left: 8, top: 60, zIndex: 30, fontSize: 12 }}>{t('Renderização lenta ({n} ms). Experimente o modo leve (ícone ⚠ no topo).', { n: S.perf.render })}</div>}
+      {S.settings.learn && S.perf.render > 0 && S.settings.quality !== 'light' && S.perf.render > 60 && !S.playing && <div className="toast" style={{ position: 'fixed', left: 8, top: 60, zIndex: 30, fontSize: 12 }}>{t('Renderização lenta ({n} ms). Experimente o modo leve.', { n: S.perf.render })}</div>}
     </div>
   );
 }

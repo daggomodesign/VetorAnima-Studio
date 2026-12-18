@@ -62,7 +62,7 @@ S().mutate('Mov', (pr) => applyMotion(ops.shotOf(pr, S().shotId), ids[0], MOTION
 const r1 = ops.addIK(S().shot(), 'a', 'b', 'c'); void r1;
 let r2: string | null = null; const two = S().project!.scenes[0].shots[0].objects.filter((o) => o.type === 'rect' || o.type === 'ellipse').slice(0, 2).map((o) => o.id);
 S().mutate('Boolean', (pr) => { r2 = ops.booleanObjs(ops.shotOf(pr, S().shotId), 24, 0, two, 'union'); }); check(!!r2, 'União booleana produz um novo caminho (fontes ocultas)'); S().doUndo();
-S().setSettings({ lang: 'en' }); await sleep(60); check(w.document.body.textContent!.includes('Layers') && w.document.body.textContent!.includes('Properties'), 'Interface em inglês (painéis traduzidos)'); S().setSettings({ lang: 'pt' }); await sleep(40);
+S().setSettings({ lang: 'en' }); await sleep(60); check(!!w.document.querySelector('.panelTabs button[aria-label="Layers"]') && !!w.document.querySelector('.panelTabs button[aria-label="Properties"]'), 'Interface em inglês (painéis traduzidos)'); S().setSettings({ lang: 'pt' }); await sleep(40);
 S().set({ tool: 'camera', sel: [] }); await sleep(30); check(!!w.document.querySelector('[data-h="cam:zoom"]'), 'Ferramenta Câmara mostra alças de enquadramento');
 S().set({ snap: { ...S().snap, rulers: true } }); await sleep(30); S().set({ zen: true }); await sleep(30); check(!w.document.querySelector('[role=toolbar]'), 'Modo sem distrações oculta painéis'); S().set({ zen: false }); await sleep(20);
 // guardar e recuperar

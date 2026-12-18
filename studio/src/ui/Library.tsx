@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../core/store';
 import { BUILTIN_LIBRARY, CATEGORIES, thumbSVG } from '../content/library';
 import { delLib, listLib, putLib } from '../io/db';
-import { Btn, Empty, Hint } from './widgets';
+import { Btn, Empty } from './widgets';
 import { t } from '../i18n';
 import { instantiate, objOf, setProp, shotOf, topLevel } from '../core/ops';
 import { applyMotion } from '../rig/characters';
@@ -62,12 +62,12 @@ export default function LibraryPanel() {
   };
   void importSVG;
   return (
-    <div className="flex flex-col" style={{ flex: 1, minHeight: 0 }}>
-      <div className="row" style={{ padding: 6 }}><Ic n="search" s={16} /><input className="inp" placeholder={t('Pesquisar na biblioteca…')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Pesquisar')} /></div>
-      <div className="row" style={{ padding: '0 6px 6px', overflowX: 'auto', flexWrap: 'nowrap' }}>{CATEGORIES.map((c) => <button key={c.id} className={`chip ${cat === c.id ? 'on' : ''}`} onClick={() => setCat(c.id)}>{t(c.pt)}</button>)}</div>
-      <div style={{ overflowY: 'auto', flex: 1, padding: 6, display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(88px,1fr))', gap: 6, alignContent: 'start' }}>
+    <div className="flex flex-col libraryPane" style={{ flex: 1, minHeight: 0 }}>
+      <div className="row" style={{ padding: 6 }}><Ic n="search" s={16} /><input className="inp" placeholder={t('Pesquisar na biblioteca…')} value={q} onChange={(e) => {setQ(e.target.value);setSel(null)}} aria-label={t('Pesquisar')} /></div>
+      <div className="row" style={{ padding: '0 6px 6px', overflowX: 'auto', flexWrap: 'nowrap' }}>{CATEGORIES.map((c) => <button key={c.id} className={`chip ${cat === c.id ? 'on' : ''}`} onClick={() => {setCat(c.id);setSel(null)}}>{t(c.pt)}</button>)}</div>
+      <div className="libraryGrid" style={{ overflowY: 'auto', flex: 1, padding: 6, display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(88px,1fr))', gap: 6, alignContent: 'start' }}>
         {items.map((it) => (
-          <button key={it.id} onClick={() => setSel(it)} onDoubleClick={() => insert(it)} style={{ border: `1px solid ${sel?.id === it.id ? 'var(--accent)' : 'var(--line)'}`, background: 'var(--panel3)', borderRadius: 4, padding: 4, textAlign: 'center', outline: sel?.id === it.id ? '2px solid var(--accent)' : undefined }}>
+          <button key={it.id} onClick={() => setSel(sel===it?null:it)} onDoubleClick={() => insert(it)} style={{ border: `1px solid ${sel?.id === it.id ? 'var(--accent)' : 'var(--line)'}`, background: 'var(--panel3)', borderRadius: 4, padding: 4, textAlign: 'center', outline: sel?.id === it.id ? '2px solid var(--accent)' : undefined }}>
             <div className="checker" style={{ width: '100%', aspectRatio: '1', display: 'grid', placeItems: 'center', borderRadius: 3, overflow: 'hidden', color: 'var(--mute)' }} dangerouslySetInnerHTML={{ __html: thumbSVG(it, 80) }} />
             <div style={{ fontSize: 11, lineHeight: 1.2, marginTop: 3, height: 26, overflow: 'hidden' }}>{it.name}</div>
           </button>
@@ -76,9 +76,10 @@ export default function LibraryPanel() {
       </div>
       <div style={{ borderTop: '1px solid var(--line)', padding: 6, display: 'grid', gap: 5 }}>
         {sel ? <div className="row"><div style={{ flex: 1, minWidth: 0 }}><b>{sel.name}</b><div className="lbl">{t('Licença')}: {sel.license}</div></div>
+          <Btn sm onClick={()=>setSel(null)}>{t('Fechar')}</Btn>
           <Btn pri sm onClick={() => insert(sel)} disabled={!has}>{['pose', 'expression', 'motion', 'effect-preset'].includes(sel.kind) ? t('Aplicar') : t('Inserir')}</Btn>
-          {sel.id.startsWith('u') && sel.id.length > 6 && !BUILTIN_LIBRARY.some((b) => b.id === sel.id) && <Btn sm dan onClick={async () => { await delLib(sel.id); setSel(null); reload(); }}>{t('Apagar')}</Btn>}</div> : <Hint>{t('Toque num item para ver detalhes; duplo toque insere. Itens são cópias editáveis (nada fica ligado ao original).')}</Hint>}
-        {has && <div className="row"><Btn sm icon="import" onClick={importFile}>{t('Importar SVG/imagem…')}</Btn><Btn sm icon="save" onClick={saveSel}>{t('Guardar seleção na biblioteca')}</Btn></div>}
+          {sel.id.startsWith('u') && sel.id.length > 6 && !BUILTIN_LIBRARY.some((b) => b.id === sel.id) && <Btn sm dan onClick={async () => { await delLib(sel.id); setSel(null); reload(); }}>{t('Apagar')}</Btn>}</div> : !has && <small>{t('Toque para ver detalhes.')}</small>}
+        {has && <div className="row libActions"><Btn sm icon="import" title={t('Importar SVG/imagem…')} onClick={importFile}>{t('Importar')}</Btn><Btn sm icon="save" onClick={saveSel}>{t('Guardar seleção')}</Btn></div>}
       </div>
     </div>
   );

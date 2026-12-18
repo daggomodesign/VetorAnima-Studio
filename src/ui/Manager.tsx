@@ -63,7 +63,21 @@ export default function Manager() {
             <span className="flex-1"/><small>{list.length} {t('projetos')} · {bytesFmt(total)}</small>
           </div>
           {!shown.length && <section className="emptyProjects">
-            <svg width="82" height="72" viewBox="0 0 82 72" aria-hidden="true" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"><path fill="currentColor" fillOpacity=".13" d="M6 56V16q0-6 6-6h19l9 9h29q6 0 6 6v31q0 6-6 6H12q-6 0-6-6Z"/><path fill="currentColor" d="M36 32v17l14-8.5Z"/></svg>
+            <svg width="246" height="144" viewBox="0 0 246 144" aria-hidden="true">
+              <defs>
+                <linearGradient id="folderBack" x2="0" y2="1"><stop stopColor="#548cfb"/><stop offset="1" stopColor="#1d4dbc"/></linearGradient>
+                <linearGradient id="folderFront" x2=".35" y2="1"><stop stopColor="#80b5ff"/><stop offset="1" stopColor="#3375f3"/></linearGradient>
+              </defs>
+              <ellipse cx="125" cy="129" rx="85" ry="6" fill="#5887e5" opacity=".14"/>
+              <g stroke="#89aefa" fill="none" strokeWidth="1.6"><path d="M15 96Q26 25 97 23M157 90Q216 95 230 44" strokeDasharray="4 5"/><path d="M19 62L51 27L89 16M183 120L219 93L235 65"/>
+              <g fill="var(--paper)"><circle cx="19" cy="62" r="3"/><circle cx="89" cy="16" r="3"/><circle cx="183" cy="120" r="3"/><circle cx="235" cy="65" r="3"/></g>
+              <rect x="47" y="23" width="8" height="8" fill="#75a2ff"/><rect x="215" y="89" width="8" height="8" fill="#75a2ff"/></g>
+              <path fill="url(#folderBack)" d="M62 114 52 44Q51 33 61 33H95Q100 33 105 39L112 46H177Q185 46 185 55V116Q185 127 175 127H74Q63 127 62 114"/>
+              <g transform="rotate(-9 124 55)"><rect x="76" y="26" width="96" height="74" rx="7" fill="#c8deff" stroke="#88b4ff"/><rect x="81" y="34" width="96" height="74" rx="7" fill="#fff" stroke="#accaff"/><path d="M91 48h33m-33 7h19" stroke="#d3e3ff" strokeLinecap="round" strokeWidth="4"/></g>
+              <path d="M63 117 71 70Q72 61 81 61H188Q198 61 196 71L187 118Q185 128 175 128H73Q62 128 63 117" fill="url(#folderFront)" stroke="#3c7eea"/>
+              <path fill="white" d="M119 82q0-4 4-2l20 12q4 2 0 5l-20 12q-4 2-4-2z"/>
+              <path d="M201 23v16m-8-8h16M33 103v12m-6-6h12" fill="none" stroke="#7faaff" strokeWidth="2.6" strokeLinecap="round"/>
+            </svg>
             <h1>{list.length?t('Nenhum projeto corresponde à pesquisa.'):t('Ainda não há projetos')}</h1>
             {list.length?<Btn onClick={()=>{setCat('Todos');setQ('')}}>{t('Limpar filtros')}</Btn>:<>
             <p>{t('Crie um novo projeto ou comece com um modelo.')}</p>

@@ -1,5 +1,6 @@
 // Dicionário PT → EN. Chaves em falta usam o texto em português (ver docs: textos longos de ajuda ainda não traduzidos).
 export const en: Record<string, string> = {
+  'Selecione um objeto animado ou anime a câmara.':'Select an animated object or animate the camera.','Azul-noturno':'Midnight blue','Preto AMOLED':'AMOLED black','Toque para ver detalhes.':'Tap for details.','Guardar seleção':'Save selection','Prima Reproduzir ou Espaço para reproduzir a animação.':'Press Play or Space to play the animation.', 
   'objetos': 'objects',
   'Limpar': 'Clear',
   'Direita': 'Right',

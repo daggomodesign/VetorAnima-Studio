@@ -7,6 +7,16 @@ import { ContextMenu, Toasts } from './ui/widgets';
 import { setLang } from './i18n';
 import { installErrorLog } from './diag/log';
 
+// Preserve the chosen hue, limiting luminance for contrasting labels and controls.
+function accent(hex:string,bright:boolean){
+  const rgb=(/^#[0-9a-f]{6}$/i.test(hex)?hex:'#2f6fed').slice(1).match(/../g)!.map(x=>parseInt(x,16));
+  for(let i=0;i<=100;i++){
+    const c=rgb.map(x=>Math.round(x+(bright?255-x:-x)*i/100));
+    const l=c.reduce((v,x,j)=>v+[.2126,.7152,.0722][j]*(x<=10?x/3294.6:((x/255+.055)/1.055)**2.4),0);
+    if(bright?l>=.46:l<=.18)return `rgb(${c.join(',')})`;
+  }
+  return hex;
+}
 let booted = false;
 export default function App() {
   useEffect(()=>{document.title='VetorAnima Studio — Editor de animação vetorial 2D'},[]);
@@ -23,7 +33,9 @@ export default function App() {
   }, []);
   useEffect(() => {
     const r = document.documentElement;
-    r.dataset.theme = st.theme; r.dataset.density = st.density; r.style.setProperty('--ctl', st.ctl + 'px'); r.style.setProperty('--icon', st.iconSize + 'px'); r.style.setProperty('--accent', st.accent);
+    r.dataset.theme = st.theme; r.dataset.density = st.density; r.style.setProperty('--ctl', st.ctl + 'px'); r.style.setProperty('--icon', st.iconSize + 'px'); r.style.setProperty('--accent', accent(st.accent,st.theme!=='light'));
+    r.style.setProperty('--fill',accent(st.accent,false));
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(r).getPropertyValue('--panel').trim());
     setLang(st.lang); r.lang = st.lang;
   }, [st]);
   return (

@@ -8,7 +8,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     <Modal title={t('Preferências')} onClose={onClose}>
       <div className="grid gap-3">
         <Field label={t('Idioma')}><Seg value={s.lang} opts={Object.entries(LANGS).map(([k, v]) => [k, v.name] as [string, string])} onChange={(v) => set({ lang: v })} /></Field>
-        <Field label={t('Tema')}><Seg value={s.theme} opts={[['light', t('Claro')], ['dark', t('Escuro')]]} onChange={(v) => set({ theme: v })} /></Field>
+        <Field label={t('Tema')}><select className="inp" aria-label={t('Tema')} value={s.theme} onChange={e=>set({theme:e.target.value as typeof s.theme})}>
+          <option value="light">{t('Claro')}</option><option value="dark">{t('Escuro')}</option>
+          <option value="navy">{t('Azul-noturno')}</option><option value="amoled">{t('Preto AMOLED')}</option>
+        </select></Field>
         <Field label={t('Densidade')}><Seg value={s.density} opts={[['compact', t('Compacta')], ['normal', t('Normal')], ['comfy', t('Confortável')]]} onChange={(v) => set({ density: v })} /></Field>
         <Num label={t('Controlos (px)')} anim={false} dec={0} value={s.ctl} min={30} max={60} onChange={(v) => set({ ctl: Math.round(v) })} />
         <Num label={t('Ícones (px)')} anim={false} dec={0} value={s.iconSize} min={14} max={32} onChange={(v) => set({ iconSize: Math.round(v) })} />

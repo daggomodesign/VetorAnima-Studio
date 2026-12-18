@@ -100,7 +100,7 @@ export function ExportWizard({ onClose }: { onClose: () => void }) {
           {p.audio && !['webp'].includes(fmt) && <label className="row"><input type="checkbox" checked={audio} onChange={(e) => setAudio(e.target.checked)} />{t('Incluir áudio')}</label>}
           <label className="row"><input type="checkbox" checked={trans} onChange={(e) => setTrans(e.target.checked)} />{t('Incluir transições entre planos')}</label>
           <div className="lbl">{sz.w}×{sz.h} · {n} {t('quadros')} · {(n / fps).toFixed(1)} s{fmt === 'png' ? ` · ~${est.toFixed(0)} MB ${t('(estimativa)')}` : ''}{fmt === 'mp4' || fmt === 'webm' ? ` · ${t('gravação em tempo real: demora ≈')} ${(n / fps).toFixed(0)} s` : ''}</div>
-          {fmt === 'png' && est > 400 && <div className="lbl" style={{ color: 'var(--warn)' }}>⚠ {t('Pacote grande: considere exportar por plano/cena ou usar 480p para poupar memória.')}</div>}
+          {fmt === 'png' && est > 400 && <div className="lbl" style={{ color: 'var(--warn)' }}>{t('Pacote grande: considere exportar por plano/cena ou usar 480p para poupar memória.')}</div>}
           {(fmt === 'mp4' || fmt === 'webm') && <div className="lbl">{t('Mantenha este separador visível durante a gravação. Se o dispositivo for lento, serão omitidos quadros (será avisado); a sequência PNG é sempre exata.')}</div>}
           {mode !== 'full' && <div className="lbl">{t('A exportação usa sempre qualidade total, independentemente do modo leve de pré-visualização.')}</div>}
         </>}
@@ -161,9 +161,9 @@ export function ImportWizard({ onClose, arg }: { onClose: () => void; arg?: any 
       {step === 1 && info && <div className="grid gap-2">
         <b>{info.name}</b>
         {info.kind === 'svg' ? <><div className="lbl">{info.r.count} {t('elementos')} · {Math.round(info.r.width)}×{Math.round(info.r.height)} · {info.r.assets.length} {t('imagens')}</div><label className="row"><input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} />{t('Ajustar ao palco (85%)')}</label>
-          {info.r.warnings.length > 0 ? <div style={{ border: '1px solid var(--warn)', borderRadius: 4, padding: 8 }}><b style={{ color: 'var(--warn)' }}>⚠ {t('Avisos de importação')} ({info.r.warnings.length})</b>{info.r.warnings.map((w: string, i: number) => <div key={i} className="lbl">• {w}</div>)}</div> : <div className="lbl" style={{ color: 'var(--ok)' }}>✓ {t('Sem avisos: todos os elementos foram convertidos.')}</div>}</>
+          {info.r.warnings.length > 0 ? <div style={{ border: '1px solid var(--warn)', borderRadius: 4, padding: 8 }}><b style={{ color: 'var(--warn)' }}>{t('Avisos de importação')} ({info.r.warnings.length})</b>{info.r.warnings.map((w: string, i: number) => <div key={i} className="lbl">• {w}</div>)}</div> : <div className="lbl" style={{ color: 'var(--ok)' }}>✓ {t('Sem avisos: todos os elementos foram convertidos.')}</div>}</>
           : <><div className="lbl">{info.doc.project.name} · {info.doc.project.scenes.length} {t('cenas')} · v{info.doc.version} · {info.compressed ? t('comprimido') : t('sem compressão')}</div>
-            {info.issues.length > 0 ? <div style={{ border: '1px solid var(--warn)', borderRadius: 4, padding: 8 }}><b style={{ color: 'var(--warn)' }}>⚠ {t('Problemas reparados')}</b>{info.issues.map((w: string, i: number) => <div key={i} className="lbl">• {w}</div>)}</div> : <div className="lbl" style={{ color: 'var(--ok)' }}>✓ {t('Ficheiro válido.')}</div>}</>}
+            {info.issues.length > 0 ? <div style={{ border: '1px solid var(--warn)', borderRadius: 4, padding: 8 }}><b style={{ color: 'var(--warn)' }}>{t('Problemas reparados')}</b>{info.issues.map((w: string, i: number) => <div key={i} className="lbl">• {w}</div>)}</div> : <div className="lbl" style={{ color: 'var(--ok)' }}>✓ {t('Ficheiro válido.')}</div>}</>}
         {err && <div style={{ color: 'var(--danger)' }}>✕ {err}</div>}
       </div>}
     </Modal>

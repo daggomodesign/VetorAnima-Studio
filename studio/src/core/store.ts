@@ -14,7 +14,7 @@ export type ToolId = 'select' | 'marquee' | 'lasso' | 'rect' | 'ellipse' | 'poly
 export type Mode = 'draw' | 'rig' | 'anim' | 'curves' | 'compose' | 'chars';
 export type Quality = 'full' | 'balanced' | 'light';
 export interface Settings {
-  lang: string; theme: 'light' | 'dark'; density: 'compact' | 'normal' | 'comfy'; ctl: number; iconSize: number; accent: string;
+  lang: string; theme: 'light' | 'dark' | 'navy' | 'amoled'; density: 'compact' | 'normal' | 'comfy'; ctl: number; iconSize: number; accent: string;
   quality: Quality; learn: boolean; favTools: ToolId[]; autoKey: boolean; interp: string; versionsMax: number; autosave: number; stickyTool: boolean;
   gestures: boolean; previewScale: number;
 }
@@ -79,7 +79,7 @@ export const useApp = create<S & A>()((set, get) => ({
     await loadProjectAssets(p);
     const first = p.scenes.flatMap((s) => s.shots)[0];
     setLang(get().settings.lang);
-    set({ project: p, screen: 'studio', candidates:null, precision:false, shotId: first?.id ?? '', sel: [], focus: null, frame: 0, playing: false, undo: [], redo: [], labels: [], dirty: false, keySel: [], nodeSel: [], tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
+    set({ project: p, screen: 'studio', mode:'draw',prevMode:'draw',panel:'layers',panelOpen:false,tlTab:'layers', candidates:null, precision:false, shotId: first?.id ?? '', sel: [], focus: null, frame: 0, playing: false, undo: [], redo: [], labels: [], dirty: false, keySel: [], nodeSel: [], tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
   },
   closeProject: async () => {
     const s = get();
@@ -102,8 +102,16 @@ export const useApp = create<S & A>()((set, get) => ({
     } catch (e: any) { set({ saving: false }); get().toast('Erro ao guardar: ' + e.message, 'err'); }
   },
   setShot: (id) => set({ shotId: id, candidates:null, precision:false, frame: 0, sel: [], focus: null, keySel: [], nodeSel: [] }),
-  setMode: (m) => set((s) => ({ prevMode: s.mode, mode: m, ...(m === 'curves' ? { bottom: 'detail', tlTab: 'curves' } : m === 'anim' ? { bottom: s.bottom === 'closed' ? 'compact' : s.bottom, tlTab: s.tlTab === 'curves' ? 'layers' : s.tlTab } : {}), ...(m === 'rig' ? { showRig: true } : {}) } as any)),
-  backMode: () => set((s) => ({ mode: s.prevMode, prevMode: s.mode })),
+  setMode: (mode) => {
+    const s=get();
+    if(s.penActive) return s.toast('Termine o caminho primeiro.');
+    const panels:Record<Mode,Panel>={draw:'layers',rig:'rig',anim:'props',curves:'props',compose:'lib',chars:'chars'};
+    const curves=mode==='curves';
+    set({mode,prevMode:mode===s.mode?s.prevMode:s.mode,panel:panels[mode],panelOpen:!curves,
+      bottom:curves?'detail':'compact',tlTab:curves?'curves':'layers',precision:false,
+      candidates:null,menu:null,keySel:[],nodeSel:[],tool:'select',showRig:mode==='rig'||s.showRig});
+  },
+  backMode: () => get().setMode(get().prevMode),
   setFrame: (f) => { const s = get(), sh = s.project ? shotOf(s.project, s.shotId) : null; if (sh) set({ frame: Math.max(0, Math.min(sh.dur - 1, Math.round(f))) }); },
   openDialog: (d, arg) => set({ dialog: d, dialogArg: arg ?? null }),
 }));

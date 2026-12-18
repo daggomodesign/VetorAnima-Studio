@@ -1,5 +1,5 @@
 // Service worker VetorAnima: cache-first em tempo de execução + pré-cache de URLs enviadas pela aplicação (funcionamento offline).
-const CACHE = "vetoranima-precision-v3";
+const CACHE = "vetoranima-precision-v4";
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg']).catch(() => {}))); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("vetoranima-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('message', (e) => { if (e.data && e.data.type === 'precache') e.waitUntil(caches.open(CACHE).then((c) => Promise.all(e.data.urls.map((u) => c.add(u).catch(() => {}))))); });

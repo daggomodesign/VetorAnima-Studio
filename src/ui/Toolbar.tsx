@@ -15,8 +15,8 @@ const MODE_GROUPS: Record<Mode, number[]> = { draw: [0, 1, 2, 3, 4, 5, 8], rig: 
 const lastVariant: Record<number, ToolId> = {};
 
 export default function Toolbar() {
-  const S = useApp(); const fav = S.settings.favTools;
-  const set = (id: ToolId) => { S.set({ tool: id, ...(id === 'node' ? {} : {}) }); };
+  const S = useApp(); const groups=MODE_GROUPS[S.mode]; const fav = S.settings.favTools.filter(id=>groups.some(i=>GROUPS[i].includes(id)) && !groups.some(i=>(GROUPS[i].includes(S.tool)?S.tool:lastVariant[i]??GROUPS[i][0])===id));
+  const set = (id: ToolId) => { S.set({tool:id,precision:false}); };
   return (
     <div className="bar bottom" style={{ overflowX: 'auto', flexWrap: 'nowrap', borderTop: '1px solid var(--line)', borderBottom: 0 }} role="toolbar" aria-label={t('Ferramentas')}>
       {fav.map((id) => <IBtn key={'f' + id} icon={TOOLS[id].icon} label={t(TOOLS[id].label)} fam={TOOLS[id].fam} on={S.tool === id} onClick={() => set(id)} dot />)}

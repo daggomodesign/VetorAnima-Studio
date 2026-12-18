@@ -2,7 +2,14 @@
 
 Abra `VetorAnima-Studio-offline.html` no navegador, sem servidor e sem rede. Não é necessário instalar nada para usar o HTML. No celular, use um navegador capaz de executar arquivos HTML locais, não uma prévia de documento. O projeto fonte inclui também a PWA. O gestor usa como referência a revisão 00b8985, sem capas. Para abrir o exemplo, em Modelos escolha Personagem a caminhar (rig).
 
-### Novidades
+### Atualização de interface
+
+- Curvas abre sem o inspetor de câmara. Use a seta para baixo para recolher e a seta para cima para reabrir. A aba Compor mantém busca e categorias separadas da grade rolável. Escolha uma miniatura e use Inserir, ou dê dois toques nela.
+- Toque em uma seta para um passo. Segure por 320 ms para repetir, solte para parar. A pressão é uma única ação de desfazer. Vale para mover e girar, inclusive no modo Fino.
+- Preferências → Tema: Claro, Escuro, Azul-noturno e Preto AMOLED. Os temas alteram a interface, não as cores dos projetos.
+- Validação automatizada em Chromium, sem teste em celular físico. Para repetir: npm ci, npx playwright install chromium, npx tsx src/diag/run-node.ts, npx tsx src/diag/smoke-ui.tsx, node scripts/test-interface.mjs, node scripts/test-touch.mjs e node scripts/test-mouse.cjs. Gere o HTML após mudanças com python3 build_offline.py.
+
+### Edição por partes
 Em Partes, toque no nome para selecionar só aquele objeto. Para combinar, marque as caixas e toque em Concluir. Toque em outro ponto para acrescentar mais itens. A lista mostra os itens marcados e o caminho na hierarquia. As setas movem 1 unidade do palco ou giram 1° em torno dos pivôs individuais; Fino reduz esses passos para 0,1. Se pai e filho estiverem selecionados, o filho acompanha o pai sem transformação duplicada. Os campos numéricos aparecem para um alvo individual. Use o ícone de uma aba para abrir ou recolher o painel. Em paisagem estreita a timeline compacta fica ao lado do desenho.
 
 ## Antes de trocar de versão

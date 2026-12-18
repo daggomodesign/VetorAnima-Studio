@@ -1,0 +1,10 @@
+Palco { x: 0, y: 82, width: 390, height: 542 }
+OK: multisseleção, indicação, reabertura e remoção
+OK: setas e modo fino
+Mover 0 102.78
+Girar 0.9 -24.1
+Escala 100 83.65
+Opacidade 100 85.29
+paisagem { x: 49, y: 42, width: 432, height: 268 } [ 390, 844 ]
+OK: valor numérico e reabertura do braço
+OK: HTML offline, seleção, transformação, undo/redo e quadros
