@@ -1,0 +1,20 @@
+name: Publicar ZIP original
+on: [push]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruir arquivo original
+        shell: bash
+        run: |
+          if [ "$(find .upload-parts -type f 2>/dev/null | wc -l)" -ne 8 ]; then exit 0; fi
+          python3 -c "import base64,zlib,pathlib,zipfile; p=pathlib.Path('.upload-parts'); data=''.join(x.read_text() for x in sorted(p.iterdir())); out=pathlib.Path('VetorAnima-Studio.zip'); out.write_bytes(zlib.decompress(base64.b64decode(data))); zipfile.ZipFile(out).extractall('.')"
+          rm -rf .upload-parts
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Publicar ZIP original e arquivos do projeto'
+          git push
