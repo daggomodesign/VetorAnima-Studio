@@ -1,0 +1,25 @@
+name: Limpar dependências temporárias
+on:
+  push:
+    branches: [main]
+    paths: [".vetoranima-clean-go"]
+permissions:
+  contents: write
+jobs:
+  limpeza:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Remover apenas arquivos temporários de compilação
+        run: |
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor 00b8985eed008ac7f19e0bbf7b3b9f2aa8ba656b HEAD
+          git rm -r -- node_modules
+          git rm -- test-report.json.orig
+          git rm -- .vetoranima-clean-go .github/workflows/vetoranima-clean-temporario.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Remover arquivos temporários da compilação'
+          git push origin HEAD:main
