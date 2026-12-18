@@ -1,0 +1,179 @@
+name: Entrega VetorAnima v3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/vetor-entrega3.yaml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vetor-entrega3-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Rebuild, validate, sync and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          checked_out=$(git rev-parse HEAD)
+          remote_before=$(git ls-remote origin refs/heads/main | cut -f1)
+          [[ -n "$remote_before" && "$checked_out" == "$remote_before" ]] || { echo 'ERRO: main mudou antes do trabalho; abortando.' >&2; exit 1; }
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main \
+            refs/heads/vetor-20261218-0:refs/remotes/origin/vetor-20261218-0 \
+            refs/heads/vetor-20261218-1:refs/remotes/origin/vetor-20261218-1 \
+            refs/heads/vetor-20261218-2:refs/remotes/origin/vetor-20261218-2
+          [[ "$(git rev-parse refs/remotes/origin/main)" == "$checked_out" ]] || { echo 'ERRO: main mudou durante o fetch; abortando.' >&2; exit 1; }
+
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y zstd
+          fi
+
+          python3 - <<'PYCODE'
+          import base64, hashlib, os, pathlib, shutil, stat, subprocess, tempfile, zipfile
+
+          ROOT = pathlib.Path.cwd().resolve()
+          BASE_SHA = 'a8cc4ac83979769aa0e616063b8385987d5640b3bac1c7c66016a14c7f2f6c53'
+          DELTA_SHA = 'd89ed4d28c3a6ea25cb614b1159baffa766a31055762efd3ae46f9fa7c3103b3'
+          RESULT_SHA = '86fe33cc9188e9d547c2a313af6e7994727fb21e10d8f2ac5fcfc49fc422bdf4'
+          BASE_PATH = ROOT / 'VetorAnima-Studio.zip'
+          if not BASE_PATH.is_file() or BASE_PATH.is_symlink():
+              raise RuntimeError('ZIP-base ausente ou não é arquivo regular')
+          base = BASE_PATH.read_bytes()
+          if hashlib.sha256(base).hexdigest() != BASE_SHA:
+              raise RuntimeError('SHA-256 do ZIP-base não confere')
+
+          refs = [f'refs/remotes/origin/vetor-20261218-{i}' for i in range(3)]
+          def read_blob(ref, path):
+              p = subprocess.run(['git', 'show', f'{ref}:{path}'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+              return p.stdout if p.returncode == 0 else None
+
+          chunks = []
+          for n in range(61):
+              ref = refs[n % 3]
+              stem = f'.vetor-entrega3/{n:04d}'
+              whole = read_blob(ref, stem + '.txt')
+              a, b = read_blob(ref, stem + '.a.txt'), read_blob(ref, stem + '.b.txt')
+              if whole is not None and (a is not None or b is not None):
+                  raise RuntimeError(f'Formato duplicado no chunk {n:04d}')
+              if whole is not None:
+                  part = whole
+              elif a is not None and b is not None:
+                  part = a + b
+              else:
+                  raise RuntimeError(f'Chunk ausente/incompleto: {n:04d} em {ref}')
+              chunks.append(b''.join(part.split()))
+          try:
+              delta = base64.b85decode(b''.join(chunks))
+          except Exception as e:
+              raise RuntimeError(f'Base85 inválido: {e}') from e
+          if hashlib.sha256(delta).hexdigest() != DELTA_SHA:
+              raise RuntimeError('SHA-256 do delta não confere')
+
+          delta_path = pathlib.Path('/tmp/vetor3-delta.bin')
+          temp_zip = pathlib.Path('/tmp/vetor3-new.zip')
+          delta_path.write_bytes(delta)
+          subprocess.run(['zstd', '-d', f'--patch-from={BASE_PATH}', '-f', str(delta_path), '-o', str(temp_zip)], check=True)
+          new = temp_zip.read_bytes()
+          if hashlib.sha256(new).hexdigest() != RESULT_SHA:
+              raise RuntimeError('SHA-256 do ZIP reconstruído não confere')
+
+          with zipfile.ZipFile(temp_zip, 'r') as zf:
+              if zf.testzip() is not None:
+                  raise RuntimeError('CRC inválido no ZIP reconstruído')
+              infos = zf.infolist()
+              seen = set()
+              files = []
+              dirs = []
+              for info in infos:
+                  name = info.filename
+                  if not name or name.startswith('/') or '\\' in name or '\x00' in name:
+                      raise RuntimeError(f'Caminho ZIP inválido: {name!r}')
+                  parts = name.rstrip('/').split('/')
+                  if any(p in ('', '.', '..') for p in parts) or parts[0] == '.git' or parts[0] == 'studio':
+                      raise RuntimeError(f'Caminho ZIP inseguro/inesperado: {name!r}')
+                  key = '/'.join(parts)
+                  if key in seen:
+                      raise RuntimeError(f'Caminho duplicado no ZIP: {name!r}')
+                  seen.add(key)
+                  mode = info.external_attr >> 16
+                  kind = stat.S_IFMT(mode)
+                  if info.is_dir():
+                      if kind not in (0, stat.S_IFDIR):
+                          raise RuntimeError(f'Tipo de diretório não permitido: {name!r}')
+                      dirs.append(pathlib.PurePosixPath(*parts))
+                  else:
+                      if kind not in (0, stat.S_IFREG):
+                          raise RuntimeError(f'Symlink/tipo de arquivo não permitido: {name!r}')
+                      files.append(info)
+              if len(files) != 99:
+                  raise RuntimeError(f'Esperados 99 arquivos; encontrados {len(files)}')
+
+              # Valida todas as saídas e prepara o conteúdo antes de tocar na árvore do repo.
+              payloads = [(pathlib.PurePosixPath(info.filename), zf.read(info)) for info in files]
+              all_paths = dirs + [p for p, _ in payloads]
+              for rel in all_paths:
+                  for prefix in (ROOT, ROOT / 'studio'):
+                      cur = prefix
+                      if cur.is_symlink():
+                          raise RuntimeError(f'Symlink preexistente bloqueado: {cur}')
+                      for index, part in enumerate(rel.parts):
+                          cur = cur / part
+                          if cur.is_symlink():
+                              raise RuntimeError(f'Symlink preexistente bloqueado: {cur}')
+                          if index < len(rel.parts) - 1 and cur.exists() and not cur.is_dir():
+                              raise RuntimeError(f'Componente de caminho não é diretório: {cur}')
+
+              # Publica cada arquivo com rename atômico; nada é removido e arquivos não listados permanecem.
+              def atomic_write(target, data):
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  if target.is_symlink():
+                      raise RuntimeError(f'Symlink de destino bloqueado: {target}')
+                  fd, tmpname = tempfile.mkstemp(prefix='.vetor3-', dir=target.parent)
+                  try:
+                      with os.fdopen(fd, 'wb') as out:
+                          out.write(data)
+                          out.flush()
+                          os.fsync(out.fileno())
+                      os.replace(tmpname, target)
+                  finally:
+                      if os.path.exists(tmpname):
+                          os.unlink(tmpname)
+
+              for rel in dirs:
+                  (ROOT / pathlib.Path(*rel.parts)).mkdir(parents=True, exist_ok=True)
+                  (ROOT / 'studio' / pathlib.Path(*rel.parts)).mkdir(parents=True, exist_ok=True)
+              for rel, data in payloads:
+                  target_rel = pathlib.Path(*rel.parts)
+                  atomic_write(ROOT / target_rel, data)
+                  atomic_write(ROOT / 'studio' / target_rel, data)
+              atomic_write(BASE_PATH, new)
+          print(f'OK: delta/base85 validado; ZIP {RESULT_SHA}; CRC OK; 99 arquivos sincronizados na raiz e em studio/.')
+          PYCODE
+
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$checked_out" ]] || { echo 'ERRO: main mudou antes do commit; abortando.' >&2; exit 1; }
+          rm -f .github/workflows/vetor-entrega3.yaml
+          git add -A
+          git diff --cached --quiet && { echo 'ERRO: nenhuma alteração para publicar.' >&2; exit 1; }
+          git commit -m 'Atualiza VetorAnima Studio'
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$checked_out" ]] || { echo 'ERRO: main mudou antes do push; abortando.' >&2; exit 1; }
+          git push origin HEAD:refs/heads/main
