@@ -1,6 +1,6 @@
 // Modelo de dados do projeto (formato nativo VAS — ver docs). Tudo é JSON serializável.
 export const FORMAT = 'VETORANIMA-PROJECT';
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
 export type Mat = [number, number, number, number, number, number];
 export interface PNode { x: number; y: number; ix: number; iy: number; ox: number; oy: number; t: 'c' | 's' | 'y' }
@@ -22,7 +22,7 @@ export interface Obj {
 }
 
 export interface Key { f: number; v: any; i: InterpT; c?: [number, number, number, number]; sp?: [number, number] }
-export interface Track { k: Key[]; cycle?: 'none' | 'loop' | 'pingpong'; expr?: string; rel?: boolean }
+export interface Track { k: Key[]; cycle?: 'none' | 'loop' | 'pingpong'; expr?: string; exprOffset?: number; rel?: boolean }
 export type TrackMap = Record<string, Record<string, Track>>;
 
 export interface IKC { id: string; on: boolean; upper: string; lower: string; target: string; bend: 1 | -1; name: string }

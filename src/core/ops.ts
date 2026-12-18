@@ -13,6 +13,18 @@ export const shotOf = (p: Project, id: string): Shot => {
 };
 export const objOf = (s: Shot, id: string) => s.objects.find((o) => o.id === id);
 
+/** Ao remover a expressão, incorpora o deslocamento aos valores ordinários. */
+export function clearTrackExpression(shot: Shot, id: string, prop: string) {
+  const tr = shot.tracks[id]?.[prop];
+  if (!tr) return;
+  const off = Number.isFinite(tr.exprOffset) ? tr.exprOffset! : 0;
+  const base: any = id === 'camera' ? shot.cam : objOf(shot, id)?.p;
+  if (base && typeof base[prop] === 'number') base[prop] += off;
+  for (const key of tr.k) if (typeof key.v === 'number') key.v += off;
+  delete tr.expr;
+  delete tr.exprOffset;
+}
+
 export function setProp(shot: Shot, id: string, prop: string, value: any, frame: number, autoKey = false, interp: InterpT = 'easeInOut') {
   const camera = id === 'camera';
   const base: any = camera ? shot.cam : objOf(shot, id)?.p;
@@ -56,8 +68,19 @@ export function duplicateObjs(shot: Shot, ids: string[], offset = 24): string[] 
     const src = objOf(shot, id)!;
     const all = [src, ...descendants(shot, id)];
     const c = cloneObjects(all, shot.tracks, shot.ik);
-    const root = c.objects[0]; root.parent = src.parent; root.name = src.name + ' cópia'; root.p.x += offset; root.p.y += offset;
-    if (shot.tracks[root.id]) for (const k of ['x', 'y']) shot.tracks[root.id][k]?.k.forEach((kk) => (kk.v += offset));
+    const root = c.objects[0]; root.parent = src.parent; root.name = src.name + ' cópia';
+    // Expressões transformam o valor de entrada: o offset deve vir depois delas.
+    // Apenas a raiz é deslocada; descendentes mantêm coordenadas locais.
+    const rt = c.tracks[root.id];
+    for (const k of ['x', 'y']) {
+      const tr = rt?.[k];
+      if (tr?.expr) {
+        if (offset) tr.exprOffset = (Number.isFinite(tr.exprOffset) ? tr.exprOffset! : 0) + offset;
+      } else {
+        if (typeof root.p[k] === 'number') root.p[k] += offset;
+        for (const kk of tr?.k ?? []) if (typeof kk.v === 'number') kk.v += offset;
+      }
+    }
     const at = shot.objects.indexOf(all[all.length - 1]) + 1;
     shot.objects.splice(at, 0, ...c.objects);
     Object.assign(shot.tracks, c.tracks); shot.ik.push(...c.ik);

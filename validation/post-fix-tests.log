@@ -1,0 +1,32 @@
+ OK   Interpolação linear/hold/ease/bezier/spring  (2 ms) 
+ OK   Ciclos loop e ping-pong  (0 ms) 
+ OK   Expressões seguras  (1 ms) 
+ OK   Cor: HEX/RGB/HSL  (0 ms) 
+ OK   Caminhos: formas, nós, divisão, junção, simplificação  (2 ms) 
+ OK   Booleanas: união, diferença, interseção, exclusão  (5 ms) 
+ OK   Rig: hierarquia FK, IK de 2 ossos e movimento  (4 ms) 
+ OK   Duplicação: objeto animado em X e Y mantém animação e deslocamento  (1 ms) X e Y deslocados em 7 quadros; ciclo e interpolação preservados
+ OK   Duplicação: grupo animado preserva trilhas do grupo e dos filhos  (1 ms) grupo e filho deslocados; animação local preservada
+ OK   Duplicação: hierarquia de 3 níveis preserva animação relativa  (1 ms) 3 níveis deslocados; trilhas relativas intactas
+ OK   Duplicação: personagem com ossos e IK preserva rig e animação  (28 ms) rig, 4 IK e animação preservados; 6 ossos/alvos em 7 quadros
+ OK   Duplicação: seleção múltipla desloca cada cópia  (1 ms) 2 objetos duplicados e deslocados
+ OK   Duplicação: copiar apenas um filho mantém o pai original  (1 ms) filho copiado com o pai original e deslocamento local correto
+ OK   Duplicação: objeto estático e trilhas isoladas em X ou Y  (1 ms) estático, só X e só Y deslocados sem criar trilhas
+ OK   Seguir trajetória e orientação  (0 ms) 
+ OK   Renderizador: SVG válido, camada, filtros, transições  (79 ms) 
+ OK   Importação SVG (grupos, caminhos, cores, transformações, arcos)  (37 ms) 
+ OK   Formato nativo: ida e volta com compressão  (166 ms) 
+ OK   Validação repara projetos corrompidos (sem descartar em silêncio)  (0 ms) 
+ OK   ZIP: CRC32 e estrutura  (0 ms) 
+ OK   WAV: codificação e cabeçalho  (1 ms) 
+ OK   Lip sync automática a partir de áudio  (2 ms) 
+ OK   Banda sonora sintetizada é WAV válido de 120 s  (374 ms) 
+ OK   Episódio demo: 2 min, 12 planos, integridade e renderização total  (131 ms) 2017 objetos, 2194 keyframes
+ OK   Todos os modelos constroem projetos válidos  (731 ms) 
+ OK   Biblioteca: itens e miniaturas  (8 ms) 
+ OK   SVG animado (SMIL) e SVG+dados  (498 ms) 
+ OK   Mux WebP animado: estrutura RIFF  (1 ms) 
+ OK   Persistência: guardar, reabrir, duplicar, versões, recuperação, apagar  (16 ms) 
+ OK   Desempenho: projeto grande (2000 objetos, 20 000 keyframes)  (116 ms) avaliação 3.5 ms/quadro; renderização SVG 22.1 ms
+
+30/30 passaram

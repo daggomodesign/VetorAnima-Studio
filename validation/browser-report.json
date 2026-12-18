@@ -1,0 +1,24 @@
+{
+  "file": "file:///home/user/sandbox/VetorAnima-Studio-offline.html",
+  "requests": [
+    "file:///home/user/sandbox/VetorAnima-Studio-offline.html",
+    "file:///home/user/sandbox/VetorAnima-Studio-offline.html"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "diagnostics": "30/30 passaram\n✓ Duplicação: objeto animado em X e Y mantém animação e deslocamento (4 ms) X e Y deslocados em 7 quadros; ciclo e interpolação preservados\n✓ Duplicação: grupo animado preserva trilhas do grupo e dos filhos (4 ms) grupo e filho deslocados; animação local preservada\n✓ Duplicação: hierarquia de 3 níveis preserva animação relativa (4 ms) 3 níveis deslocados; trilhas relativas intactas\n✓ Duplicação: personagem com ossos e IK preserva rig e animação (12 ms) rig, 4 IK e animação preservados; 6 ossos/alvos em 7 quadros\n✓ Duplicação: seleção múltipla desloca cada cópia (5 ms) 2 objetos duplicados e deslocados\n✓ Duplicação: copiar apenas um filho mantém o pai original (4 ms) filho copiado com o pai original e deslocamento local correto\n✓ Duplicação: objeto estático e trilhas isoladas em X ou Y (4 ms) estático, só X e só Y deslocados sem criar trilhas",
+  "screenshots": [
+    "validation/01-manager-desktop.png",
+    "validation/02-diagnostics-desktop.png",
+    "validation/03-studio-desktop.png",
+    "validation/04-manager-mobile.png"
+  ],
+  "title": "VetorAnima Studio — animação 2D vetorial offline",
+  "managerText": "VetorAnima Studio\n● online\nProjetos\nModelos\nBiblioteca\nNovo projeto\nImportar\nVersões\nTodos\nAinda não há projetos. Crie um novo, abra um modelo ou o episódio demonstrativo «Perseguição em Tóquio» no separador Modelos.\n0 projetos · 0 B · armazenamento: IndexedDB\nIdioma:\nPortuguês\nEnglish\nOffline-first · dados guardados neste dispositivo",
+  "diagnosticsPassed": "30/30 passaram",
+  "studioText": "Perseguição em Tóquio (episódio demo)\nCena 1 · 1. Amanhecer sobre Tóquio\nCena 1 · 2. Cruzamento de Shibuya\nCena 2 · 3. A perseguição começa\nCena 2 · 4. Close-up de Mika\nCena 2 · 5. Beco de néon\nCena 2 · 6. Salto sobre os obstáculos\nCena 3 · 7. Portões do templo\nCena 3 · 8. Passagem de nível\nCena 3 · 9. Telhados sob a lua\nCena 3 · 10. O alcance (IK no braço)\nCena 4 · 11. Estação de comboios\nCena 4 · 12. Epílogo\n居酒屋\nRAMEN\nRAMEN\nカラオケ\nカラオケ\n24H\nBAR\n居酒屋\nRAMEN\nRAMEN\nカラオケ\nカラオケ\n24H\nBAR\nToque num objeto para o selecionar · dois dedos: zoom e rotação da vista\n/240\nAuto\nCamadas\nPropriedades\nBiblioteca\nRig",
+  "canvasSvgLength": 31011,
+  "mobileText": "VetorAnima Studio\n● online\nProjetos\nModelos\nBiblioteca\nNovo projeto\nImportar\nVersões\nTodos\nAinda não há projetos. Crie um novo, abra um modelo ou o episódio demonstrativo «Perseguição em Tóquio» no separador Modelos.\n0 projetos · 0 B · armazenamento: IndexedDB\nIdioma:\nPortuguês\nEnglish\nOffline-first",
+  "externalRequests": [],
+  "requestCount": 2
+}

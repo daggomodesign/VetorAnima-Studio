@@ -1,6 +1,8 @@
 // Testes automáticos do motor (executam no navegador via Diagnóstico e em Node via `npm run test:engine`).
 import { evalTrack, evalExpr, exprValid, setKey } from '../engine/anim';
-import { evalShot, flatShots, totalFrames, newObj, newShot, cloneObjects } from '../engine/scene';
+import { evalShot, flatShots, totalFrames, newObj, newShot, cloneObjects, descendants } from '../engine/scene';
+import { duplicateObjs } from '../core/ops';
+import * as ops from '../core/ops';
 import { rectPath, ellipsePath, flatten, pathD, splitSeg, joinPaths, splitPathAt, simplifyPath, setNodeType, moveHandle, mkPath, polyArea, pathBBox, closestOnPath, removeNode, transformPath } from '../engine/geom';
 import { booleanOp } from '../engine/boolean';
 import { lerpColor, normColor, hex2rgb, rgb2hsl, hsl2hex } from '../engine/color';
@@ -17,7 +19,7 @@ import { synthSoundtrack } from '../content/soundtrack';
 import { BUILTIN_LIBRARY, thumbSVG } from '../content/library';
 import { saveProject, loadProject, listProjects, deleteProject, addVersion, listVersions, saveRecovery, listRecovery, clearRecovery, copyAssets, putAsset, getAssets } from '../io/db';
 import { validateProject } from '../io/native';
-import type { Project } from '../core/types';
+import type { Project, Shot } from '../core/types';
 
 export interface TestResult { name: string; ok: boolean; ms: number; msg: string; skipped?: boolean }
 interface T { name: string; browser?: boolean; fn: () => any | Promise<any> }
@@ -25,6 +27,30 @@ const eq = (a: any, b: any, m = '') => { if (JSON.stringify(a) !== JSON.stringif
 const near = (a: number, b: number, e = 1e-3, m = '') => { if (Math.abs(a - b) > e) throw new Error(`${m} ${a} ≠ ${b} (±${e})`); };
 const ok = (c: any, m: string) => { if (!c) throw new Error(m); };
 const K = (...ks: [number, any, string?][]) => ({ k: ks.map(([f, v, i]) => ({ f, v, i: (i ?? 'linear') as any })) });
+// ---------- duplicação de objetos animados (regressão) ----------
+const deep = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+const shifted = (shot: Shot, a: string, b: string, f: number, fps = 24) => {
+  const ev = evalShot(shot, f, fps), ma = ev.byId.get(a)!.m, mb = ev.byId.get(b)!.m;
+  return { dx: mb[4] - ma[4], dy: mb[5] - ma[5] };
+};
+/** mapeia cada objeto original da sub-árvore para a sua cópia (mesma ordem de cloneObjects) */
+const dupMap = (before: Shot, after: Shot, rootId: string) => {
+  const src = [before.objects.find((o) => o.id === rootId)!, ...descendants(before, rootId)];
+  const oldIds = new Set(before.objects.map((o) => o.id));
+  const fresh = after.objects.filter((o) => !oldIds.has(o.id));
+  ok(fresh.length === src.length, `esperava ${src.length} cópias, obtive ${fresh.length}`);
+  const map = new Map<string, string>(); src.forEach((o, i) => map.set(o.id, fresh[i].id)); return map;
+};
+const originalIntact = (before: Shot, after: Shot) => {
+  const ids = new Set(before.objects.map((o) => o.id)), beforeTrackIds = new Set(Object.keys(before.tracks));
+  eq(after.objects.filter((o) => ids.has(o.id)), before.objects, 'objetos originais alterados');
+  for (const id of Object.keys(before.tracks)) eq(after.tracks[id], before.tracks[id], 'trilha original alterada: ' + id);
+  eq(Object.keys(after.tracks).filter((id) => ids.has(id) && !beforeTrackIds.has(id)), [], 'trilhas inesperadas em objetos originais');
+  eq(after.ik.filter((c) => ids.has(c.upper) && ids.has(c.lower) && ids.has(c.target)), before.ik, 'IK original alterado');
+};
+const expectWorldShift = (shot: Shot, map: Map<string, string>, frames: number[], dx: number, dy: number, label: string) => {
+  for (const [a, b] of map) for (const f of frames) { const d = shifted(shot, a, b, f); near(d.dx, dx, 0.01, `${label} f${f} X`); near(d.dy, dy, 0.01, `${label} f${f} Y`); }
+};
 
 export const TESTS: T[] = [
   { name: 'Interpolação linear/hold/ease/bezier/spring', fn: () => {
@@ -84,6 +110,272 @@ export const TESTS: T[] = [
     applyMotion(sh, b.rootId, MOTIONS[0], 0, 'loop'); ik.on = false; ok(!!sh.tracks[th.id]?.rotation, 'caminhada cria trilhas');
     const a = evalShot(sh, 0, 24).byId.get(th.id)!.p.rotation, c = evalShot(sh, 12, 24).byId.get(th.id)!.p.rotation, d = evalShot(sh, 24 + 12, 24).byId.get(th.id)!.p.rotation; ok(Math.abs(a - c) > 40, 'amplitude'); near(c, d, 1e-6, 'ciclo repete');
     const mp = captureMotion(sh, b.rootId, 'x', 0, 24); ok(!!mp && Object.keys(mp.tracks).length > 5, 'capturar movimento como preset');
+  } },
+  { name: 'Duplicação: objeto animado em X e Y mantém animação e deslocamento', fn: () => {
+    const s = newShot('dup', 40);
+    const o = newObj('rect', 'Caixa', { x: 100, y: 80, w: 60, h: 40 });
+    s.objects.push(o);
+    s.tracks[o.id] = {
+      x: { ...K([0, 100], [10, 180, 'easeInOut'], [20, 60]), cycle: 'loop' as const },
+      y: K([0, 80], [10, 120], [20, 40]),
+    };
+    const before = deep(s), after = deep(s);
+    const [cloneId] = duplicateObjs(after, [o.id], 24);
+    ok(!!cloneId && cloneId !== o.id, 'a cópia deve ter um id novo');
+    const map = dupMap(before, after, o.id), cid = map.get(o.id)!;
+    ok(cid === cloneId, 'raiz devolvida é a cópia');
+    const co = after.objects.find((x) => x.id === cid)!;
+    near(co.p.x, 124, 1e-9, 'base x'); near(co.p.y, 104, 1e-9, 'base y');
+    eq(co.name, 'Caixa cópia', 'nome da cópia');
+    const ox = before.tracks[o.id].x, cx = after.tracks[cid].x;
+    eq(cx.k.map((k) => k.f), ox.k.map((k) => k.f), 'quadros X preservados');
+    eq(cx.k.map((k) => k.v), ox.k.map((k) => k.v + 24), 'valores X deslocados');
+    eq(cx.k.map((k) => k.i), ox.k.map((k) => k.i), 'interpolação X preservada');
+    eq(cx.cycle, 'loop', 'ciclo X preservado');
+    eq(after.tracks[cid].y.k.map((k) => k.v), before.tracks[o.id].y.k.map((k) => k.v + 24), 'valores Y deslocados');
+    for (const f of [0, 5, 10, 15, 20, 25, 35]) {
+      const d = shifted(after, o.id, cid, f);
+      near(d.dx, 24, 0.01, `quadro ${f} X`); near(d.dy, 24, 0.01, `quadro ${f} Y`);
+    }
+    originalIntact(before, after);
+    return 'X e Y deslocados em 7 quadros; ciclo e interpolação preservados';
+  } },
+  { name: 'Duplicação: grupo animado preserva trilhas do grupo e dos filhos', fn: () => {
+    const s = newShot('dup', 30);
+    const g = newObj('group', 'Grupo', { x: 40, y: 30 });
+    const child = newObj('rect', 'Filho', { x: 10, y: 5, w: 30, h: 20 }, {}, g.id);
+    s.objects.push(g, child);
+    s.tracks[g.id] = { x: K([0, 40], [10, 90], [20, 40]), y: K([0, 30], [10, 60], [20, 30]) };
+    s.tracks[child.id] = { x: K([0, 10], [12, 50]), y: K([0, 5], [12, -15]), rotation: K([0, 0], [12, 45]) };
+    const before = deep(s), after = deep(s);
+    const [gid] = duplicateObjs(after, [g.id], 24);
+    const map = dupMap(before, after, g.id);
+    ok(map.size === 2, 'grupo e filho copiados');
+    const gc = map.get(g.id)!, cc = map.get(child.id)!;
+    ok(gid === gc, 'raiz devolvida');
+    eq(after.objects.find((o) => o.id === gc)!.parent, g.parent, 'pai do grupo preservado');
+    eq(after.objects.find((o) => o.id === cc)!.parent, gc, 'filho aponta para o grupo copiado');
+    eq(after.tracks[gc].x.k.map((k) => k.v), before.tracks[g.id].x.k.map((k) => k.v + 24), 'trilha X do grupo deslocada');
+    eq(after.tracks[gc].y.k.map((k) => k.v), before.tracks[g.id].y.k.map((k) => k.v + 24), 'trilha Y do grupo deslocada');
+    eq(after.tracks[cc].x.k.map((k) => k.v), before.tracks[child.id].x.k.map((k) => k.v), 'trilha local X do filho preservada');
+    eq(after.tracks[cc].y.k.map((k) => k.v), before.tracks[child.id].y.k.map((k) => k.v), 'trilha local Y do filho preservada');
+    eq(after.tracks[cc].rotation.k.map((k) => k.v), before.tracks[child.id].rotation.k.map((k) => k.v), 'rotação do filho preservada');
+    expectWorldShift(after, map, [0, 6, 12, 20, 29], 24, 24, 'grupo/filho');
+    originalIntact(before, after);
+    return 'grupo e filho deslocados; animação local preservada';
+  } },
+  { name: 'Duplicação: hierarquia de 3 níveis preserva animação relativa', fn: () => {
+    const s = newShot('dup', 30);
+    const a = newObj('group', 'Pai', { x: 20, y: 10 });
+    const b = newObj('rect', 'Filho', { x: 30, y: 0, w: 20, h: 20 }, {}, a.id);
+    const c = newObj('ellipse', 'Neto', { x: 10, y: 10, rx: 8, ry: 8 }, {}, b.id);
+    s.objects.push(a, b, c);
+    s.tracks[a.id] = { x: K([0, 20], [10, 80], [20, 20]), y: K([0, 10], [10, 40], [20, 10]) };
+    s.tracks[b.id] = { x: K([0, 30], [10, 0], [20, 30]), y: K([0, 0], [10, 20], [20, 0]), rotation: K([0, 0], [10, 90], [20, 0]) };
+    s.tracks[c.id] = { rotation: K([0, 0], [10, -45], [20, 0]), opacity: K([0, 1], [10, 0.5], [20, 1]) };
+    const before = deep(s), after = deep(s);
+    const [aid] = duplicateObjs(after, [a.id], 24);
+    const map = dupMap(before, after, a.id);
+    ok(map.size === 3, '3 níveis copiados');
+    const a2 = map.get(a.id)!, b2 = map.get(b.id)!, c2 = map.get(c.id)!;
+    ok(aid === a2, 'raiz devolvida');
+    eq(after.objects.find((o) => o.id === a2)!.parent, a.parent, 'pai externo preservado');
+    eq(after.objects.find((o) => o.id === b2)!.parent, a2, 'filho aponta para o pai copiado');
+    eq(after.objects.find((o) => o.id === c2)!.parent, b2, 'neto aponta para o filho copiado');
+    eq(after.tracks[a2].x.k.map((k) => k.v), before.tracks[a.id].x.k.map((k) => k.v + 24), 'trilha X do pai deslocada');
+    eq(after.tracks[a2].y.k.map((k) => k.v), before.tracks[a.id].y.k.map((k) => k.v + 24), 'trilha Y do pai deslocada');
+    for (const p of ['x', 'y', 'rotation'] as const) eq(after.tracks[b2][p].k.map((k) => k.v), before.tracks[b.id][p].k.map((k) => k.v), `trilha ${p} do filho preservada`);
+    for (const p of ['rotation', 'opacity'] as const) eq(after.tracks[c2][p].k.map((k) => k.v), before.tracks[c.id][p].k.map((k) => k.v), `trilha ${p} do neto preservada`);
+    expectWorldShift(after, map, [0, 5, 10, 15, 20, 25], 24, 24, 'hierarquia');
+    originalIntact(before, after);
+    return '3 níveis deslocados; trilhas relativas intactas';
+  } },
+  { name: 'Duplicação: personagem com ossos e IK preserva rig e animação', fn: () => {
+    const b = buildCharacter(CHAR_STYLES[0]); const s = newShot('dup', 48);
+    s.objects.push(...b.objects); s.ik.push(...b.ik);
+    for (const c of s.ik) if (c.name.includes('perna')) c.on = true;
+    applyMotion(s, b.rootId, MOTIONS[0], 0, 'loop');
+    s.tracks[b.rootId] = { x: K([0, 0], [12, 40], [24, 0]), y: K([0, 0], [12, -20], [24, 0]) };
+    const before = deep(s), after = deep(s);
+    const [rid] = duplicateObjs(after, [b.rootId], 24);
+    const map = dupMap(before, after, b.rootId);
+    ok(map.size === before.objects.length, `todos os ${before.objects.length} objetos copiados`);
+    ok(rid === map.get(b.rootId), 'raiz devolvida');
+    ok(after.ik.length === before.ik.length * 2, 'IK duplicado');
+    const clonedIk = after.ik.slice(before.ik.length), cloneIds = new Set(map.values());
+    ok(clonedIk.every((c) => cloneIds.has(c.upper) && cloneIds.has(c.lower) && cloneIds.has(c.target)), 'IK aponta para as cópias');
+    clonedIk.forEach((c, i) => eq([c.name, c.on, c.bend], [before.ik[i].name, before.ik[i].on, before.ik[i].bend], `constraint IK ${i}`));
+    eq(after.tracks[rid].x.k.map((k) => k.v), before.tracks[b.rootId].x.k.map((k) => k.v + 24), 'trilha X da raiz deslocada');
+    eq(after.tracks[rid].y.k.map((k) => k.v), before.tracks[b.rootId].y.k.map((k) => k.v + 24), 'trilha Y da raiz deslocada');
+    const thigh = before.objects.find((o) => o.role === 'thighL')!, thigh2 = map.get(thigh.id)!;
+    eq(after.tracks[thigh2].rotation.k.map((k) => k.v), before.tracks[thigh.id].rotation.k.map((k) => k.v), 'animação do osso preservada');
+    eq(after.tracks[thigh2].rotation.k.map((k) => k.f), before.tracks[thigh.id].rotation.k.map((k) => k.f), 'quadros do osso preservados');
+    const sample = new Map<string, string>();
+    for (const r of ['root', 'hips', 'thighL', 'footL', 'ctrlFootL', 'head']) { const o = before.objects.find((x) => x.role === r)!; sample.set(o.id, map.get(o.id)!); }
+    expectWorldShift(after, sample, [0, 6, 12, 18, 24, 30, 36], 24, 24, 'personagem');
+    for (const f of [0, 6, 12, 18, 24, 30, 36]) {
+      const ev = evalShot(after, f, 24);
+      before.ik.forEach((c, i) => {
+        if (!c.on) return;
+        const cc = clonedIk[i], of = ev.byId.get(c.lower)!, ot = ev.byId.get(c.target)!, cf = ev.byId.get(cc.lower)!, ct = ev.byId.get(cc.target)!;
+        const eo = Math.hypot(of.m[4] - ot.m[4], of.m[5] - ot.m[5]), ec = Math.hypot(cf.m[4] - ct.m[4], cf.m[5] - ct.m[5]);
+        near(ec, eo, 0.01, `erro IK preservado f${f}`);
+      });
+    }
+    originalIntact(before, after);
+    return 'rig, 4 IK e animação preservados; 6 ossos/alvos em 7 quadros';
+  } },
+  { name: 'Duplicação: seleção múltipla desloca cada cópia', fn: () => {
+    const s = newShot('dup', 30);
+    const a = newObj('rect', 'A', { x: 0, y: 0, w: 20, h: 20 }), b = newObj('ellipse', 'B', { x: 200, y: 100, rx: 20, ry: 20 });
+    s.objects.push(a, b);
+    s.tracks[a.id] = { x: K([0, 0], [10, 50], [20, 0]), y: K([0, 0], [10, 20], [20, 0]) };
+    s.tracks[b.id] = { x: K([0, 200], [10, 150], [20, 200]), y: K([0, 100], [10, 140], [20, 100]) };
+    const before = deep(s), after = deep(s);
+    const ids = duplicateObjs(after, [a.id, b.id], 24);
+    eq(ids.length, 2, 'duas raízes'); ok(new Set(ids).size === 2, 'ids distintos');
+    const oldIds = new Set(before.objects.map((o) => o.id)), fresh = after.objects.filter((o) => !oldIds.has(o.id));
+    eq(fresh.length, 2, 'duas cópias');
+    for (const [o, name] of [[a, 'A cópia'], [b, 'B cópia']] as const) {
+      const c = fresh.find((x) => x.name === name)!;
+      ok(!!c, 'cópia ' + name);
+      eq(after.tracks[c.id].x.k.map((k) => k.v), before.tracks[o.id].x.k.map((k) => k.v + 24), name + ' X');
+      eq(after.tracks[c.id].y.k.map((k) => k.v), before.tracks[o.id].y.k.map((k) => k.v + 24), name + ' Y');
+      for (const f of [0, 5, 10, 15, 20]) { const d = shifted(after, o.id, c.id, f); near(d.dx, 24, 0.01, `${name} f${f} X`); near(d.dy, 24, 0.01, `${name} f${f} Y`); }
+    }
+    originalIntact(before, after);
+    return '2 objetos duplicados e deslocados';
+  } },
+  { name: 'Duplicação: copiar apenas um filho mantém o pai original', fn: () => {
+    const s = newShot('dup', 30);
+    const p = newObj('group', 'Pai', { x: 100, y: 50 });
+    const c1 = newObj('rect', 'Filho 1', { x: 10, y: 5, w: 20, h: 20 }, {}, p.id);
+    const c2 = newObj('rect', 'Filho 2', { x: 40, y: 5, w: 20, h: 20 }, {}, p.id);
+    s.objects.push(p, c1, c2);
+    s.tracks[p.id] = { x: K([0, 100], [10, 140], [20, 100]) };
+    s.tracks[c1.id] = { x: K([0, 10], [10, 60], [20, 10]), y: K([0, 5], [10, 25], [20, 5]) };
+    s.tracks[c2.id] = { rotation: K([0, 0], [10, 90], [20, 0]) };
+    const before = deep(s), after = deep(s);
+    const [cid] = duplicateObjs(after, [c1.id], 24);
+    const oldIds = new Set(before.objects.map((o) => o.id)), fresh = after.objects.filter((o) => !oldIds.has(o.id));
+    eq(fresh.length, 1, 'só o filho é copiado');
+    ok(cid === fresh[0].id, 'id devolvido');
+    const co = after.objects.find((o) => o.id === cid)!;
+    eq(co.parent, p.id, 'pai original preservado');
+    eq(after.objects.filter((o) => o.parent === p.id).length, 3, 'pai tem 3 filhos');
+    eq(after.tracks[cid].x.k.map((k) => k.v), before.tracks[c1.id].x.k.map((k) => k.v + 24), 'X local deslocado');
+    eq(after.tracks[cid].y.k.map((k) => k.v), before.tracks[c1.id].y.k.map((k) => k.v + 24), 'Y local deslocado');
+    eq(after.tracks[p.id], before.tracks[p.id], 'trilha do pai intacta');
+    eq(after.tracks[c2.id], before.tracks[c2.id], 'trilha do irmão intacta');
+    for (const f of [0, 5, 10, 15, 20]) { const d = shifted(after, c1.id, cid, f); near(d.dx, 24, 0.01, `f${f} X`); near(d.dy, 24, 0.01, `f${f} Y`); }
+    originalIntact(before, after);
+    return 'filho copiado com o pai original e deslocamento local correto';
+  } },
+  { name: 'Duplicação: objeto estático e trilhas isoladas em X ou Y', fn: () => {
+    const s = newShot('dup', 20);
+    const st = newObj('rect', 'Estático', { x: 10, y: 20, w: 10, h: 10 });
+    const xo = newObj('rect', 'Só X', { x: 50, y: 60, w: 10, h: 10 });
+    const yo = newObj('rect', 'Só Y', { x: 90, y: 100, w: 10, h: 10 });
+    s.objects.push(st, xo, yo);
+    s.tracks[xo.id] = { x: K([0, 50], [10, 100], [20, 50]) };
+    s.tracks[yo.id] = { y: K([0, 100], [10, 50], [20, 100]) };
+    const before = deep(s), after = deep(s);
+    const ids = duplicateObjs(after, [st.id, xo.id, yo.id], 24);
+    eq(ids.length, 3, 'três cópias');
+    const oldIds = new Set(before.objects.map((o) => o.id)), fresh = after.objects.filter((o) => !oldIds.has(o.id));
+    eq(fresh.length, 3, 'três cópias no shot');
+    const byName = (n: string) => fresh.find((o) => o.name === n + ' cópia')!;
+    const s2 = byName('Estático'), x2 = byName('Só X'), y2 = byName('Só Y');
+    near(s2.p.x, 34, 1e-9, 'estático x'); near(s2.p.y, 44, 1e-9, 'estático y');
+    near(x2.p.x, 74, 1e-9, 'só X base x'); near(x2.p.y, 84, 1e-9, 'só X base y');
+    near(y2.p.x, 114, 1e-9, 'só Y base x'); near(y2.p.y, 124, 1e-9, 'só Y base y');
+    eq(after.tracks[x2.id].x.k.map((k) => k.v), before.tracks[xo.id].x.k.map((k) => k.v + 24), 'trilha X deslocada');
+    ok(!after.tracks[x2.id].y, 'sem trilha Y inventada');
+    eq(after.tracks[y2.id].y.k.map((k) => k.v), before.tracks[yo.id].y.k.map((k) => k.v + 24), 'trilha Y deslocada');
+    ok(!after.tracks[y2.id].x, 'sem trilha X inventada');
+    for (const [o, c] of [[st, s2], [xo, x2], [yo, y2]] as const) for (const f of [0, 5, 10, 15, 20]) { const d = shifted(after, o.id, c.id, f); near(d.dx, 24, 0.01, `${o.name} f${f} X`); near(d.dy, 24, 0.01, `${o.name} f${f} Y`); }
+    originalIntact(before, after);
+    return 'estático, só X e só Y deslocados sem criar trilhas';
+  } },
+  { name: 'Expressões: duplicação animada, sem chaves, inválida e offset acumulado', fn: () => {
+    const s = newShot('expr dup', 40);
+    const animated = newObj('rect', 'Expressão animada', { x: 10 });
+    const invalid = newObj('rect', 'Expressão inválida', { y: 20 });
+    const unkeyed = newObj('rect', 'Só expressão', { x: 11 });
+    s.objects.push(animated, invalid, unkeyed);
+    s.tracks[animated.id] = { x: { ...K([0, 0], [10, 10]), cycle: 'loop', expr: 'v*2+f+t', exprOffset: 3 } } as any;
+    s.tracks[invalid.id] = { y: { ...K([0, 7], [10, 17]), cycle: 'pingpong', expr: 'notAFunction(v)' } } as any;
+    s.tracks[unkeyed.id] = { x: { k: [], expr: 'v*2+f', exprOffset: -4 } } as any;
+    const before = deep(s), after = deep(s);
+    const [first] = duplicateObjs(after, [animated.id], 12);
+    const [accumulated] = duplicateObjs(after, [first], -5);
+    const [zero] = duplicateObjs(after, [animated.id], 0);
+    const [badCopy] = duplicateObjs(after, [invalid.id], -9);
+    const [unkeyedCopy] = duplicateObjs(after, [unkeyed.id], 6);
+    const tr = (id: string, prop: string) => (after.tracks[id]?.[prop] ?? {}) as any;
+    eq(tr(first, 'x').expr, 'v*2+f+t', 'expressão válida copiada');
+    eq(tr(accumulated, 'x').expr, 'v*2+f+t', 'expressão válida após duplicação acumulada');
+    ok(typeof tr(first, 'x').exprOffset === 'number', 'offset numérico armazenado na primeira cópia');
+    ok(typeof tr(accumulated, 'x').exprOffset === 'number', 'offset numérico armazenado na cópia acumulada');
+    ok(typeof tr(zero, 'x').exprOffset === 'number', 'offset numérico armazenado na cópia com zero');
+    near(tr(first, 'x').exprOffset, 15, 1e-9, 'offset acumulado positivo');
+    near(tr(accumulated, 'x').exprOffset, 10, 1e-9, 'offset positivo e negativo acumulados');
+    near(tr(zero, 'x').exprOffset, 3, 1e-9, 'offset zero não altera a expressão');
+    eq(tr(badCopy, 'y').expr, 'notAFunction(v)', 'expressão inválida preservada');
+    eq(tr(unkeyedCopy, 'x').expr, 'v*2+f', 'expressão sem chaves preservada');
+    for (const f of [0, 5, 10, 15, 20, 25, 35]) {
+      const ev = evalShot(after, f, 24), srcX = ev.byId.get(animated.id)!.p.x;
+      near(ev.byId.get(first)!.p.x - srcX, 12, 1e-6, `expressão animada +12 em f${f}`);
+      near(ev.byId.get(accumulated)!.p.x - srcX, 7, 1e-6, `offset acumulado +7 em f${f}`);
+      near(ev.byId.get(zero)!.p.x - srcX, 0, 1e-6, `offset zero em f${f}`);
+      near(ev.byId.get(badCopy)!.p.y - ev.byId.get(invalid.id)!.p.y, -9, 1e-6, `expressão inválida -9 em f${f}`);
+      near(ev.byId.get(unkeyedCopy)!.p.x - ev.byId.get(unkeyed.id)!.p.x, 6, 1e-6, `expressão sem chaves +6 em f${f}`);
+    }
+    originalIntact(before, after);
+    return 'expressões válidas/inválidas, tempo, ciclos e offsets +12/-9/0/acumulados/sem chaves';
+  } },
+  { name: 'Expressões: edição e remoção incorpora expressão e offset', fn: () => {
+    const s = newShot('clear expr', 30), o = newObj('rect', 'Expressão', { x: 10 }); s.objects.push(o);
+    s.tracks[o.id] = { x: { ...K([0, 5], [10, 15], [20, 25]), cycle: 'loop', expr: 'v+f', exprOffset: 6 } } as any;
+    const track = () => s.tracks[o.id]?.x as any;
+    const originalExpr = track().expr;
+    track().expr = 'v*2+f'; // alteração da expressão deve afetar a avaliação sem reescrever as chaves.
+    ok(track().expr !== originalExpr, 'expressão alterada');
+    near(evalShot(s, 10, 24).byId.get(o.id)!.p.x, 46, 1e-9, 'nova expressão aplicada antes do offset');
+    // Remover uma expressão deixa os valores originais, mais o deslocamento da cópia.
+    const expected = new Map([[0, 11], [10, 21], [20, 31]]);
+    const clear = (ops as any).clearTrackExpression;
+    ok(typeof clear === 'function', 'clearTrackExpression deve estar exportada por core/ops');
+    clear(s, o.id, 'x');
+    ok(!track()?.expr && track()?.exprOffset === undefined, 'expressão e offset removidos');
+    for (const [f, v] of expected) near(track().k.find((k: any) => k.f === f).v, v, 1e-9, `expressão incorporada à chave f${f}`);
+    eq(track().cycle, 'loop', 'ciclo preservado ao remover expressão');
+    for (const [f, v] of [...expected].slice(0, 2)) near(evalShot(s, f, 24).byId.get(o.id)!.p.x, v, 1e-9, `valor sem expressão em f${f}`);
+    near(o.p.x, 16, 1e-9, 'offset incorporado à base');
+
+    const noKeys = newObj('rect', 'Sem chaves', { x: 7 }); s.objects.push(noKeys);
+    s.tracks[noKeys.id] = { x: { k: [], expr: 'v+f+5', exprOffset: -2 } } as any;
+    clear(s, noKeys.id, 'x');
+    near(noKeys.p.x, 5, 1e-9, 'offset sem chaves incorporado à base');
+    ok(!s.tracks[noKeys.id]?.x?.expr && (s.tracks[noKeys.id]?.x as any)?.exprOffset === undefined, 'expressão sem chaves removida');
+    return 'editar expressão recalcula a avaliação; limpar incorpora às chaves/base e remove expr/offset';
+  } },
+  { name: 'Expressões: roundtrip .vanim preserva duplicata e exprOffset', fn: async () => {
+    const p = blankProject('roundtrip expressões'), s = p.scenes[0].shots[0];
+    const o = newObj('rect', 'Com expressão', { x: 10 }); s.objects.push(o);
+    s.tracks[o.id] = { x: { ...K([0, 0], [10, 10]), cycle: 'loop', expr: 'v+f+t', exprOffset: -2 } } as any;
+    const [copy] = duplicateObjs(s, [o.id], 14);
+    const before = deep(s), { bytes } = await serializeProject(p, {}), { doc, issues } = await parseProject(bytes);
+    eq(issues, [], 'sem avisos no roundtrip .vanim');
+    const loaded = doc.project.scenes[0].shots[0], copyTrack = loaded.tracks[copy]?.x as any;
+    eq(copyTrack.expr, 'v+f+t', 'expressão da cópia após roundtrip');
+    near(copyTrack.exprOffset, 12, 1e-9, 'offset -2 + 14 após roundtrip');
+    for (const f of [0, 5, 10, 15, 20]) {
+      const a = evalShot(before, f, p.fps), b = evalShot(loaded, f, p.fps);
+      near(a.byId.get(copy)!.p.x, b.byId.get(copy)!.p.x, 1e-9, `cópia após roundtrip f${f}`);
+      near(b.byId.get(copy)!.p.x - b.byId.get(o.id)!.p.x, 14, 1e-6, `deslocamento roundtrip f${f}`);
+    }
+    return 'roundtrip preserva expressão, offset acumulado e avaliação .vanim';
   } },
   { name: 'Seguir trajetória e orientação', fn: () => {
     const s = newShot('t'); const path = newObj('path', 'p', {}, { path: mkPath([[0, 0], [100, 0], [100, 100]]) }); const o = newObj('rect', 'o', { pathPos: 0 }, { follow: path.id, orient: true });

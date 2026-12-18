@@ -1,0 +1,40 @@
+ OK  Gestor de projetos renderiza
+ OK  Estúdio abre com o episódio (barra de ferramentas presente)
+ OK  Canvas contém o plano renderizado
+ OK  Modos, painéis e timeline (faixas/dope/curvas) renderizam sem exceções
+ OK  Reprodução avança quadros (frame=18)
+Not implemented: HTMLCanvasElement's toDataURL() method: without installing the canvas npm package
+ OK  Diálogo «export» abre
+ OK  Diálogo «import» abre
+ OK  Diálogo «recover» abre
+ OK  Diálogo «docs» abre
+Not implemented: HTMLCanvasElement's toDataURL() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's toDataURL() method: without installing the canvas npm package
+ OK  Diálogo «diag» abre
+ OK  Diálogo «settings» abre
+ OK  Diálogo «library» abre
+ OK  Diálogo «new» abre
+ OK  Ferramenta Retângulo cria objeto por arrasto
+ OK  Objeto criado fica selecionado
+ OK  Ferramenta Elipse cria objeto
+ OK  Caneta cria caminho fechado com 3 nós
+ OK  Pincel cria caminho suavizado
+ OK  Edição de nós mostra 3 nós
+ OK  Desfazer remove o último objeto
+ OK  Refazer repõe
+ OK  Auto-key cria keyframe no quadro atual
+ OK  Ferramenta Osso cria osso com comprimento (len=143)
+ OK  Painel de personagens mostra ciclos para o personagem selecionado
+ OK  Aplicar «Corrida» cria trilhas nos ossos
+ OK  Avaliação de personagem animado
+ OK  União booleana produz um novo caminho (fontes ocultas)
+ OK  Interface em inglês (painéis traduzidos)
+ OK  Ferramenta Câmara mostra alças de enquadramento
+ OK  Modo sem distrações oculta painéis
+ OK  Projeto guardado na lista
+ OK  Ponto de restauro criado
+ OK  Reabrir devolve os mesmos objetos
+ OK  Voltar ao gestor
+ OK  Sem erros de consola do React ()
+
+Todos os testes de fumo da interface passaram

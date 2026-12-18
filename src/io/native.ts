@@ -12,7 +12,14 @@ async function pipe(data: Uint8Array, stream: any): Promise<Uint8Array> {
 export const canCompress = () => typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
 
 export async function serializeProject(project: Project, assets: Record<string, Asset>, library?: LibItem[]): Promise<{ bytes: Uint8Array; compressed: boolean }> {
-  const doc: NativeDoc = { format: FORMAT, version: FORMAT_VERSION, app: 'VetorAnima', exported: Date.now(), project, assets, library };
+  // O offset pós-expressão não existe em versões antigas. Só os projetos que
+  // o utilizam exigem o formato 2, para impedir abertura silenciosa incorreta.
+  let needsV2 = false;
+  JSON.stringify({ project, library }, (key, value) => {
+    if (key === 'exprOffset' && typeof value === 'number' && value !== 0) needsV2 = true;
+    return value;
+  });
+  const doc: NativeDoc = { format: FORMAT, version: needsV2 ? FORMAT_VERSION : 1, app: 'VetorAnima', exported: Date.now(), project, assets, library };
   const raw = new TextEncoder().encode(JSON.stringify(doc));
   if (canCompress()) return { bytes: await pipe(raw, new CompressionStream('gzip')), compressed: true };
   return { bytes: raw, compressed: false };

@@ -56,7 +56,10 @@ export function evalProps(base: any, tracks: Record<string, Track> | undefined, 
     if (v === undefined && !tr.expr) continue;
     if (!out) out = { ...base };
     if (v === undefined) v = base[k];
-    if (tr.expr && typeof v === 'number') v = evalExpr(tr.expr, { v, t: f / fps, f, fps });
+    if (tr.expr && typeof v === 'number') {
+      v = evalExpr(tr.expr, { v, t: f / fps, f, fps });
+      if (Number.isFinite(tr.exprOffset)) v += tr.exprOffset!;
+    }
     out[k] = v;
   }
   return out || base;

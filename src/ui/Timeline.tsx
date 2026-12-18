@@ -3,7 +3,7 @@ import { useApp } from '../core/store';
 import { IBtn, Pop, Seg, Num } from './widgets';
 import { Ic } from './Icons';
 import { t } from '../i18n';
-import { copyKeys, deleteKeys, keyPose, moveKeys, objOf, pasteKeys, setInterpKeys, shotOf, stretchKeys, toggleKey, type KeySel } from '../core/ops';
+import { clearTrackExpression, copyKeys, deleteKeys, keyPose, moveKeys, objOf, pasteKeys, setInterpKeys, shotOf, stretchKeys, toggleKey, type KeySel } from '../core/ops';
 import { evalShot, flatShots } from '../engine/scene';
 import { timecode } from '../core/util';
 import { assetURL } from '../io/assets';
@@ -447,12 +447,12 @@ function TrackMenu({ x, y, id, prop, onClose }: { x: number; y: number; id: stri
     <Pop x={x} y={y} onClose={onClose} w={290}>
       <div className="grid gap-2">
         <div style={{ fontWeight: 700 }}>{id === 'camera' ? t('Câmara') : objOf(shot, id)?.name} › {propLabel(prop)}</div>
-        <div className="lbl">{t('{n} chaves, do quadro {a} ao {b}', { n: tr.k.length, a: tr.k[0].f + 1, b: tr.k[tr.k.length - 1].f + 1 })}</div>
+        <div className="lbl">{tr.k.length ? t('{n} chaves, do quadro {a} ao {b}', { n: tr.k.length, a: tr.k[0].f + 1, b: tr.k[tr.k.length - 1].f + 1 }) : t('Sem chaves')}</div>
         <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>{used.map((i) => <span key={i} className="chip" style={{ borderColor: INTERP_META[i].color, borderWidth: 2 }} title={t(INTERP_META[i].hint)}>{t(INTERP_META[i].label)}</span>)}</div>
         <div className="lbl">{t('Repetição (movimento procedural)')}</div>
         <Seg value={tr.cycle ?? 'none'} opts={[['none', t('Nenhuma')], ['loop', t('Ciclo')], ['pingpong', t('Vai-e-vem')]]} onChange={(v) => S.mutate('Ciclo de trilha', (p) => { shotOf(p, S.shotId).tracks[id][prop].cycle = v; })} />
         <div className="lbl">{t('Expressão (v = valor, t = segundos, f = quadro)')}</div>
-        <input className="inp" value={ex} placeholder="v + sin(t*6)*10" onChange={(e) => setEx(e.target.value)} onBlur={() => { if (!exprValid(ex)) S.toast(t('Expressão inválida'), 'err'); else S.mutate('Expressão', (p) => { const T = shotOf(p, S.shotId).tracks[id][prop]; if (ex) T.expr = ex; else delete T.expr; }); }} />
+        <input className="inp" value={ex} placeholder="v + sin(t*6)*10" onChange={(e) => setEx(e.target.value)} onBlur={() => { if (!exprValid(ex)) S.toast(t('Expressão inválida'), 'err'); else S.mutate('Expressão', (p) => { const T = shotOf(p, S.shotId).tracks[id][prop]; if (ex) T.expr = ex; else clearTrackExpression(shotOf(p, S.shotId), id, prop); }); }} />
         <div className="lbl">{t('Funções: sin cos abs min max clamp mix noise wiggle saw pulse sqrt pow floor round')}</div>
         <div className="row"><button className="btn sm dan" onClick={() => { S.mutate('Apagar trilha', (p) => { const t2 = shotOf(p, S.shotId).tracks[id]; delete t2[prop]; }); onClose(); }}>{t('Apagar trilha')}</button><button className="btn sm" onClick={onClose}>{t('Fechar')}</button></div>
       </div>

@@ -1,144 +1,204 @@
 {
-  "when": "2026-12-18T16:54:24.745Z",
-  "node": "v20.20.2",
+  "when": "2026-12-18T19:08:52.502Z",
+  "node": "v20.19.2",
   "results": [
     {
       "name": "Interpolação linear/hold/ease/bezier/spring",
       "ok": true,
-      "ms": 1.6382660000001579,
+      "ms": 1.591470000000072,
       "msg": ""
     },
     {
       "name": "Ciclos loop e ping-pong",
       "ok": true,
-      "ms": 0.4610650000001897,
+      "ms": 0.27333999999996195,
       "msg": ""
     },
     {
       "name": "Expressões seguras",
       "ok": true,
-      "ms": 0.8222970000001624,
+      "ms": 0.6710700000000998,
       "msg": ""
     },
     {
       "name": "Cor: HEX/RGB/HSL",
       "ok": true,
-      "ms": 0.44032800000013594,
+      "ms": 0.36306999999987966,
       "msg": ""
     },
     {
       "name": "Caminhos: formas, nós, divisão, junção, simplificação",
       "ok": true,
-      "ms": 2.1890379999999823,
+      "ms": 2.107439000000113,
       "msg": ""
     },
     {
       "name": "Booleanas: união, diferença, interseção, exclusão",
       "ok": true,
-      "ms": 5.6540970000000925,
+      "ms": 4.785540000000083,
       "msg": ""
     },
     {
       "name": "Rig: hierarquia FK, IK de 2 ossos e movimento",
       "ok": true,
-      "ms": 3.8748950000001514,
+      "ms": 4.918229999999994,
       "msg": ""
+    },
+    {
+      "name": "Duplicação: objeto animado em X e Y mantém animação e deslocamento",
+      "ok": true,
+      "ms": 0.986409999999978,
+      "msg": "X e Y deslocados em 7 quadros; ciclo e interpolação preservados"
+    },
+    {
+      "name": "Duplicação: grupo animado preserva trilhas do grupo e dos filhos",
+      "ok": true,
+      "ms": 0.6574599999999009,
+      "msg": "grupo e filho deslocados; animação local preservada"
+    },
+    {
+      "name": "Duplicação: hierarquia de 3 níveis preserva animação relativa",
+      "ok": true,
+      "ms": 0.8355599999999868,
+      "msg": "3 níveis deslocados; trilhas relativas intactas"
+    },
+    {
+      "name": "Duplicação: personagem com ossos e IK preserva rig e animação",
+      "ok": true,
+      "ms": 23.557718000000023,
+      "msg": "rig, 4 IK e animação preservados; 6 ossos/alvos em 7 quadros"
+    },
+    {
+      "name": "Duplicação: seleção múltipla desloca cada cópia",
+      "ok": true,
+      "ms": 0.752770000000055,
+      "msg": "2 objetos duplicados e deslocados"
+    },
+    {
+      "name": "Duplicação: copiar apenas um filho mantém o pai original",
+      "ok": true,
+      "ms": 0.5451599999998962,
+      "msg": "filho copiado com o pai original e deslocamento local correto"
+    },
+    {
+      "name": "Duplicação: objeto estático e trilhas isoladas em X ou Y",
+      "ok": true,
+      "ms": 0.6427699999999277,
+      "msg": "estático, só X e só Y deslocados sem criar trilhas"
+    },
+    {
+      "name": "Expressões: duplicação animada, sem chaves, inválida e offset acumulado",
+      "ok": true,
+      "ms": 0.9144699999999375,
+      "msg": "expressões válidas/inválidas, tempo, ciclos e offsets +12/-9/0/acumulados/sem chaves"
+    },
+    {
+      "name": "Expressões: edição e remoção incorpora expressão e offset",
+      "ok": true,
+      "ms": 0.45955000000003565,
+      "msg": "editar expressão recalcula a avaliação; limpar incorpora às chaves/base e remove expr/offset"
+    },
+    {
+      "name": "Expressões: roundtrip .vanim preserva duplicata e exprOffset",
+      "ok": true,
+      "ms": 27.022148000000016,
+      "msg": "roundtrip preserva expressão, offset acumulado e avaliação .vanim"
     },
     {
       "name": "Seguir trajetória e orientação",
       "ok": true,
-      "ms": 0.485836000000063,
+      "ms": 0.3190700000000106,
       "msg": ""
     },
     {
       "name": "Renderizador: SVG válido, camada, filtros, transições",
       "ok": true,
-      "ms": 65.29075499999999,
+      "ms": 98.18329399999993,
       "msg": ""
     },
     {
       "name": "Importação SVG (grupos, caminhos, cores, transformações, arcos)",
       "ok": true,
-      "ms": 41.75033099999996,
+      "ms": 31.80627800000002,
       "msg": ""
     },
     {
       "name": "Formato nativo: ida e volta com compressão",
       "ok": true,
-      "ms": 161.136436,
+      "ms": 174.6776890000001,
       "msg": ""
     },
     {
       "name": "Validação repara projetos corrompidos (sem descartar em silêncio)",
       "ok": true,
-      "ms": 0.228315000000066,
+      "ms": 0.1876199999999244,
       "msg": ""
     },
     {
       "name": "ZIP: CRC32 e estrutura",
       "ok": true,
-      "ms": 0.22461900000007518,
+      "ms": 0.27431000000001404,
       "msg": ""
     },
     {
       "name": "WAV: codificação e cabeçalho",
       "ok": true,
-      "ms": 0.6671719999999368,
+      "ms": 0.6089899999999489,
       "msg": ""
     },
     {
       "name": "Lip sync automática a partir de áudio",
       "ok": true,
-      "ms": 4.565540000000055,
+      "ms": 5.734780000000001,
       "msg": ""
     },
     {
       "name": "Banda sonora sintetizada é WAV válido de 120 s",
       "ok": true,
-      "ms": 327.25124800000003,
+      "ms": 287.59459300000003,
       "msg": ""
     },
     {
       "name": "Episódio demo: 2 min, 12 planos, integridade e renderização total",
       "ok": true,
-      "ms": 155.22010799999998,
+      "ms": 182.11692900000025,
       "msg": "2017 objetos, 2194 keyframes"
     },
     {
       "name": "Todos os modelos constroem projetos válidos",
       "ok": true,
-      "ms": 664.7228759999998,
+      "ms": 618.9305639999998,
       "msg": ""
     },
     {
       "name": "Biblioteca: itens e miniaturas",
       "ok": true,
-      "ms": 7.195172000000184,
+      "ms": 3.361029000000144,
       "msg": ""
     },
     {
       "name": "SVG animado (SMIL) e SVG+dados",
       "ok": true,
-      "ms": 483.0277900000001,
+      "ms": 602.002845,
       "msg": ""
     },
     {
       "name": "Mux WebP animado: estrutura RIFF",
       "ok": true,
-      "ms": 0.8052479999996649,
+      "ms": 0.5157890000000407,
       "msg": ""
     },
     {
       "name": "Persistência: guardar, reabrir, duplicar, versões, recuperação, apagar",
       "ok": true,
-      "ms": 12.331924999999956,
+      "ms": 11.646159000000353,
       "msg": ""
     },
     {
       "name": "Desempenho: projeto grande (2000 objetos, 20 000 keyframes)",
       "ok": true,
-      "ms": 112.72561099999984,
-      "msg": "avaliação 3.9 ms/quadro; renderização SVG 18.6 ms"
+      "ms": 99.33116399999972,
+      "msg": "avaliação 2.5 ms/quadro; renderização SVG 21.7 ms"
     }
   ]
 }
