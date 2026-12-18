@@ -52,7 +52,7 @@
 
 - Node.js e npm.
 - Navegador moderno com Pointer Events, ResizeObserver e suporte das APIs usadas.
-- Para todas as funcionalidades: IndexedDB, Web Audio, Canvas, CompressionStream, Service Worker e MediaRecorder devem estar disponíveis.
+- Para todas as funcionalidades: IndexedDB, Web Audio, Canvas, CompressionStream, DecompressionStream, Service Worker e MediaRecorder devem estar disponíveis.
 
 O ambiente de auditoria usou Node.js `v20.20.2`.
 
@@ -240,7 +240,7 @@ Estrutura:
 }
 ```
 
-O JSON é comprimido com gzip quando `CompressionStream` existe. Caso contrário, é gravado como JSON puro. A deteção de gzip usa a assinatura `1f 8b`.
+O JSON é comprimido com gzip quando `CompressionStream` e `DecompressionStream` existem. Caso contrário, é gravado como JSON puro. A abertura de gzip também exige ambas as APIs nesta implementação. A deteção de gzip usa a assinatura `1f 8b`.
 
 A validação:
 
@@ -295,8 +295,7 @@ Contentor gerado por MediaRecorder. Codecs são detetados por `isTypeSupported`.
 | Web Audio | Áudio | Erro comunicado |
 | Canvas 2D | Rasterização | Erro/miniatura ausente |
 | MediaRecorder | Vídeo | PNG ZIP + FFmpeg |
-| CompressionStream | `.vanim` gzip | JSON puro |
-| DecompressionStream | Abrir gzip | Erro explícito |
+| CompressionStream e DecompressionStream | Guardar e abrir `.vanim` gzip | Sem qualquer uma das duas: guardar em JSON puro e apresentar erro ao abrir gzip |
 | DOMParser | SVG | Necessário para importar/exportar SVG |
 | Pointer Events | Canvas/timeline | Necessário para interação |
 | ResizeObserver | Layout | Smoke test simula |
@@ -378,7 +377,7 @@ Estes números não garantem desempenho em dispositivos móveis. A timeline virt
 | Recurso | Impacto se ausente |
 |---|---|
 | IndexedDB | Dados apenas em memória |
-| CompressionStream | `.vanim` JSON puro; não abre gzip |
+| CompressionStream ou DecompressionStream | `.vanim` em JSON puro; não abre gzip se qualquer uma faltar |
 | MediaRecorder | Sem vídeo direto |
 | WebP Canvas | Sem exportação WebP |
 | SMIL | SVG animado pode não reproduzir |

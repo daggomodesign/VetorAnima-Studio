@@ -87,7 +87,7 @@ O estúdio está organizado em seis modos:
 
 Os painéis disponíveis são **Camadas**, **Propriedades**, **Biblioteca**, **Rigging**, **Personagens** e **Projeto**.
 
-Em ecrãs com pelo menos 900 px, o painel lateral tem 340 px. Abaixo dessa largura, os modos passam a uma barra dedicada e o painel abre sobre a área de trabalho com cerca de 40 % da altura.
+Em ecrãs com pelo menos 900 px, o painel lateral tem 340 px. Abaixo dessa largura, os modos passam a uma barra dedicada e o painel aberto fica abaixo do canvas, em fluxo, com altura definida como `40dvh`, ocupando espaço vertical.
 
 O botão **sem distrações** oculta barras, painéis, timeline e toolbar, deixando o canvas e controlos mínimos de reprodução/saída.
 
@@ -580,7 +580,7 @@ A preferência `previewScale` existe no estado, mas não é usada pela interface
 ## 20. Gestos e dispositivos
 
 - Um dedo: ferramenta ativa.
-- Dois dedos: zoom, pan e rotação da vista.
+- Dois dedos: zoom e pan; a rotação da vista depende da opção correspondente, ativada por defeito.
 - Toque longo: variantes/favoritos.
 - Duplo toque: entrar em grupo, editar nós ou abrir texto.
 - Rato: roda para zoom; Espaço+arrastar ou botão do meio para pan.

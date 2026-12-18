@@ -11,7 +11,7 @@
 
 O nome visível é **VetorAnima Studio**. A constante interna `APP_FULL` está em [`src/core/util.ts`](src/core/util.ts), o título da aplicação em [`index.html`](index.html) e o nome curto no manifesto em [`public/manifest.webmanifest`](public/manifest.webmanifest).
 
-O produto não é um leitor de vídeo nem uma aplicação de pintura raster. A cena é mantida como uma estrutura de objetos vetoriais serializáveis e avaliada por quadro; o resultado é transformado em SVG para visualização e exportação. Canvas é usado principalmente para rasterizar SVG durante exports e para gerar miniaturas.
+O produto não é um leitor de vídeo nem uma aplicação de pintura raster. A cena é mantida como uma estrutura de objetos vetoriais serializáveis e avaliada por quadro; o resultado é transformado em SVG para visualização e exportação. O palco interativo usa SVG; a API Canvas 2D é usada, entre outras tarefas, para rasterizar SVG durante exports e gerar miniaturas.
 
 ## 2. Problema que resolve
 

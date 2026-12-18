@@ -197,7 +197,7 @@ O breakpoint é 900 px tanto em `Studio.tsx` como nas media queries CSS.
 - Barra contextual acima da timeline.
 - Timeline compacta ou detalhada.
 - Toolbar inferior.
-- Painel lateral no desktop; painel sobre o canvas no mobile.
+- Painel lateral no desktop; no mobile, o painel aberto fica abaixo do canvas, em fluxo, ocupando espaço vertical (altura definida como `40dvh`).
 
 ### 6.3 Menu principal
 
@@ -250,15 +250,15 @@ O menu `…` contém:
 
 - Toque longo: 420 ms antes de abrir variantes.
 - Vibração curta opcional via `navigator.vibrate`.
-- Dois dedos: zoom/pan/rotação.
-- Hit targets mínimos aumentados em ecrãs < 900 px.
+- Dois dedos: zoom e pan; rotação da vista quando a opção de rotação por gestos está ativada (predefinida como ativa).
+- Em ecrãs < 900 px, botões de ícone compactos `.ib.sm` têm dimensões mínimas de 34 × 34 px; isto não garante o mesmo tamanho para todos os controlos.
 - `touch-action: none` no canvas e timeline para evitar gestos do navegador.
 - Rolagem com inércia na timeline móvel.
 
 ## 10. Atalhos e affordances
 
 - Atalhos de ferramenta aparecem nos títulos/etiquetas.
-- Botões têm `title` e `aria-label`.
+- Os botões de ícone `IBtn` recebem `title` e `aria-label`; outros controlos podem depender de texto visível e não ter ambos os atributos.
 - Timeline usa `role="slider"` e `role="grid"`.
 - Modos usam `role="tablist"`/`tab`.
 - Toasts usam `role="status"`.

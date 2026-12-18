@@ -332,7 +332,7 @@ Linguagem de animação declarativa dentro de SVG.
 
 ### Canvas
 
-Área interativa do estúdio e API 2D usada para rasterização.
+Na interface, designa a área interativa do estúdio, que desenha a cena em SVG. A API HTML Canvas 2D é uma tecnologia distinta, usada para rasterização e outras tarefas.
 
 ### Overlay
 
@@ -390,7 +390,7 @@ Qualidade de pré-visualização sem distorção, mas com os restantes filtros.
 
 ### Densidade
 
-Nível de compactação dos controos: compacta, normal ou confortável.
+Nível de compactação dos controlos: compacta, normal ou confortável.
 
 ### Acento
 

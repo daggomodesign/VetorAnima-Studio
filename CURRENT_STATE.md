@@ -63,6 +63,7 @@ A documentação tem confiança **alta** na descrição da arquitetura e das fun
 - **Localização:** `src/core/ops.ts`, `duplicateObjs`.
 - **Evidência:** reprodução em memória.
 - **Resultado observado:** objeto original em `x=0`; cópia com `x=24`; tracks da cópia continuam `[0, 100]`.
+- **Causa no código:** o offset é aplicado a `shot.tracks[root.id]` antes de as tracks clonadas serem adicionadas a `shot.tracks` com `Object.assign`; as tracks novas estão em `c.tracks` nesse momento.
 - **Impacto:** a cópia salta para a posição animada original em vez de manter o offset.
 - **Estado:** confirmado.
 
@@ -134,8 +135,8 @@ A documentação tem confiança **alta** na descrição da arquitetura e das fun
 
 - **Localização:** `public/sw.js`.
 - **Evidência:** leitura direta.
-- **Causa:** `caches.match(r)` é devolvido antes do fetch; o nome `vetoranima-v1` não muda por release.
-- **Impacto:** atualizações podem não chegar ao utilizador até limpar o cache ou mudar a versão.
+- **Causa:** uma resposta em cache é devolvida imediatamente enquanto um fetch em paralelo tenta atualizar o cache; o nome `vetoranima-v1` não muda por release e a gravação em segundo plano não é prolongada por `event.waitUntil`.
+- **Impacto:** uma visita pode receber conteúdo antigo; a atualização depende de o fetch e a gravação terminarem. A duração do atraso não foi medida em browser real.
 - **Estado:** confirmado por inspeção; não testado em browser real.
 
 ### C-012 — Recuperação não é limpa após restaurar/abrir snapshot
@@ -215,7 +216,7 @@ A documentação tem confiança **alta** na descrição da arquitetura e das fun
 - **MediaRecorder:** altamente dependente do navegador, codec e plataforma.
 - **Canvas WebP:** deteção por `toDataURL`, mas codificação real pode variar.
 - **SMIL:** suporte desigual entre navegadores e aplicações externas.
-- **CompressionStream:** ausência altera o formato `.vanim` para JSON puro.
+- **CompressionStream/DecompressionStream:** a ausência de qualquer uma leva à gravação `.vanim` em JSON puro e impede abrir ficheiros gzip nesta implementação.
 - **IndexedDB:** pode estar indisponível, bloqueado ou sujeito a quota.
 - **Fonte do sistema:** aparência do texto varia entre plataformas.
 - **`polygon-clipping`:** booleanas são aproximações e podem ser custosas em paths densos.
@@ -292,7 +293,7 @@ Não foi encontrado `README.md` na raiz do workspace atual. Esta suite documenta
 | Alta | Integridade de duplicação/desagrupamento | Perda de referências e animação incorreta |
 | Alta | Arrasto de keyframes | Operação central incorreta |
 | Alta | Falha silenciosa ao guardar/sair | Risco de perda de dados |
-| Média | Service worker | Atualizações podem não chegar |
+| Média | Service worker | Pode servir conteúdo antigo; atualização de cache não validada em browser real |
 | Média | Validação de formatos | Exceções e estados inválidos |
 | Média | Testes fracos | Falsa confiança |
 | Média | Exports dependentes do browser | Compatibilidade incerta |
