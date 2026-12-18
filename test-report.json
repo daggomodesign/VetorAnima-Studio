@@ -1,0 +1,144 @@
+{
+  "when": "2026-12-18T14:25:24.273Z",
+  "node": "v20.20.2",
+  "results": [
+    {
+      "name": "Interpolação linear/hold/ease/bezier/spring",
+      "ok": true,
+      "ms": 1.679781999999932,
+      "msg": ""
+    },
+    {
+      "name": "Ciclos loop e ping-pong",
+      "ok": true,
+      "ms": 0.22820000000001528,
+      "msg": ""
+    },
+    {
+      "name": "Expressões seguras",
+      "ok": true,
+      "ms": 0.6472349999999096,
+      "msg": ""
+    },
+    {
+      "name": "Cor: HEX/RGB/HSL",
+      "ok": true,
+      "ms": 0.30336499999998523,
+      "msg": ""
+    },
+    {
+      "name": "Caminhos: formas, nós, divisão, junção, simplificação",
+      "ok": true,
+      "ms": 1.9505040000001372,
+      "msg": ""
+    },
+    {
+      "name": "Booleanas: união, diferença, interseção, exclusão",
+      "ok": true,
+      "ms": 7.81232399999999,
+      "msg": ""
+    },
+    {
+      "name": "Rig: hierarquia FK, IK de 2 ossos e movimento",
+      "ok": true,
+      "ms": 3.596471000000065,
+      "msg": ""
+    },
+    {
+      "name": "Seguir trajetória e orientação",
+      "ok": true,
+      "ms": 0.31333199999994577,
+      "msg": ""
+    },
+    {
+      "name": "Renderizador: SVG válido, camada, filtros, transições",
+      "ok": true,
+      "ms": 70.23846800000001,
+      "msg": ""
+    },
+    {
+      "name": "Importação SVG (grupos, caminhos, cores, transformações, arcos)",
+      "ok": true,
+      "ms": 40.974825999999894,
+      "msg": ""
+    },
+    {
+      "name": "Formato nativo: ida e volta com compressão",
+      "ok": true,
+      "ms": 116.41549800000007,
+      "msg": ""
+    },
+    {
+      "name": "Validação repara projetos corrompidos (sem descartar em silêncio)",
+      "ok": true,
+      "ms": 0.25804599999992206,
+      "msg": ""
+    },
+    {
+      "name": "ZIP: CRC32 e estrutura",
+      "ok": true,
+      "ms": 0.22403200000007928,
+      "msg": ""
+    },
+    {
+      "name": "WAV: codificação e cabeçalho",
+      "ok": true,
+      "ms": 0.5481360000001132,
+      "msg": ""
+    },
+    {
+      "name": "Lip sync automática a partir de áudio",
+      "ok": true,
+      "ms": 2.2092640000000756,
+      "msg": ""
+    },
+    {
+      "name": "Banda sonora sintetizada é WAV válido de 120 s",
+      "ok": true,
+      "ms": 323.23525500000005,
+      "msg": ""
+    },
+    {
+      "name": "Episódio demo: 2 min, 12 planos, integridade e renderização total",
+      "ok": true,
+      "ms": 126.58391299999994,
+      "msg": "2017 objetos, 2194 keyframes"
+    },
+    {
+      "name": "Todos os modelos constroem projetos válidos",
+      "ok": true,
+      "ms": 561.7776120000001,
+      "msg": ""
+    },
+    {
+      "name": "Biblioteca: itens e miniaturas",
+      "ok": true,
+      "ms": 8.795415000000048,
+      "msg": ""
+    },
+    {
+      "name": "SVG animado (SMIL) e SVG+dados",
+      "ok": true,
+      "ms": 384.90517599999976,
+      "msg": ""
+    },
+    {
+      "name": "Mux WebP animado: estrutura RIFF",
+      "ok": true,
+      "ms": 0.5494680000001608,
+      "msg": ""
+    },
+    {
+      "name": "Persistência: guardar, reabrir, duplicar, versões, recuperação, apagar",
+      "ok": true,
+      "ms": 11.949168999999983,
+      "msg": ""
+    },
+    {
+      "name": "Desempenho: projeto grande (2000 objetos, 20 000 keyframes)",
+      "ok": true,
+      "ms": 76.56621200000018,
+      "msg": "avaliação 2.4 ms/quadro; renderização SVG 9.6 ms"
+    }
+  ]
+}
