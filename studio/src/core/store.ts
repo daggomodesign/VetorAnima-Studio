@@ -118,16 +118,20 @@ export const useApp = create<S & A>()((set, get) => ({
 let lastVersion = 0;
 const ensureShot = (p: Project, id: string) => (p.scenes.some((s) => s.shots.some((x) => x.id === id)) ? id : p.scenes.flatMap((s) => s.shots)[0]?.id ?? '');
 
-export async function makeThumb(p: Project): Promise<string | undefined> {
+export async function makeThumb(p: Project, assets=assetURL): Promise<string | undefined> {
   try {
     if (typeof document === 'undefined') return undefined;
-    const w = 320, h = Math.round((320 * p.height) / p.width);
-    const svg = frameSVG(p, Math.min(30, 0), { quality: 'light', assets: assetURL, transitions: false, outW: w, outH: h });
+    const scale=768/Math.max(p.width,p.height);
+    const w=Math.max(1,Math.round(p.width*scale)),h=Math.max(1,Math.round(p.height*scale));
+    const first=p.scenes.flatMap(sc=>sc.shots).find(sh=>sh.objects.length);
+    let frame=0;
+    for(const sh of p.scenes.flatMap(sc=>sc.shots)){if(sh===first){frame+=Math.min(Math.floor(sh.dur/2),Math.round(p.fps*1.5));break}frame+=sh.dur}
+    const svg = frameSVG(p, first?frame:0, { quality: 'full', assets, transitions: false, outW: w, outH: h });
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     const img = new Image();
-    await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error('thumb')); img.src = url; });
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d')!.drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
-    return cv.toDataURL('image/jpeg', 0.7);
+    await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(new Error('thumb')); img.src = url; }).finally(()=>URL.revokeObjectURL(url));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d')!.drawImage(img, 0, 0, w, h);
+    return cv.toDataURL('image/webp', .94);
   } catch { return undefined; }
 }
 

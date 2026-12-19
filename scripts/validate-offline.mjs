@@ -45,10 +45,10 @@ await page.screenshot({ path: path.join(out, '02-diagnostics-desktop.png'), full
 results.screenshots.push('validation/02-diagnostics-desktop.png');
 await page.locator('.modal button.btn.pri').filter({ hasText: 'Fechar' }).click();
 
-// Abre o episódio demo a partir dos Modelos.
+// Abre o modelo do gato a partir dos Modelos.
 await page.getByRole('button', { name: 'Modelos',exact:true }).click();
-const tokyo = page.getByText('Perseguição em Tóquio').first();
-const card = tokyo.locator('xpath=ancestor::div[.//button[contains(., "Criar projeto editável")]][1]');
+const cat = page.getByText('Patinhas').first();
+const card = cat.locator('xpath=ancestor::div[.//button[contains(., "Criar projeto editável")]][1]');
 await card.getByRole('button', { name: 'Criar projeto editável' }).click();
 await page.locator('[role=toolbar]').first().waitFor({ timeout: 60000 });
 await page.waitForTimeout(1500);

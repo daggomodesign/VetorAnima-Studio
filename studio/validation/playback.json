@@ -5,7 +5,7 @@
       "height": 844
     },
     "name": "Projeto em branco",
-    "distinctFramesIn1020ms": 26,
+    "distinctFramesIn1020ms": 25,
     "pausedAt": "27"
   },
   {
@@ -15,7 +15,7 @@
     },
     "name": "Vertical 9:16 (redes sociais)",
     "distinctFramesIn1020ms": 31,
-    "pausedAt": "33"
+    "pausedAt": "34"
   },
   {
     "viewport": {
@@ -24,7 +24,7 @@
     },
     "name": "Personagem a caminhar (rig)",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -32,8 +32,8 @@
       "height": 844
     },
     "name": "Bola saltitante (squash & stretch)",
-    "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -51,25 +51,7 @@
     },
     "name": "Lip sync (personagem a falar)",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
-  },
-  {
-    "viewport": {
-      "width": 390,
-      "height": 844
-    },
-    "name": "Cidade com parallax",
-    "distinctFramesIn1020ms": 25,
     "pausedAt": "27"
-  },
-  {
-    "viewport": {
-      "width": 390,
-      "height": 844
-    },
-    "name": "Episódio: Perseguição em Tóquio (~2 min)",
-    "distinctFramesIn1020ms": 26,
-    "pausedAt": "28"
   },
   {
     "viewport": {
@@ -85,7 +67,7 @@
       "width": 390,
       "height": 844
     },
-    "name": "Gato curioso",
+    "name": "Patinhas",
     "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
   },
@@ -94,7 +76,7 @@
       "width": 390,
       "height": 844
     },
-    "name": "Missão espacial",
+    "name": "Literalmente Espaço",
     "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
   },
@@ -103,9 +85,9 @@
       "width": 390,
       "height": 844
     },
-    "name": "Veleiro ao pôr do sol",
+    "name": "Velejantes",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -123,7 +105,7 @@
     },
     "name": "Vertical 9:16 (redes sociais)",
     "distinctFramesIn1020ms": 31,
-    "pausedAt": "33"
+    "pausedAt": "32"
   },
   {
     "viewport": {
@@ -131,7 +113,7 @@
       "height": 800
     },
     "name": "Personagem a caminhar (rig)",
-    "distinctFramesIn1020ms": 25,
+    "distinctFramesIn1020ms": 26,
     "pausedAt": "26"
   },
   {
@@ -166,24 +148,6 @@
       "width": 1280,
       "height": 800
     },
-    "name": "Cidade com parallax",
-    "distinctFramesIn1020ms": 26,
-    "pausedAt": "28"
-  },
-  {
-    "viewport": {
-      "width": 1280,
-      "height": 800
-    },
-    "name": "Episódio: Perseguição em Tóquio (~2 min)",
-    "distinctFramesIn1020ms": 26,
-    "pausedAt": "28"
-  },
-  {
-    "viewport": {
-      "width": 1280,
-      "height": 800
-    },
     "name": "Viagem de balão",
     "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
@@ -193,7 +157,7 @@
       "width": 1280,
       "height": 800
     },
-    "name": "Gato curioso",
+    "name": "Patinhas",
     "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
   },
@@ -202,7 +166,7 @@
       "width": 1280,
       "height": 800
     },
-    "name": "Missão espacial",
+    "name": "Literalmente Espaço",
     "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
   },
@@ -211,7 +175,7 @@
       "width": 1280,
       "height": 800
     },
-    "name": "Veleiro ao pôr do sol",
+    "name": "Velejantes",
     "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
   }

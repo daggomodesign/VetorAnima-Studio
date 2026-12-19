@@ -27,3 +27,9 @@
   .compactVA .pvalues input{width:100px}
 }
 @media(max-height:560px){.app:has(.compactVA){overflow:auto}.compactVA{margin-block:0}}
+.compactVA .nudge[aria-pressed=true]{background:var(--fill);color:white;box-shadow:inset 0 0 0 2px var(--accent)}
+.ib[aria-haspopup=menu]{-webkit-touch-callout:none;user-select:none;position:relative}
+.ib[aria-haspopup=menu] .dot{background:currentColor;clip-path:polygon(100% 0,100% 100%,0 100%);width:8px;height:8px;border-radius:0}
+.ib[aria-haspopup=menu]:active:after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--accent);transform-origin:left;animation:holdVA .39s linear}
+@keyframes holdVA{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(pointer:coarse){.pop>.btn{min-height:44px}}

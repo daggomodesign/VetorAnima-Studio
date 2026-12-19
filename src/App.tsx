@@ -1,3 +1,4 @@
+import {KeyEdit} from './ui/Timeline';
 import { useEffect } from 'react';
 import { useApp, initPersistence } from './core/store';
 import Manager from './ui/Manager';
@@ -19,7 +20,8 @@ function accent(hex:string,bright:boolean){
 }
 let booted = false;
 export default function App() {
-  useEffect(()=>{document.title='Vetorano — Editor de animação vetorial 2D'},[]);
+  useEffect(()=>{document.title='Vetorano 0.9.0-beta.1 — Editor de animação vetorial 2D'},[]);
+  const keyEdit=useApp(s=>String(s.dialog)==='keyEdit');
   const screen = useApp((s) => s.screen), st = useApp((s) => s.settings);
   if (!booted) { booted = true; setLang(useApp.getState().settings.lang); }
   useEffect(() => {
@@ -41,7 +43,7 @@ export default function App() {
   return (
     <>
       {screen === 'manager' ? <Manager key={st.lang} /> : <Studio key={st.lang} />}
-      <Dialogs /><ContextMenu /><Toasts />
+      {keyEdit?<KeyEdit/>:<Dialogs />}<ContextMenu /><Toasts />
     </>
   );
 }

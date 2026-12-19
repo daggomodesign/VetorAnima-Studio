@@ -6,6 +6,9 @@ try{
  await p.goto(new URL('../Vetorano-offline.html',import.meta.url).href);
  await p.locator('nav button').nth(1).tap();await p.getByText('Criar projeto editável',{exact:true}).nth(3).tap();
  await p.getByLabel('Timeline detalhada',{exact:true}).tap();
+ const diamond=await p.locator('[data-frame="0"] path').first().boundingBox();
+ await p.touchscreen.tap(diamond.x+diamond.width/2,diamond.y+diamond.height/2);
+ await p.getByText(/^Editar chave \(/).tap();await p.getByRole('dialog',{name:'Editar chave'}).getByText('Cancelar').tap();console.log('OK: primeira chave da timeline detalhada');
  const expand=p.locator('[aria-label^="Expandir todas as camadas"]');if(await expand.count())await expand.tap();
  await p.locator('.timelineDock').getByText('Posição Y',{exact:true}).first().tap();
  const label=()=>p.locator('.pop .lbl').first().textContent();

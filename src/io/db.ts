@@ -2,7 +2,7 @@
 import type { Asset, LibItem, Project } from '../core/types';
 import { totalFrames } from '../engine/scene';
 
-export interface ProjMeta { id: string; name: string; category: string; folder: string; created: number; modified: number; size: number; thumb?: string; w: number; h: number; fps: number; dur: number; template?: string }
+export interface ProjMeta { id: string; name: string; category: string; folder: string; created: number; modified: number; size: number; thumbVersion?:number; thumb?: string; w: number; h: number; fps: number; dur: number; template?: string }
 
 const STORES = ['projects', 'meta', 'assets', 'versions', 'recovery', 'library'] as const;
 type Store = (typeof STORES)[number];
@@ -63,7 +63,7 @@ export async function saveProject(p: Project, thumb?: string, assetBytes = 0): P
   p.modified = Date.now();
   const meta: ProjMeta = {
     id: p.id, name: p.name, category: p.category, folder: old?.folder ?? '', created: p.created, modified: p.modified,
-    size: sizeOf(p) + assetBytes, thumb: thumb ?? old?.thumb, w: p.width, h: p.height, fps: p.fps, dur: totalFrames(p), template: p.meta.template,
+    size: sizeOf(p) + assetBytes, thumb: thumb ?? old?.thumb, thumbVersion:thumb?2:old?.thumbVersion, w: p.width, h: p.height, fps: p.fps, dur: totalFrames(p), template: p.meta.template,
   };
   await kv.put('projects', p.id, p);
   await kv.put('meta', p.id, meta);

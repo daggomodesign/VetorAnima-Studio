@@ -14,14 +14,14 @@ Object.defineProperty(w.HTMLElement.prototype, 'clientWidth', { get: () => 800 }
 w.confirm = () => true; w.prompt = (_m: string, d?: string) => d ?? 'x'; (globalThis as any).confirm = w.confirm; (globalThis as any).prompt = w.prompt;
 const errors: string[] = []; const ce = console.error; console.error = (...a: any[]) => { errors.push(a.map(String).join(' ').slice(0, 300)); ce(...a); };
 const ops = await import('../core/ops'); const { createRoot } = await import('react-dom/client'); const React = await import('react');
-const { default: App } = await import('../App'); const { useApp } = await import('../core/store'); const { createFromTemplate, persistNew } = await import('../ui/Manager');
+const { default: App } = await import('../App'); const { useApp } = await import('../core/store'); const { persistNew } = await import('../ui/Manager');
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let fails = 0; const check = (c: any, m: string) => { if (!c) { fails++; console.log('FAIL', m); } else console.log(' OK ', m); };
 const root = createRoot(w.document.getElementById('root')); root.render(React.createElement(App)); await sleep(100);
 check(w.document.body.textContent!.includes('Vetorano'), 'Gestor de projetos renderiza');
 const S = () => useApp.getState();
 // abrir episódio demo
-const p = await createFromTemplate('tokyo'); await persistNew(p); await S().openProject(p); await sleep(150);
+const p = (await import('../content/tokyo')).buildTokyoChase().project; await persistNew(p); await S().openProject(p); await sleep(150);
 check(S().screen === 'studio' && !!w.document.querySelector('[role=toolbar]'), 'Estúdio abre com o episódio (barra de ferramentas presente)');
 check(w.document.querySelector('[aria-label="Área de desenho"]')!.querySelector('g')!.innerHTML.length > 1000, 'Canvas contém o plano renderizado');
 // modos, painéis, timeline

@@ -106,6 +106,39 @@ function Scrubber() {
 }
 
 // ───────────────────────────── Estrutura principal ─────────────────────────────
+function keyActions(keys:KeySel[],x:number,y:number){
+  if(!keys.length)return;
+  const s=useApp.getState();
+  s.set({playing:false,keySel:keys,menu:{x,y,items:[
+    {label:t('Editar chave')+` (${keys.length})`,run:()=>s.openDialog('keyEdit',keys)},
+    {label:t('Apagar chave')+` (${keys.length})`,danger:true,run:()=>{
+      if(keys.length>1&&!confirm(`Apagar ${keys.length} chaves?`))return;
+      s.mutate('Apagar chave',p=>deleteKeys(shotOf(p,s.shotId),keys));s.set({keySel:[]});
+    }}
+  ]}});
+}
+export function KeyEdit(){
+ const s=useApp(),keys=s.dialogArg as KeySel[],sh=s.shot();
+ const close=()=>s.set({dialog:null,dialogArg:null});
+ return <div className="modal-bg" onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
+  <form className="modal" role="dialog" aria-label="Editar chave" style={{maxWidth:440,display:'flex',flexDirection:'column',gap:12,padding:16}} onSubmit={e=>{
+    e.preventDefault();const data=new FormData(e.currentTarget);
+    s.mutate('Editar chave',p=>{const shot=shotOf(p,sh.id);keys.forEach(({id,prop,f},i)=>{
+      const key=shot.tracks[id]?.[prop]?.k.find(k=>k.f===f);if(!key)return;
+      const v=data.get('v'+i);if(typeof key.v==='number'&&v!==null&&Number.isFinite(Number(v)))key.v=Number(v);
+      const interp=data.get('i'+i) as InterpT;if(interp&&interp!==key.i)setInterpKeys(shot,[{id,prop,f}],interp);
+    })});close();
+  }}>
+    <b>Editar chave · Q{keys[0].f+1}</b>
+    <div style={{overflowY:'auto',maxHeight:'55dvh'}}>{keys.map(({id,prop,f},i)=>{
+      const key=sh.tracks[id]?.[prop]?.k.find(k=>k.f===f);if(!key)return null;
+      return <div key={i} style={{marginBottom:12}}><label>{objOf(sh,id)?.name??'Câmara'} · {propLabel(prop)}
+      {typeof key.v==='number'&&<input className="inp" style={{width:'100%',height:42,fontSize:16}} name={'v'+i} type="number" step="any" required defaultValue={key.v}/>}</label>
+      <select className="inp" style={{width:'100%',height:42,marginTop:4}} aria-label="Interpolação" name={'i'+i} defaultValue={key.i}>{INTERP_LIST.map(k=><option key={k} value={k}>{t(INTERP_META[k].label)}</option>)}</select></div>
+    })}</div>
+    <div className="row"><button type="button" className="btn" onClick={close}>Cancelar</button><button type="submit" className="btn pri">Aplicar</button></div>
+  </form></div>
+}
 function FrameStrip(){
   const s=useApp(),sh=s.shot(),f=s.frame;
   const ref=useRef<HTMLDivElement>(null);
@@ -121,19 +154,22 @@ function FrameStrip(){
   return <div className="strip" ref={ref} onScroll={e=>scroll(Math.floor(e.currentTarget.scrollLeft/step))}>
     <div style={{position:'relative',width:sh.dur*step,height:44}}>{Array.from({length:count},(_,i)=>{
       const n=first+i,key=frames.has(n);
-      return <button key={n} aria-label={`${t('Quadro')} ${n+1}${key?' · '+t('Chave'):''}`} aria-current={n===f} style={{left:n*step}} onClick={()=>{s.set({playing:false});s.setFrame(n)}}>{n+1}<span>{key?'◆':'·'}</span></button>
+      return <button key={n} aria-label={`${t('Quadro')} ${n+1}${key?' · '+t('Chave'):''}`} aria-current={n===f} style={{left:n*step}} onClick={e=>{s.set({playing:false,keySel:[]});s.setFrame(n);
+        if(key){const ids=s.sel.length?s.sel:Object.keys(sh.tracks);
+          keyActions(ids.flatMap(id=>Object.entries(sh.tracks[id]||{}).filter(([,tr])=>tr.k.some(k=>k.f===n)).map(([prop])=>({id,prop,f:n}))),e.clientX,e.clientY)}
+      }}>{n+1}<span>{key?'◆':'·'}</span></button>
     })}</div>
   </div>
 }
 function Compact({children}:{children:React.ReactNode}){
   const s=useApp(),sh=s.shot(),id=s.sel[0],single=s.sel.length===1&&objOf(sh,id);
   const active=s.parts&&s.tool==='select'&&s.mode!=='rig'&&s.viewMode==='edit';
-  const editing=!!s.sel.length&&s.precision&&s.tool==='select'&&!s.playing&&s.viewMode==='edit';
+  const editing=!!s.sel.length&&s.precision&&s.tool==='select'&&s.viewMode==='edit';
   return <section className="compactVA">
     <div className="partBar">
       <button aria-pressed={active} onClick={()=>{if(s.penActive)return s.toast(t('Termine o caminho primeiro.'));s.set({parts:!active,tool:'select',viewMode:'edit',mode:s.mode==='rig'?'anim':s.mode,panelOpen:false,playing:false,precision:false})}}><Ic n="layers" s={16}/>{t('Partes')}</button>
       <b title={single?single.name:''}>{single?single.name:s.sel.length?`${s.sel.length} ${t('objetos')}`:active?t('Toque em uma parte'):t('Todas as camadas')}</b>
-      {!!s.sel.length&&<button aria-pressed={editing} onClick={()=>{if(!s.penActive)s.set({precision:!editing,tool:'select',viewMode:'edit',playing:false,panelOpen:false})}}><Ic n="key" s={16}/>{editing?t('Fechar'):t('Editar')} · Q{s.frame+1}</button>}
+      {!!s.sel.length&&<button aria-pressed={editing} onClick={()=>{if(!s.penActive)s.set({precision:!editing,tool:'select',viewMode:'edit',panelOpen:false})}}><Ic n="key" s={16}/>{editing?t('Fechar'):t('Editar')} · Q{s.frame+1}</button>}
       {children}
     </div>
     {editing&&<Precision key={s.sel.join(',')}/>}
@@ -267,7 +303,7 @@ function LayersView() {
         const was = cell.sels.every((s) => st.keySel.some((k) => k.id === s.id && k.prop === s.prop && k.f === s.f)); let nsel = st.keySel;
         if (q.multi || e.shiftKey) nsel = was ? st.keySel.filter((k) => !cell!.sels.some((s) => s.id === k.id && s.prop === k.prop && s.f === k.f)) : [...st.keySel, ...cell.sels];
         else if (!was) nsel = cell.sels;
-        st.set({ keySel: nsel }); st.setFrame(cell.f);
+        st.set({ playing:false,keySel: nsel }); st.setFrame(cell.f);
         g = { kind: 'key', sel: nsel.map((s) => ({ ...s })), df: 0, armed: (was || !touch) && nsel.length > 0, started: false };
       } else if (row?.kind === 'audio' && q.aud) { g = { kind: 'audio', armed: q.audioSel || !touch, off0: q.aud.offset, started: false, f }; }
       else if (touch) g = { kind: 'pan', region: 'grid', f, ri };
@@ -299,6 +335,7 @@ function LayersView() {
       const g2 = gest.current; if (!g2 || ev.pointerId !== g2.pid) return; const st2 = useApp.getState();
       cleanup.current?.(); gest.current = null;
       if (g2.moved) { suppress.current = true; setTimeout(() => (suppress.current = false), 60); }
+      if(g2.kind==='key'&&!g2.started&&!g2.moved&&!P.current.multi&&!ev.shiftKey&&ev.type==='pointerup')keyActions(g2.sel,ev.clientX,ev.clientY);
       if (g2.kind === 'key' && g2.started) st2.end('Mover keyframes');
       if (g2.kind === 'audio') { if (g2.started) st2.end('Posição do áudio'); else if (!g2.moved) setAudioSel((v) => !v); }
       if (g2.kind === 'pan') {
@@ -332,7 +369,7 @@ function LayersView() {
     svgEls.push(<line key={'ln' + row.key} x1={0} x2={W} y1={y + ROW - 0.5} y2={y + ROW - 0.5} stroke="var(--line)" strokeOpacity={0.6} />);
     // ----- rótulo -----
     const ind = Math.min(row.kind === 'audio' ? 0 : (row as any).depth, 6) * (wide ? 11 : 6);
-    const base: React.CSSProperties = { position: 'absolute', top: ri * ROW, left: 0, width: LW, height: ROW, display: 'flex', alignItems: 'center', gap: 2, paddingLeft: 3 + ind, paddingRight: 2, borderRight: '2px solid var(--line)', borderBottom: '1px solid var(--line)', background: isSelRow ? 'color-mix(in srgb,var(--accent) 16%,var(--panel))' : isHead ? 'var(--panel2)' : ri % 2 ? 'var(--panel3)' : 'var(--panel)', boxShadow: isSelRow ? 'inset 3px 0 0 var(--accent)' : undefined, overflow: 'hidden' };
+    const base: React.CSSProperties = { position: 'absolute', top: ri * ROW, left: 0, width: LW, height: ROW, display: 'flex', alignItems: 'center', gap: 2, paddingLeft: 3 + ind, paddingRight: 12, borderRight: '2px solid var(--line)', borderBottom: '1px solid var(--line)', background: isSelRow ? 'color-mix(in srgb,var(--accent) 16%,var(--panel))' : isHead ? 'var(--panel2)' : ri % 2 ? 'var(--panel3)' : 'var(--panel)', boxShadow: isSelRow ? 'inset 3px 0 0 var(--accent)' : undefined, overflow: 'hidden' };
     if (row.kind === 'audio') {
       labelEls.push(<div key={row.key} style={{ ...base, paddingLeft: 8, boxShadow: audioSel ? 'inset 3px 0 0 var(--c-rig)' : undefined }}><Ic n="audio" s={14} /><span style={{ fontSize: 11.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{aud?.name}</span></div>);
       if (pk && aud) { const px = (pkDur * fps * pxf) / pk.length, x0 = LW + (aud.offset - cur.start) * pxf; svgEls.push(<g key="aud" transform={`translate(${x0} ${cy})`} opacity={audioSel ? 1 : 0.75}>{pk.map((v, i) => <line key={i} x1={i * px} x2={i * px} y1={-v * 15} y2={v * 15} stroke="var(--c-rig)" strokeWidth={Math.max(1, px * 0.8)} />)}</g>); }
@@ -373,7 +410,8 @@ function LayersView() {
       if (row.kind === 'prop') { const col = INTERP_META[c.i ?? 'linear'].color; el = <path d={c.i === 'hold' ? sq(cx, cy, on ? d0 + 2 : d0) : dia(cx, cy, on ? d0 + 2 : d0)} fill={on ? 'var(--accent)' : col} stroke={on ? '#fff' : 'rgba(255,255,255,.9)'} strokeWidth={on ? 2 : 1} />; }
       else if (c.kind === 'own') el = <path d={dia(cx, cy, (on ? d0 + 2 : d0) + 0.5)} fill={on ? 'var(--accent)' : 'var(--ink)'} stroke="var(--panel)" strokeWidth={on ? 2 : 1.2} />;
       else el = <path d={dia(cx, cy, on ? d0 + 1.5 : d0 - 0.5)} fill={on ? 'var(--accent)' : 'var(--panel)'} stroke={on ? '#fff' : 'var(--ink)'} strokeWidth={1.5} opacity={on ? 1 : 0.8} />;
-      svgEls.push(<g key={`k${row.key}${c.f}`}>{el}</g>);
+      svgEls.push(<g key={`k${row.key}${c.f}`} data-frame={c.f} style={{cursor:'pointer'}}>
+        <rect x={cx-12} y={cy-16} width={24} height={32} fill="transparent"/>{el}</g>);
     }
   });
 

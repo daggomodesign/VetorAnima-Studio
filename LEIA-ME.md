@@ -1,16 +1,17 @@
-# Vetorano — edição por partes e quadros
+# Vetorano 0.9.0-beta.1 — edição por partes e quadros
 
-Abra `Vetorano-offline.html` no navegador, sem servidor e sem rede. Não é necessário instalar nada para usar o HTML. No celular, use um navegador capaz de executar arquivos HTML locais, não uma prévia de documento. O projeto fonte inclui também a PWA. Use uma das quatro capas em Projetos para criar uma cópia editável ou abra Modelos para ver os 12 projetos. Consulte ATUALIZACAO.md para as alterações, limitações e testes desta versão.
+Abra `Vetorano-offline.html` no navegador, sem servidor e sem rede. Não é necessário instalar nada para usar o HTML. No celular, use um navegador capaz de executar arquivos HTML locais, não uma prévia de documento. O projeto fonte inclui também a PWA. Use uma das quatro capas em Projetos para criar uma cópia editável ou abra Modelos para ver os 10 projetos. Consulte ENTREGA.md para as alterações, limitações e testes desta versão.
 
 ### Atualização de interface
 
 - Curvas abre sem o inspetor de câmara. Use a seta para baixo para recolher e a seta para cima para reabrir. A aba Compor mantém busca e categorias separadas da grade rolável. Escolha uma miniatura e use Inserir, ou dê dois toques nela.
-- Toque em uma seta para um passo. Segure por 320 ms para repetir, solte para parar. A pressão é uma única ação de desfazer. Vale para mover e girar, inclusive no modo Fino.
+- Toque em ↔ ou ↕ para limitar o arraste do joystick a um eixo da tela. A seta destacada e Só X/Y mostram a restrição. Repita para liberar. Em Pivô, selecione apenas um objeto. O painel continua aberto na reprodução; o arraste edita o quadro em que começou. Campos numéricos e seleção de chave pausam.
+- Toque no quadro com ◆ para editar ou apagar chaves. O número entre parênteses informa quantas estão agrupadas. Expanda a camada para isolar uma propriedade. Para ver variantes, mantenha pressionado ou toque novamente na ferramenta ativa.
 - Preferências → Tema: Claro, Escuro, Azul-noturno e Preto AMOLED. Os temas alteram a interface, não as cores dos projetos.
 - Validação automatizada em Chromium, sem teste em celular físico. Para repetir: npm ci, npx playwright install chromium, npx tsx src/diag/run-node.ts, npx tsx src/diag/smoke-ui.tsx, node scripts/test-interface.mjs, node scripts/test-touch.mjs e node scripts/test-mouse.cjs. Gere o HTML após mudanças com python3 build_offline.py.
 
 ### Edição por partes
-Em Partes, toque no nome para selecionar só aquele objeto. Para combinar, marque as caixas e toque em Concluir. Toque em outro ponto para acrescentar mais itens. A lista mostra os itens marcados e o caminho na hierarquia. As setas movem 1 unidade do palco ou giram 1° em torno dos pivôs individuais; Fino reduz esses passos para 0,1. Se pai e filho estiverem selecionados, o filho acompanha o pai sem transformação duplicada. Os campos numéricos aparecem para um alvo individual. Use o ícone de uma aba para abrir ou recolher o painel. Em paisagem estreita a timeline compacta fica ao lado do desenho.
+Em Partes, toque no nome para selecionar só aquele objeto. Para combinar, marque as caixas e toque em Concluir. Toque em outro ponto para acrescentar mais itens. A lista mostra os itens marcados e o caminho na hierarquia. As setas restringem o eixo do joystick, sem mover a seleção. Fino reduz a sensibilidade do arraste. Se pai e filho estiverem selecionados, o filho acompanha o pai sem transformação duplicada. Os campos numéricos aparecem para um alvo individual. Use o ícone de uma aba para abrir ou recolher o painel. Em paisagem estreita a timeline compacta fica ao lado do desenho.
 
 ## Antes de trocar de versão
 Exporte uma cópia `.vanim` de cada projeto importante pelo gestor antigo. A base local pertence ao navegador/origem: abrir outro caminho, arquivo, perfil ou navegador pode mostrar uma lista vazia. Nesse caso use **Importar**. Não limpe os dados do navegador antigo antes de conferir as cópias. O formato nativo continua na versão 2. O ZIP não contém os dados pessoais locais do navegador.

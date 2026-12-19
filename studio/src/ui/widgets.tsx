@@ -6,11 +6,19 @@ import { useApp } from '../core/store';
 
 export function IBtn({ icon, label, on, onClick, fam, sm, dot, disabled, onLong, className, title }: { icon: string; label?: string; on?: boolean; onClick?: (e: React.MouseEvent) => void; fam?: string; sm?: boolean; dot?: boolean; disabled?: boolean; onLong?: (e: { x: number; y: number }) => void; className?: string; title?: string }) {
   const timer = useRef<any>(null), fired = useRef(false), sz = useApp((s) => s.settings.iconSize);
-  const start = (e: React.PointerEvent) => { if (!onLong) return; fired.current = false; const x = e.clientX, y = e.clientY; timer.current = setTimeout(() => { fired.current = true; navigator.vibrate?.(8); onLong({ x, y }); }, 420); };
-  const stop = () => clearTimeout(timer.current);
+  const anchor=useRef({x:0,y:0,id:-1});
+  const stop=()=>{clearTimeout(timer.current);anchor.current.id=-1};
+  useEffect(()=>{window.addEventListener('blur',stop);return ()=>{stop();window.removeEventListener('blur',stop)}},[]);
+  const start=(e:React.PointerEvent)=>{
+    fired.current=false;stop();if(!onLong||!e.isPrimary||e.button!==0)return;
+    const x=e.clientX,y=e.clientY;anchor.current={x,y,id:e.pointerId};
+    timer.current=setTimeout(()=>{fired.current=true;onLong({x,y});navigator.vibrate?.(10)},390);
+  };
   return (
     <button className={`ib ${sm ? 'sm' : ''} ${on ? 'on' : ''} ${className ?? ''}`} style={fam ? ({ '--fam': `var(--c-${fam})` } as any) : undefined} title={title ?? label} aria-label={label} aria-pressed={on} disabled={disabled}
-      onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => { if (onLong) { e.preventDefault(); onLong({ x: e.clientX, y: e.clientY }); } }}
+      aria-haspopup={onLong?'menu':undefined} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+      onPointerMove={e=>{const a=anchor.current;if(a.id===e.pointerId&&Math.hypot(e.clientX-a.x,e.clientY-a.y)>12)stop()}}
+      onContextMenu={e=>{if(onLong){e.preventDefault();if((e.nativeEvent as PointerEvent).pointerType==='touch'||fired.current)return;stop();onLong({x:e.clientX,y:e.clientY})}}}
       onClick={(e) => { if (fired.current) { fired.current = false; return; } onClick?.(e); }}>
       <Ic n={icon} s={sz} />{dot && <span className="dot" />}
     </button>
@@ -115,7 +123,7 @@ export function ContextMenu() {
   useLayoutEffect(() => { if (m && ref.current) { const r = ref.current.getBoundingClientRect(); setPos({ left: Math.max(4, Math.min(m.x - 10, innerWidth - r.width - 4)), top: Math.max(4, Math.min(m.y - r.height - 12 < 4 ? m.y + 12 : m.y - r.height - 12, innerHeight - r.height - 4)) }); } }, [m]);
   if (!m) return null;
   return (
-    <div ref={ref} className="pop" style={{ ...pos, padding: 4, minWidth: 180 }}>
+    <div ref={ref} className="pop" style={{ ...pos, padding: 4, minWidth: 180,maxHeight:"75dvh",overflowY:"auto" }}>
       {m.items.map((it, i) => <button key={i} className="btn" style={{ width: '100%', border: 0, background: 'transparent', justifyContent: 'flex-start', color: it.danger ? 'var(--danger)' : undefined }} onClick={() => { set({ menu: null }); it.run(); }}>{it.label}</button>)}
     </div>
   );

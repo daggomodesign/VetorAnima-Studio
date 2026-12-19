@@ -10,10 +10,10 @@ export const shade = (c: string, f: number) => { const [r, g, b] = hex2rgb(c); r
 const INK = '#2b1b17';
 
 export const CHAR_STYLES: CharStyle[] = [
-  { name: 'Mika (estafeta)', skin: '#f5c9a0', hair: '#2a1d3a', top: '#ee5264', bottom: '#2b3a67', shoes: '#f5f5ff', accent: '#ffcc54', hairStyle: 'long' },
-  { name: 'Ren (perseguidor)', skin: '#e0a878', hair: '#1b1b1f', top: '#2f4f3a', bottom: '#22252e', shoes: '#c4553b', accent: '#ffe14d', hairStyle: 'spiky' },
+  { name: 'Naura (estafeta)', skin: '#f5c9a0', hair: '#2a1d3a', top: '#ed4828', bottom: '#2b3a67', shoes: '#f5f5ff', accent: '#ffcc54', hairStyle: 'long' },
+  { name: 'Joel (corredor)', skin: '#e0a878', hair: '#302344', top: '#168e88', bottom: '#22252e', shoes: '#ff7829', accent: '#ffe14d', hairStyle: 'spiky' },
   { name: 'Yuki (estudante)', skin: '#ffe0c7', hair: '#5b3a7a', top: '#ef824f', bottom: '#34408a', shoes: '#1a1033', accent: '#d96a8c', hairStyle: 'bun' },
-  { name: 'Kenji (executivo)', skin: '#c68642', hair: '#111111', top: '#3d3d4a', bottom: '#2a2a33', shoes: '#111111', accent: '#c4553b', hairStyle: 'short' },
+  { name: 'Kenji (executivo)', skin: '#c68642', hair: '#111111', top: '#3d3d4a', bottom: '#2a2a33', shoes: '#111111', accent: '#ff7829', hairStyle: 'short' },
   { name: 'Hana (ciclista)', skin: '#8d5524', hair: '#3d2b1f', top: '#ffe14d', bottom: '#1b2350', shoes: '#ff7a00', accent: '#39ff88', hairStyle: 'cap' },
   {name:'Lia (fotógrafa)',skin:'#a96342',hair:'#281e36',top:'#26968e',bottom:'#302a4e',shoes:'#f9cb56',accent:'#f9cb56',hairStyle:'bun'},
   {name:'Davi (skatista)',skin:'#e3a271',hair:'#37223a',top:'#6854c6',bottom:'#26384d',shoes:'#fff7da',accent:'#ff7939',hairStyle:'cap'},
@@ -21,9 +21,10 @@ export const CHAR_STYLES: CharStyle[] = [
 
 export interface Built { objects: Obj[]; tracks: TrackMap; ik: IKC[]; rootId: string }
 export function buildCharacter(st: CharStyle): Built {
+  const courier=st.name.startsWith('Naura'),urban=courier||st.name.startsWith('Joel');
   const objs: Obj[] = [];
   const add = (type: ObjType, name: string, p: any, d: any, parent: Obj | null, role?: string, stroke = true) => {
-    const o = newObj(type, name, { ...(stroke && type !== 'bone' && type !== 'group' && type !== 'ctrl' && type !== 'face' ? { stroke: INK, strokeWidth: 1.25 } : {}), ...p }, d, parent?.id ?? null);
+    const o = newObj(type, name, { ...(!urban && stroke && type !== 'bone' && type !== 'group' && type !== 'ctrl' && type !== 'face' ? { stroke: INK, strokeWidth: 1.25 } : {}), ...p }, d, parent?.id ?? null);
     if (role) o.role = role;
     objs.push(o); return o;
   };
@@ -34,9 +35,13 @@ export function buildCharacter(st: CharStyle): Built {
     const th = add('bone', `Coxa ${side}`, { x: sx, y: 0 }, { len: 66 }, hips, 'thigh' + side);
     add('rect', `Coxa ${side} (forma)`, { w: 22, h: 72, r: 10, py: -30, fill: shade(st.bottom, k) }, {}, th);
     const sh = add('bone', `Canela ${side}`, { x: 0, y: 66 }, { len: 62 }, th, 'shin' + side);
-    add('rect', `Canela ${side} (forma)`, { w: 18, h: 68, r: 8, py: -28, fill: shade(st.skin, k) }, {}, sh);
+    add('rect', `Canela ${side} (forma)`, { w: 18, h: 68, r: 8, py: -28, fill: shade(urban?st.bottom:st.skin, k) }, {}, sh);
     const ft = add('bone', `Pé ${side}`, { x: 0, y: 62 }, { len: 24 }, sh, 'foot' + side);
     add('rect', `Sapato ${side}`, { w: 40, h: 15, r: 7, px: -10, py: 1, fill: shade(st.shoes, k) }, {}, ft);
+    if(urban){
+      add('rect','Sola',{x:10,y:5,w:41,h:5,r:2,fill:'#fff4d7'},{},ft);
+      add('rect','Faixa',{x:8,y:-2,w:5,h:10,rotation:32,fill:st.accent},{},ft);
+    }
   };
   limb('R'); limb('L');
   add('rect', 'Pélvis', { w: 46, h: 30, r: 12, fill: st.bottom }, {}, hips);
@@ -51,16 +56,34 @@ export function buildCharacter(st: CharStyle): Built {
     add('ellipse', `Mão ${side} (forma)`, { rx: 8.5, ry: 10, py: -4, fill: shade(st.skin, k) }, {}, hd);
   };
   arm('R');
+  if(urban){
+    add('rect',courier?'Bolsa de entregas':'Mochila',{x:-33,y:-45,w:40,h:59,r:12,fill:st.bottom},{},torso);
+    add('rect','Aba',{x:-35,y:-60,w:39,h:20,r:7,fill:st.accent},{},torso);
+    add('ellipse','Fecho',{x:-44,y:-50,rx:4,ry:4,fill:'#fff4d9'},{},torso);
+  }
   add('rect', 'Tronco (forma)', { w: 50, h: 84, r: 22, py: 38, fill: st.top }, {}, torso);
   add('rect', 'Cinto', { w: 50, h: 9, r: 3, y: -6, fill: st.accent, strokeWidth: 0 }, {}, torso);
   const head = add('bone', 'Cabeça', { y: -84 }, { len: 70 }, torso, 'head');
   add('rect', 'Pescoço', { w: 15, h: 18, r: 5, y: -4, fill: shade(st.skin, 0.92) }, {}, head);
-  if (st.hairStyle === 'long') add('rect', 'Cabelo (trás)', { w: 74, h: 104, r: 34, x: -8, y: -26, fill: st.hair }, {}, head);
+  if(urban){
+    add('rect','Zíper',{x:15,y:-40,w:3,h:64,fill:'#fff1d6'},{},torso);
+    add('rect','Gola',{y:-78,w:55,h:18,r:9,fill:st.accent},{},torso);
+    add('ellipse','Cabelo',{x:-6,y:-38,rx:43,ry:46,fill:st.hair},{},head);
+    if(courier){
+      add('path','Rabo de cavalo',{fill:st.hair},{path:fitPoints([[-30,-61],[-62,-68],[-76,-29],[-94,-21],[-61,-14],[-31,-42]],true,0)},head);
+      add('rect','Fita',{x:-44,y:-51,w:9,h:25,r:4,rotation:23,fill:st.accent},{},head);
+    }else for(const [x,y,r] of [[-29,-65,19],[-9,-75,18],[13,-75,14],[30,-70,13]])add('ellipse','Cacho',{x,y,rx:r,ry:r,fill:st.hair},{},head);
+  }else if (st.hairStyle === 'long') add('rect', 'Cabelo (trás)', { w: 74, h: 104, r: 34, x: -8, y: -26, fill: st.hair }, {}, head);
   if (st.hairStyle === 'bun') { add('ellipse', 'Cabelo (trás)', { rx: 41, ry: 43, x: -4, y: -38, fill: st.hair }, {}, head); add('ellipse', 'Carrapito', { rx: 16, ry: 16, x: -16, y: -80, fill: st.hair }, {}, head); }
-  if (st.hairStyle === 'spiky') add('star', 'Cabelo (trás)', { radius: 56, inner: 0.7, points: 8, x: -4, y: -40, fill: st.hair }, {}, head);
+  if (!urban && st.hairStyle === 'spiky') add('star', 'Cabelo (trás)', { radius: 56, inner: 0.7, points: 8, x: -4, y: -40, fill: st.hair }, {}, head);
   if (st.hairStyle === 'short') add('ellipse', 'Cabelo (trás)', { rx: 40, ry: 42, x: -4, y: -38, fill: st.hair }, {}, head);
   add('ellipse', 'Cabeça (forma)', { rx: 36, ry: 40, y: -34, fill: st.skin }, {}, head);
-  const face = add('face', 'Rosto', { x: 12, y: -34, fs: 1.05 }, { ink: INK }, head, 'face');
+  if(urban){
+    add('ellipse','Orelha',{x:-32,y:-28,rx:9,ry:11,fill:st.skin},{},head);
+    add('ellipse','Fone',{x:-34,y:-28,rx:6,ry:7,fill:st.accent},{},head);
+    for(const x of [-12,30])add('ellipse','Bochecha',{x,y:-22,rx:6,ry:3,fill:'#f38669'},{},head);
+  }
+  const face = add('face', 'Rosto', { x: urban?7:12, y: -34, fs: urban?.95:1.05 }, { ink: INK }, head, 'face');
   const fr = (pts: [number, number][]) => ({ path: fitPoints(pts, true, 0) });
   if (st.hairStyle === 'cap') {
     const cap = add('path', 'Boné', { fill: st.accent }, fr([[-40, -46], [-38, -70], [-12, -86], [22, -84], [40, -62], [42, -48], [10, -56], [-20, -52]]), head);

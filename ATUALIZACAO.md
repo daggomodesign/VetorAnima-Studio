@@ -1,3 +1,5 @@
+> Histórico do ZIP de origem. Consulte ENTREGA.md e LEIA-ME.md para a versão 0.9.0-beta.1.
+
 # Vetorano — guia da atualização
 
 Base fornecida: VetorAnima-Studio.zip, commit `703d4d2503f3a287658ad31e3a0bcb7c646893e5` de daggomodesign/VetorAnima-Studio. Os documentos de arquitetura e de revisão anteriores são referência histórica. Esta nota e LEIA-ME.md descrevem a entrega atual.

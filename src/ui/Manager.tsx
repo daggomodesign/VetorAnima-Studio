@@ -1,7 +1,7 @@
 import {Foxtrot, Highlights} from './Welcome';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useApp } from '../core/store';
+import { useApp,makeThumb } from '../core/store';
 import { listProjects, loadProject, deleteProject, saveProject, copyAssets, getAssets, updateMeta, listRecovery, storageKind, type ProjMeta } from '../io/db';
 import { TEMPLATES } from '../content/projects';
 import { Btn, IBtn } from './widgets';
@@ -22,7 +22,7 @@ export async function createFromTemplate(id: string, name?: string): Promise<Pro
   return project;
 }
 export async function persistNew(p: Project) {
-  const { persistAssets } = await import('../io/assets'); const b = await persistAssets(p); await saveProject(p, undefined, b);
+  const { persistAssets } = await import('../io/assets'); const b = await persistAssets(p); await saveProject(p, await makeThumb(p), b);
 }
 
 export default function Manager() {
@@ -33,6 +33,26 @@ export default function Manager() {
   useEffect(() => { if (S.dialog === null) reload(); }, [S.dialog, reload]);
   const cats = useMemo(() => ['Todos', ...new Set(list.map((p) => p.category))], [list]);
   const shown = list.filter((p) => (cat === 'Todos' || p.category === cat) && (!q || p.name.toLowerCase().includes(q.toLowerCase())));
+  useEffect(()=>{
+    if(tab!=='projects')return;
+    let cancelled=false;
+    const queue=shown.filter(m=>m.thumbVersion!==2);
+    async function refresh(){
+      for(const m of queue){
+        await new Promise<void>(resolve=>window.requestIdleCallback?window.requestIdleCallback(()=>resolve(),{timeout:1300}):setTimeout(resolve,140));
+        if(cancelled)return;
+        try{
+          const project=await loadProject(m.id);if(!project||project.modified!==m.modified)continue;
+          const images=new Map((Object.keys(project.assets||{}).length?await getAssets(m.id):[]).map(a=>[a.meta.id,a.data]));
+          if(cancelled)return;
+          const thumb=await makeThumb(project,id=>images.get(id));if(!thumb||cancelled)continue;
+          await updateMeta(m.id,{thumb,thumbVersion:2});
+          if(!cancelled)setList(prev=>prev.map(v=>v.id===m.id?{...v,thumb,thumbVersion:2}:v));
+        }catch{/* A miniatura antiga permanece disponível. */}
+      }
+    }
+    void refresh();return ()=>{cancelled=true};
+  },[list,tab,q,cat]);
   const open = async (id: string) => { setBusy(t('A abrir…')); try { const p = await loadProject(id); if (!p) throw new Error(t('Projeto não encontrado.')); await S.openProject(p); } catch (e: any) { S.toast(t('Erro ao abrir: ') + e.message, 'err'); } setBusy(''); };
   const dup = async (m: ProjMeta) => { const p = await loadProject(m.id); if (!p) return; const c: Project = JSON.parse(JSON.stringify(p)); c.id = uid('p'); c.name = m.name + ' (cópia)'; c.created = Date.now(); await saveProject(c); await copyAssets(m.id, c.id); S.toast(t('Projeto duplicado.'), 'ok'); reload(); };
   const exp = async (m: ProjMeta) => { const p = await loadProject(m.id); if (!p) return; const as: any = {}; for (const a of await getAssets(m.id)) as[a.meta.id] = a; const { bytes } = await serializeProject(p, as); download(new Blob([bytes as BlobPart]), safeName(p.name) + '.vanim'); S.toast(t('Exportado: ') + safeName(p.name) + '.vanim', 'ok'); };
@@ -75,7 +95,7 @@ export default function Manager() {
             {shown.map((m) => (
               <div key={m.id} style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 6, overflow: 'hidden' }}>
                 <button onClick={() => open(m.id)} style={{ display: 'block', width: '100%', padding: 0, border: 0, background: '#1c2230', aspectRatio: '16/9', position: 'relative' }} aria-label={t('Abrir ') + m.name}>
-                  {m.thumb ? <img src={m.thumb} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <Ic n="film" s={40} style={{ color: '#667085' }} />}
+                  {m.thumb ? <img loading="lazy" decoding="async" src={m.thumb} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <Ic n="film" s={40} style={{ color: '#667085' }} />}
                   <span style={{ position: 'absolute', right: 6, bottom: 6, background: 'rgba(0,0,0,.6)', color: '#fff', padding: '1px 6px', borderRadius: 3, fontSize: 11 }}>{(m.dur / m.fps).toFixed(1)}s · {m.w}×{m.h}</span>
                 </button>
                 <div style={{ padding: '6px 8px' }}>
@@ -96,7 +116,7 @@ export default function Manager() {
         </div>}
         {tab === 'templates' && <div style={{ padding: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(260px,1fr))', gap: 12 }}>
           {TEMPLATES.map((tp) => (
-            <div key={tp.id} style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 6, padding: 12, display: 'grid', gap: 6, borderTop: tp.id === 'tokyo' ? '3px solid var(--c-cam)' : undefined }}>
+            <div key={tp.id} style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 6, padding: 12, display: 'grid', gap: 6 }}>
               <div className="row"><Ic n="template" s={20} /><b style={{ flex: 1 }}>{tp.name}</b></div><div className="lbl">{tp.category}</div>
               <div style={{ lineHeight: 1.4 }}>{tp.desc}</div>
               <Btn pri onClick={() => createT(tp.id)} icon="plus">{t('Criar projeto editável')}</Btn>

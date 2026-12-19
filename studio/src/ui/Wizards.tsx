@@ -39,7 +39,7 @@ export function NewProjectWizard({ onClose }: { onClose: () => void }) {
         <Hint>{t('A resolução e os FPS definem o palco; a exportação a 480p/720p é independente e escala a partir daqui.')}</Hint>
       </div> : <div className="grid gap-2">
         <div className="lbl">{t('Começar de:')}</div>
-        {TEMPLATES.filter((x) => x.id !== 'tokyo').map((x) => <label key={x.id} className="row" style={{ border: '1px solid var(--line)', borderRadius: 4, padding: 8, background: tpl === x.id ? 'color-mix(in srgb,var(--accent) 12%,transparent)' : undefined }}><input type="radio" checked={tpl === x.id} onChange={() => setTpl(x.id)} /><div><b>{x.name}</b><div className="lbl">{x.desc}</div></div></label>)}
+        {TEMPLATES.map((x) => <label key={x.id} className="row" style={{ border: '1px solid var(--line)', borderRadius: 4, padding: 8, background: tpl === x.id ? 'color-mix(in srgb,var(--accent) 12%,transparent)' : undefined }}><input type="radio" checked={tpl === x.id} onChange={() => setTpl(x.id)} /><div><b>{x.name}</b><div className="lbl">{x.desc}</div></div></label>)}
         <div className="lbl">{t('O formato do modelo escolhido substitui o formato do passo anterior.')}</div>
       </div>}
     </Modal>

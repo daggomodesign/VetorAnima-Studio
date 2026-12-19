@@ -3,7 +3,7 @@ import { useApp } from '../core/store';
 import { previewShot, evalShot, flatShots, newObj } from '../engine/scene';
 import { contentSVG, frameSVG } from '../engine/render';
 import { assetURL } from '../io/assets';
-import { mstr, I, ap, apv, closestOnPath, flatten, fitPoints, inv, localMat, mkPath, moveHandle, mul, node, pointInPoly, recenterPath, rdp, setNodeType, splitSeg, decompose } from '../engine/geom';
+import { pathD,mstr, I, ap, apv, closestOnPath, flatten, fitPoints, inv, localMat, mkPath, moveHandle, mul, node, pointInPoly, recenterPath, rdp, setNodeType, splitSeg, decompose } from '../engine/geom';
 import { localBox, corners, worldAABB, unionBox, type Box } from '../engine/bounds';
 import { addObj, deleteObjs, objOf, pathOf, setPivot, setPath, setProp, shotOf, topLevel, toPath } from '../core/ops';
 import type { Evald, Obj, PathData, R } from '../core/types';
@@ -194,7 +194,7 @@ export default function Canvas() {
     lastTap.current = { t: performance.now(), x: e.clientX, y: e.clientY };
     const t0 = a.tool;
     if (a.parts && t0 === 'select' && !a.zen && a.bottom === 'compact' && a.mode !== 'rig' && !e.shiftKey) {
-      a.set({playing:false});
+
       e.preventDefault(); G.current={type:'parts',x:e.clientX,y:e.clientY};
       return;
     }
@@ -264,7 +264,7 @@ export default function Canvas() {
   };
 
   const penDown = (p: Pt, dbl: boolean) => {
-    const a = app(), { sh, ev: e } = cur(); let g = G.current;
+    setFx({});const a = app(), { sh, ev: e } = cur(); let g = G.current;
     if (g?.pen) g = g.pen;
     if (!g || g.type !== 'pen') {
       const to = a.toolOpts, par = a.focus && objOf(sh, a.focus) ? a.focus : null, pm = par ? e.byId.get(par)!.m : I, lp = ap(inv(pm), p.x, p.y);
@@ -318,7 +318,10 @@ export default function Canvas() {
   const startCam = (arg: string, p: Pt) => { const { ev: e } = cur(); G.current = { type: 'camdrag', arg, p0: p, c0: { ...e.cam } }; app().begin(); };
 
   const move = (e: React.PointerEvent) => {
-    if (!ptrs.current.has(e.pointerId)) return;
+    if (!ptrs.current.has(e.pointerId)) {
+      if(G.current?.type==='pen'&&!G.current.drag&&e.pointerType!=='touch')setFx({hover:toScene(e.clientX,e.clientY)});
+      return;
+    }
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const g = G.current; const a = app();
     if (!g || !project) return;
@@ -544,6 +547,19 @@ export default function Canvas() {
           <rect x={0} y={0} width={W} height={H} fill={viewMode === 'camera' ? '#000' : shot.bg} style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,.35))' }} />
           <g ref={onionG} pointerEvents="none" />
           <g ref={sceneG} />
+          {S.penActive&&G.current?.type==='pen'&&(()=>{
+            const r=ev.byId.get(G.current.id);if(!r)return null;
+            const pd:PathData=r.o.d.path,ns=pd.n;if(!ns.length)return null;
+            const last=ns[ns.length-1],pt=(x:number,y:number)=>ap(r.m,x,y);
+            const [x,y]=pt(last.x,last.y),[ox,oy]=pt(last.x+last.ox,last.y+last.oy);
+            return <g pointerEvents="none" data-preview="pen">
+              {[4,2].map(w=><path key={w} transform={mstr(r.m)} d={pathD(pd)} stroke={w===4?'white':'#5939ee'} strokeWidth={w} vectorEffect="non-scaling-stroke" fill="none"/>)}
+              {fx.hover&&<path d={`M${x} ${y} C${ox} ${oy} ${fx.hover.x} ${fx.hover.y} ${fx.hover.x} ${fx.hover.y}`} stroke="#5941fa" strokeWidth={2*k} strokeDasharray={`${6*k} ${3*k}`} fill="none"/>}
+              <line x1={x} y1={y} x2={ox} y2={oy} stroke="#6241de" strokeWidth={2*k}/>
+              <circle cx={ox} cy={oy} r={4*k} fill="#6241de" stroke="white" strokeWidth={k}/>
+              {ns.map((n,i)=>{const [cx,cy]=pt(n.x,n.y);return <circle key={i} cx={cx} cy={cy} r={(i?4:8)*k} stroke="#4823cd" fill={i?'white':'#ffce49'} strokeWidth={2*k}/>})}
+            </g>
+          })()}
           {viewMode === 'edit' && <path d={`M-100000 -100000H100000V100000H-100000Z M0 0V${H}H${W}V0Z`} fillRule="evenodd" fill="rgba(60,66,80,.28)" pointerEvents="none" />}
           {viewMode === 'edit' && snap.show && <rect x={0} y={0} width={W} height={H} fill={`url(#${gridId})`} pointerEvents="none" />}
           {viewMode === 'edit' && guides.map((g) => <g key={g.id}><line x1={g.axis === 'v' ? g.pos : -5000} x2={g.axis === 'v' ? g.pos : 6000} y1={g.axis === 'h' ? g.pos : -5000} y2={g.axis === 'h' ? g.pos : 6000} stroke="#18b6d6" strokeWidth={k} pointerEvents="none" /><line data-guide={g.id} data-axis={g.axis} x1={g.axis === 'v' ? g.pos : -5000} x2={g.axis === 'v' ? g.pos : 6000} y1={g.axis === 'h' ? g.pos : -5000} y2={g.axis === 'h' ? g.pos : 6000} stroke="transparent" strokeWidth={14 * k} style={{ cursor: g.axis === 'v' ? 'ew-resize' : 'ns-resize' }} /></g>)}

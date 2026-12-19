@@ -9,7 +9,7 @@ try{
  const p=await browser.newPage({viewport,isMobile:touch,hasTouch:touch,offline:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});p.setDefaultTimeout(8000);
  const act=l=>touch?l.tap():l.click();
- for(let i=0;i<12;i++){
+ for(let i=0;i<10;i++){
  await p.goto(new URL('../Vetorano-offline.html',import.meta.url).href);
  await act(p.locator('nav button').nth(1));const btn=p.getByText('Criar projeto editável',{exact:true});
  const name=await btn.nth(i).locator('..').locator('b').innerText();await act(btn.nth(i));

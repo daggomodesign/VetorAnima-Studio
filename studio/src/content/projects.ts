@@ -1,14 +1,11 @@
 import {mkPath} from '../engine/geom';
 import {featured,compose} from './collection';
 // Criação de projetos e modelos (templates) — cada modelo é um projeto real e editável.
-import type { Asset, Project, Shot } from '../core/types';
+import type { Asset, Project } from '../core/types';
 import { FORMAT, FORMAT_VERSION } from '../core/types';
 import { newObj, newShot } from '../engine/scene';
 import { CHAR_STYLES, applyMotion, applyPose, buildCharacter, FACE_POSES, MOTIONS } from '../rig/characters';
 import { uid } from '../core/util';
-import { buildTokyoChase } from './tokyo';
-import { synthSoundtrack } from './soundtrack';
-import { addAssetFromDataURL, bytesToDataURL } from '../io/assets';
 
 export function blankProject(name: string, w = 1280, h = 720, fps = 24, category = 'Pessoal', withShot = true): Project {
   const sh = newShot('Plano 1', fps * 5, w, h);
@@ -23,7 +20,6 @@ export const PRESETS = [
   { id: 'hd', name: '16:9 · 720p (1280×720)', w: 1280, h: 720 }, { id: 'sd', name: '16:9 · 480p (854×480)', w: 854, h: 480 },
   { id: 'vert', name: '9:16 · Vertical (720×1280)', w: 720, h: 1280 }, { id: 'sq', name: '1:1 · Quadrado (720×720)', w: 720, h: 720 },
 ];
-const one = (p: Project, s: Shot) => { p.scenes[0].shots = [s]; return p; };
 export interface TemplateDef { id: string; name: string; desc: string; category: string; build: () => { project: Project; assets?: Asset[] } }
 
 export const TEMPLATES: TemplateDef[] = [
@@ -80,15 +76,6 @@ export const TEMPLATES: TemplateDef[] = [
     talk.viseme={k:[0,1,3,2,0,4,1,0,0,2,3,1,0,4,2,0,0,1,2,4,0,1,3,0].map((v,i)=>({f:i*5,v,i:'hold'}))};
     talk.eyeOpen={cycle:'loop',k:[0,32,34,37,60].map(f=>({f,v:f===34?0:1,i:'easeInOut'}))};
     s.cam.y = 330; s.cam.zoom=1.65; p.meta.template = 'lipsync'; return { project: p };
-  } },
-  { id: 'city', name: 'Cidade com parallax', desc: 'Cenário urbano em camadas com personagem a correr (plano do episódio de Tóquio).', category: 'Cenários', build: () => {
-    const { shots } = buildTokyoChase(); const p = blankProject('Cidade parallax', 1280, 720, 24, 'Cenários', false); one(p, shots[2]); p.meta.template = 'city'; return { project: p };
-  } },
-  { id: 'tokyo', name: 'Episódio: Perseguição em Tóquio (~2 min)', desc: '12 planos, 2 personagens com rig e IK, câmaras animadas, transições e banda sonora sintetizada.', category: 'Episódios', build: () => {
-    const { project } = buildTokyoChase();
-    const wav = synthSoundtrack(120, 16000), a = addAssetFromDataURL('Trilha “Chase 140” (sintetizada, CC0)', 'audio', 'audio/wav', bytesToDataURL(wav, 'audio/wav'), 'CC0 — gerada proceduralmente pelo Vetorano');
-    project.assets[a.meta.id] = a.meta; project.audio = { asset: a.meta.id, name: a.meta.name, offset: 0, volume: 0.8, mute: false };
-    return { project, assets: [a] };
   } },
   ...featured.map(([id,name,category],i)=>({id,name,category,desc:['Flutuação e balanço com ciclos independentes.','Olhos, cabeça e cauda com ritmos próprios.','Propulsão pulsante e oscilação em órbita.','Ondas, gaivotas e balanço do casco.'][i],build:()=>{
     const project=blankProject(name,1280,720,24,category);project.meta.template=id;project.meta.license='CC0';compose(project.scenes[0].shots[0],i);return {project};

@@ -24,7 +24,7 @@ export default function Toolbar() {
       {MODE_GROUPS[S.mode].map((gi) => {
         const g = GROUPS[gi]; const cur = g.includes(S.tool) ? S.tool : lastVariant[gi] ?? g[0];
         const open = (p: { x: number; y: number }) => S.set({ menu: { x: p.x, y: p.y, items: [...g.map((id) => ({ label: t(TOOLS[id].label), run: () => { lastVariant[gi] = id; set(id); } })), ...g.map((id) => ({ label: (fav.includes(id) ? '★ ' : '☆ ') + t('Favorito: ') + t(TOOLS[id].label), run: () => S.setSettings({ favTools: fav.includes(id) ? fav.filter((x) => x !== id) : [...fav, id] }) }))] } });
-        return <IBtn key={gi} icon={TOOLS[cur].icon} label={t(TOOLS[cur].label) + (g.length > 1 ? ' — ' + t('pressão longa: variantes') : '')} fam={TOOLS[cur].fam} on={g.includes(S.tool)} onClick={() => { lastVariant[gi] = cur; set(cur); }} onLong={g.length > 1 || true ? open : undefined} dot={g.length > 1} />;
+        return <IBtn key={gi} icon={TOOLS[cur].icon} label={t(TOOLS[cur].label) + (g.length > 1 ? ' — ' + t('pressão longa: variantes') : '')} fam={TOOLS[cur].fam} on={g.includes(S.tool)} onClick={e => { if(g.length>1&&cur===S.tool)return open({x:e.clientX,y:e.clientY});lastVariant[gi] = cur; set(cur); }} onLong={open} dot={g.length > 1} />;
       })}
     </div>
   );
