@@ -1,0 +1,24 @@
+name: Organizar nome da beta 1
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/organizar-beta1-temporario.yml
+permissions:
+  contents: write
+jobs:
+  organizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Renomear pacote preservando conteudo
+        run: |
+          set -euo pipefail
+          echo "6afdae339e315e796ed11b1510a3a2bea6963111dc4eb54127420f3fca1e6f1f  Vetorano-beta-0.9.0-beta.1.zip" | sha256sum -c -
+          test ! -e Vetorano-0.9.0-beta.1.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv Vetorano-beta-0.9.0-beta.1.zip Vetorano-0.9.0-beta.1.zip
+          git rm .github/workflows/organizar-beta1-temporario.yml
+          git commit -m "Organizar nome do pacote beta.1"
+          git push
