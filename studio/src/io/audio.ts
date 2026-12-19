@@ -16,6 +16,8 @@ export async function decodeAsset(id: string, dataURL: string): Promise<AudioBuf
   const bytes = dataURLToBytes(dataURL);
   const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   const buf = await c.decodeAudioData(ab);
+  // Keep a long decoded film from accumulating once per template copy.
+  if(bufCache.size>=2)bufCache.delete(bufCache.keys().next().value!);
   bufCache.set(id, buf); return buf;
 }
 export class Player {

@@ -30,7 +30,7 @@ export function ContextBar() {
   if (!r && !drawTool) return <div className="bar" style={{ minHeight: 'calc(var(--ctl) * .8)' }}><span className="lbl" style={{ padding: '0 8px' }}>{t('Toque num objeto para o selecionar · dois dedos: zoom e rotação da vista')}</span></div>;
   const colored = r && typeof r.p.fill === 'string';
   return (
-    <div className="bar" style={{ overflowX: 'auto', flexWrap: 'nowrap', minHeight: 'calc(var(--ctl) * .85)' }}>
+    <div className="bar toolContext" style={{ overflowX: 'auto', flexWrap: 'nowrap', minHeight: 'calc(var(--ctl) * .85)' }}>
       {drawTool ? <>
         <span className="lbl">{t('Preench.')}</span><ColorField value={to.fillOn ? to.fill : 'none'} allowNone onChange={(c) => S.set({ toolOpts: { ...to, fill: c === 'none' ? to.fill : c, fillOn: c !== 'none' } })} />
         <span className="lbl">{t('Contorno')}</span><ColorField value={to.stroke} onChange={(c) => S.set({ toolOpts: { ...to, stroke: c } })} />

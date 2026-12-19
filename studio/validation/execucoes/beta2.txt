@@ -1,0 +1,10 @@
+OK: toque único em quadro com chave só navega (inclusive voltar ao quadro 1)
+OK: toque duplo, pressão longa e botão ◆ abrem editar/apagar separados da navegação
+OK: editor de chaves: 13 chaves movidas para Q15 com valor decimal e desfeitas
+OK: quadro interpolado e repetição de ciclo convertidos em chaves editáveis (com desfazer)
+OK: joystick na ferramenta Pivô: pivô 0,-22 → 64.85,35.67, desenho parado
+OK: variantes em faixa de 293×46 px; fecha com Esc, toque fora ou escolha
+OK: coluna de vista recolhe e reabre pela aba
+OK: palco recortado e sem sobrepor a interface em 7 tamanhos; pinça não amplia a página
+OK: Faísca 360°: controle 0–360°, vistas, expressões, chaves e reprodução (parou em 249°)
+OK: sem erros de página nem requisições de rede

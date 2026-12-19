@@ -1,8 +1,23 @@
-# Vetorano 0.9.0-beta.2 — edição por partes e quadros
+# Vetorano Animator 0.9.0-beta.3
 
-Abra `Vetorano-offline.html` no navegador, sem servidor e sem rede. Não é necessário instalar nada para usar o HTML. No celular, use um navegador capaz de executar arquivos HTML locais, não uma prévia de documento. O projeto fonte inclui também a PWA. Use uma das quatro capas em Projetos para criar uma cópia editável ou abra Modelos para ver os 10 projetos. Consulte ENTREGA.md para as alterações, limitações e testes desta versão.
+Descompacte o ZIP e abra `Vetorano-offline.html` no navegador. Esse arquivo sozinho contém o editor, os 12 modelos e o gerador da trilha do curta. Não precisa de servidor, rede nem instalação. Em um celular, use um navegador que execute HTML local, não o visualizador de documentos. O projeto fonte inclui também a PWA.
 
-### Novidades da 0.9.0-beta.2 (detalhes em ENTREGA.md)
+## Ponto de fuga
+
+1. Em **Projetos**, toque na capa de **Ponto de fuga**. Outra opção é **Modelos > Ponto de fuga > Criar projeto editável**. Cada abertura dessa capa cria um projeto novo. Para continuar uma edição, abra sua miniatura em **Meus projetos**, não a capa.
+2. Use **Reproduzir** ou a barra de espaço. O episódio tem 2min12s, 25 planos e trilha instrumental. A câmera e as transições aparecem na reprodução do episódio. Para reiniciar, use **Menu > Rever animação**.
+3. Use **Estudar** na timeline compacta ou **Menu > Estudar o curta**. Escolha o plano 05 e **Abrir quadro 37**. A boca é selecionada na sua cópia. Use **Editar** ou expanda o grupo em **Camadas**. O guia aproxima detalhes pequenos. Para sair do detalhe, use **Ajustar vista ao palco**. Para sair do estudo de um plano, toque em **Estudar > Ver tudo**.
+4. Salve uma cópia de segurança com **Menu > Exportar > Projeto nativo (.vanim)**. A biblioteca de projetos depende do navegador e da origem. Antes de trocar de aparelho, perfil ou nome/local do HTML, exporte os arquivos importantes. Não limpe os dados do navegador para atualizar.
+
+O ZIP inclui `public/Ponto-de-fuga.mp4`, `public/Ponto-de-fuga.vanim` e três matrizes menores em `docs/atelier/`. Para importar uma delas use **Importar > Escolher ficheiro > Abrir como novo projeto**. O MP4 não é necessário para abrir o modelo. Para estudar com o editor e o guia lado a lado, abra o [caderno ilustrado dos 25 planos](docs/Caderno-Ponto-de-fuga.pdf). Para o processo criativo, correções e validações, veja [ENTREGA.md](ENTREGA.md).
+
+### Código e compilação
+
+Para usar o fonte, com Node.js 20.19+ e Python 3: `npm ci`, `npm run dev -- --host 127.0.0.1`. Para gerar novamente o HTML: `python3 build_offline.py`. Para montar os downloads em `public/`: `python3 scripts/package.py`. Por último, `npm run build` gera `dist/`. O HTML já gerado não exige essas ferramentas. A primeira instalação das dependências exige acesso ao registro npm.
+
+## Histórico
+
+### Novidades da 0.9.0-beta.2 (detalhes em docs/historico/ENTREGA-beta2.md)
 - **Quadros:** um toque só navega. Para editar ou apagar chaves, use toque duplo, pressão longa, botão direito ou o botão ◆ do transporte. Em quadros interpolados ou repetidos por ciclo, «Criar chave neste quadro e editar» torna o quadro personalizável sem mudar a animação.
 - **Coluna de vista:** recolha com › e reabra pela aba ‹ na borda direita do palco.
 - **Pivô:** com a ferramenta Pivô e um objeto selecionado, arraste o joystick. O desenho fica parado no quadro e o novo centro vale para toda a animação.

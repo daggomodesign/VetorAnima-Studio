@@ -1,5 +1,9 @@
 # Especificação Técnica — Vetorano
 
+## 0.9.0-beta.3
+
+Mantidos `FORMAT_VERSION=2`, o banco `vetoranima` e o mecanismo de compatibilidade que serializa como v1 quando não há `exprOffset` não nulo. O modelo usa IDs, grupos, curvas, texto, marcadores e áudio já aceitos pelo formato. O cache da PWA muda para `vetoranima-vetorano-090b3`. Nenhuma dependência remota foi introduzida em tempo de uso. O arquivo de configuração da lupa usa a preferência opcional `touchLens` no mesmo `va-settings`, com padrão ativo.
+
 > **Data:** 2026-12-18  
 > **Base:** inspeção do código e execução local  
 > **Arquitetura:** [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)  

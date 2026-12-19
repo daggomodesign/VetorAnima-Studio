@@ -1,3 +1,11 @@
+# Vetorano Animator 0.9.0-beta.3
+
+A versão atual está nos arquivos da raiz e em `studio/`. Consulte `LEIA-ME.md`, `ENTREGA.md` e `CURRENT_STATE.md` para informações da beta.3. Os ZIPs anteriores foram preservados. A documentação da entrega menciona arquivos .vanim e MP4 que não constam no ZIP recebido.
+
+---
+
+> Nota: o texto abaixo é histórico e pode descrever versões anteriores.
+
 # VetorAnima Studio — estúdio de animação 2D vetorial (offline-first)
 
 Nome interno provisório: **VetorAnima** (constante `APP_NAME` em `src/core/util.ts`; título em `index.html`).

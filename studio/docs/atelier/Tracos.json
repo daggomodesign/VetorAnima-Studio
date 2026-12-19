@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "touch:brush": 8
+  },
+  "shot": "Plano 1",
+  "n": 10,
+  "keys": 18,
+  "undo": [
+    "Chave · 20",
+    "Chave · 33",
+    "Chave · 1",
+    "Chave · 16",
+    "Chave · 36",
+    "Chave · 80"
+  ],
+  "errors": []
+}

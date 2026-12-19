@@ -9,9 +9,11 @@ try{
  const p=await browser.newPage({viewport,isMobile:touch,hasTouch:touch,offline:true});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});p.setDefaultTimeout(8000);
  const act=l=>touch?l.tap():l.click();
- for(let i=0;i<10;i++){
+ let total=1;
+ for(let i=0;i<total;i++){
  await p.goto(new URL('../Vetorano-offline.html',import.meta.url).href);
  await act(p.locator('nav button').nth(1));const btn=p.getByText('Criar projeto editável',{exact:true});
+ if(!i){await btn.first().waitFor();total=await btn.count();assert(total>=12)}
  const name=await btn.nth(i).locator('..').locator('b').innerText();await act(btn.nth(i));
  const frame=p.locator('[aria-label="Quadro atual"]').first();await frame.waitFor();await p.waitForTimeout(100);
  const scene=()=>p.locator('svg[role=img]').first().evaluate(el=>[...el.querySelectorAll('g[data-id]')].map(g=>[g.getAttribute('transform'),g.getAttribute('opacity'),g.querySelector(':scope > text')?.textContent].join()).join('|'));

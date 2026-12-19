@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../core/store';
 import { previewShot, evalShot, flatShots, newObj } from '../engine/scene';
 import { contentSVG, frameSVG } from '../engine/render';
@@ -13,14 +13,47 @@ import { clamp, deg } from '../core/util';
 type Pt = { x: number; y: number };
 const HS = 11; // tamanho de alças em px de ecrã
 
+// Sample the transformed stage, never the lens itself. Screen units keep the
+// reticle away from the finger even when the drawing is rotated or zoomed.
+function TouchLens({ at, size, target }: { at: Pt; size: { w: number; h: number }; target: string }) {
+  const r = Math.min(50, (size.h - 16) / 2, (size.w - 80) / 3);
+  if (r < 25) return null;
+  const edge = r + 8, gap = r + 64;
+  const yLimit = size.h - edge - 52;
+  const side = at.y - gap < edge && at.y + gap > yLimit;
+  const far = size.w - edge - 52;
+  const x = side ? (at.x < (edge + far) / 2 ? far : edge) : clamp(at.x, edge, far);
+  const y = side ? clamp(at.y, edge, Math.max(edge, yLimit)) : at.y - gap < edge ? at.y + gap : at.y - gap;
+  return <g data-touch-lens="" pointerEvents="none" aria-hidden="true" transform={`translate(${x} ${y})`}>
+    <clipPath id={target + '-clip'}><circle r={r}/></clipPath>
+    <circle r={r + 2} fill="var(--canvas)" stroke="var(--line)" strokeWidth="3"/>
+    <g clipPath={`url(#${target}-clip)`}>
+      <use href={'#' + target} transform={`scale(2.3) translate(${-at.x} ${-at.y})`}/>
+    </g>
+    <circle r={r} fill="none" stroke="var(--accent)" strokeWidth="2"/>
+    {[4, 2].map(w => <path key={w} d="M-17 0h10 M7 0h10 M0 -17v10 M0 7v10" strokeWidth={w} stroke={w === 4 ? 'white' : '#322273'} strokeLinecap="round"/>)}
+  </g>;
+}
+
 export default function Canvas() {
   const S = useApp();
-  const { project, shotId, frame, view, viewMode, tool, sel, snap, onion, settings, mode, nodeSel, showRig, playing } = S;
+  const { project, shotId, frame, view, tool, sel, snap, onion, settings, mode, nodeSel, showRig, playing } = S;
+  const reviewing=playing && S.playScope==='all' && !S.precision && !S.penActive;
+  const viewMode=reviewing?'camera':S.viewMode;
   const wrap = useRef<HTMLDivElement>(null), sceneG = useRef<SVGGElement>(null), onionG = useRef<SVGGElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
   const ptrs = useRef(new Map<number, Pt>());
   const G = useRef<any>(null);
+  const penTouch = useRef<{previous:typeof project;dirty:boolean;pen:typeof G.current}|null>(null);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
+  const stageId = useId();
+  const [lens, setLens] = useState<Pt | null>(null);
+  const lensPointer = useRef<number | null>(null);
+  const hideLens = () => { lensPointer.current = null; setLens(null); };
+  const follow = (e: React.PointerEvent) => {
+    const b = wrap.current!.getBoundingClientRect();
+    setLens({x: e.clientX - b.left, y: e.clientY - b.top});
+  };
   const [fx, setFx] = useState<any>({}); // estado efémero de overlay: marquee, lasso, brush, guias inteligentes
   const space = useRef(false);
   const shot = project ? shotOf(project, shotId) : null;
@@ -40,7 +73,10 @@ export default function Canvas() {
       a.set({view:{...v,zoom:fit(size)}});
   },[size,W,H]);
   // transformações de vista
-  const vt = `translate(${size.w / 2} ${size.h / 2}) rotate(${view.rot}) scale(${view.zoom}) translate(${-view.x} ${-view.y})`;
+  // An episode uses the export framing, not the viewport left by the last edit.
+  const vt = reviewing
+    ? `translate(${size.w/2} ${size.h/2}) scale(${Math.min(size.w/W,size.h/H)*.98}) translate(${-W/2} ${-H/2})`
+    : `translate(${size.w / 2} ${size.h / 2}) rotate(${view.rot}) scale(${view.zoom}) translate(${-view.x} ${-view.y})`;
   const toScene = useCallback((cx: number, cy: number): Pt => {
     const r = wrap.current!.getBoundingClientRect(), v = useApp.getState().view;
     const dx = cx - r.left - r.width / 2, dy = cy - r.top - r.height / 2, a = (-v.rot * Math.PI) / 180;
@@ -170,13 +206,28 @@ export default function Canvas() {
   };
 
   // ---------- eventos ----------
+  // A pinch starts with a regular pointerdown. Until the first finger lifts,
+  // the pen anchor is provisional; roll back just that anchor, not the path.
+  const restorePen = () => {
+    const before=penTouch.current;
+    if(!before)return;
+    const a=app();penTouch.current=null;
+    if(!before.pen)a.cancel();
+    G.current=before.pen;
+    a.set({project:before.previous,dirty:before.dirty,penActive:!!before.pen});
+    if(before.pen)a.rebase();
+    lastTap.current.t=0;setFx({});
+  };
   const down = (e: React.PointerEvent) => {
     if (!project || !shot || !ev) return;
+    if (reviewing) { S.set({playing:false}); return; }
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     app().set({ menu: null });
     const a = app();
     if (ptrs.current.size === 2) { // gesto de dois dedos: zoom/rotação/pan
+      restorePen();setFx({});
+      hideLens(); lastTap.current.t = 0;
       if (G.current && G.current.type !== 'pinch') { if (G.current.type === 'pen') { /* mantém sessão */ } else { a.cancel(); G.current = null; } }
       const [p1, p2] = [...ptrs.current.values()];
       const c = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
@@ -190,7 +241,13 @@ export default function Canvas() {
     if (a.viewMode === 'camera') { G.current = { type: 'pan', sx: e.clientX, sy: e.clientY, v0: { ...a.view } }; return; }
     if ((tg as any).dataset?.ruler) { const axis = (tg as any).dataset.ruler as 'h' | 'v'; const gid = 'g' + Date.now(); a.begin(); a.live((pr) => { shotOf(pr, a.shotId).guides.push({ id: gid, axis, pos: axis === 'h' ? p.y : p.x }); }); G.current = { type: 'guide', gid, axis }; return; }
     if ((tg as any).dataset?.guide) { a.begin(); G.current = { type: 'guide', gid: (tg as any).dataset.guide, axis: (tg as any).dataset.axis }; return; }
-    const dbl = performance.now() - lastTap.current.t < 330 && Math.hypot(e.clientX - lastTap.current.x, e.clientY - lastTap.current.y) < 24;
+    if (settings.touchLens && e.pointerType === 'touch' && ['pen','brush','ink','node','line','rect','ellipse','star','polygon','eyedrop'].includes(a.tool)) {
+      lensPointer.current = e.pointerId; follow(e);
+    }
+    // A short segment of hair or an eyelid is not a double tap on the last node.
+    const touch = e.pointerType === 'touch';
+    const repeatRadius = a.tool === 'pen' ? (touch ? 7 : 4) : 24;
+    const dbl = performance.now() - lastTap.current.t < 330 && Math.hypot(e.clientX - lastTap.current.x, e.clientY - lastTap.current.y) < repeatRadius;
     lastTap.current = { t: performance.now(), x: e.clientX, y: e.clientY };
     const t0 = a.tool;
     if (a.parts && t0 === 'select' && !a.zen && a.bottom === 'compact' && a.mode !== 'rig' && !e.shiftKey) {
@@ -222,7 +279,9 @@ export default function Canvas() {
         return;
       }
       case 'rect': case 'ellipse': case 'polygon': case 'star': case 'line': startCreate(p); return;
-      case 'pen': return penDown(p, dbl);
+      case 'pen':
+        if(touch)penTouch.current={previous:a.project,dirty:a.dirty,pen:G.current?.type==='pen'?{...G.current}:null};
+        return penDown(p,dbl,touch);
       case 'brush': case 'ink': G.current = { type: 'brush', pts: [[p.x, p.y]], pr: [e.pressure || 0.5] }; setFx({ stroke: [[p.x, p.y]] }); return;
       case 'node': {
         const id = pick(tg, true, ev);
@@ -263,7 +322,7 @@ export default function Canvas() {
     }
   };
 
-  const penDown = (p: Pt, dbl: boolean) => {
+  const penDown = (p: Pt, dbl: boolean, touch: boolean) => {
     setFx({});const a = app(), { sh, ev: e } = cur(); let g = G.current;
     if (g?.pen) g = g.pen;
     if (!g || g.type !== 'pen') {
@@ -273,9 +332,13 @@ export default function Canvas() {
       G.current = { type: 'pen', id: o.id, pm, o0: lp, nodes: 1, drag: true, down: p };
       a.set({ penActive: true }); return;
     }
-    if (dbl && g.nodes >= 2) { finishPen(false); return; }
     const first = ap(mul(g.pm, localMat({ x: g.o0[0], y: g.o0[1], px: 0, py: 0 })), 0, 0);
-    if (g.nodes >= 3 && Math.hypot(p.x - first[0], p.y - first[1]) < 16 * k) { finishPen(true); return; }
+    const close=g.nodes>=3 && Math.hypot(p.x-first[0],p.y-first[1])<(touch?10:6)*k;
+    if(close||(dbl&&g.nodes>=2)){
+      if(touch)g.finish=close;
+      else finishPen(close);
+      return;
+    }
     const m = mul(g.pm, localMat({ x: g.o0[0], y: g.o0[1], px: 0, py: 0 })), q = ap(inv(m), p.x, p.y);
     a.live((pr) => { objOf(shotOf(pr, a.shotId), g.id)!.d.path.n.push(node(q[0], q[1])); }); a.rebase();
     g.nodes++; g.drag = true; g.down = p; g.m = m;
@@ -323,6 +386,7 @@ export default function Canvas() {
       return;
     }
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (lensPointer.current === e.pointerId) follow(e);
     const g = G.current; const a = app();
     if (!g || !project) return;
     if (g.type === 'pinch') {
@@ -395,13 +459,18 @@ export default function Canvas() {
       case 'pen': {
         if (!g.drag) break; const pp = g.m ?? mul(g.pm, localMat({ x: g.o0[0], y: g.o0[1], px: 0, py: 0 })); g.m = pp;
         const dl = apv(inv(pp), p.x - g.down.x, p.y - g.down.y); if (Math.hypot(p.x - g.down.x, p.y - g.down.y) * view.zoom < 4) break;
+        lastTap.current.t = 0;
         a.live((pr) => { const n = objOf(shotOf(pr, a.shotId), g.id)!.d.path.n; const q = n[n.length - 1]; q.ox = dl[0]; q.oy = dl[1]; q.ix = -dl[0]; q.iy = -dl[1]; q.t = 'y'; }); break;
       }
     }
   };
 
   const up = (e: React.PointerEvent) => {
+    if (lensPointer.current === e.pointerId) hideLens();
+    if (!ptrs.current.has(e.pointerId)) return;
     ptrs.current.delete(e.pointerId);
+    if(penTouch.current && e.type!=='pointerup'){restorePen();return;}
+    penTouch.current=null;
     const g = G.current; const a = app();
     if (!g) return;
     if (g.type === 'parts') {
@@ -420,7 +489,13 @@ export default function Canvas() {
       for(const id of hits) {const parent=ev?.byId.get(id)?.o.parent;if(parent) hits.add(parent);}
       a.set({candidates:[...hits]}); return;
     }
-    if (g.type === 'pinch') { if (ptrs.current.size < 2) G.current = g.pen ?? null; return; }
+    if (g.type === 'pinch') {
+      if (ptrs.current.size < 2) {
+        G.current=g.pen??null;
+        if(g.pen)setFx({}); // Repaint the handles as soon as the pinch ends.
+      }
+      return;
+    }
     const p = toScene(e.clientX, e.clientY);
     switch (g.type) {
       case 'pan': G.current = null; break;
@@ -451,7 +526,10 @@ export default function Canvas() {
         const { path, cx, cy } = recenterPath(pd); o.d.path = path; o.p.x = cx; o.p.y = cy;
         a.mutate('Pincel', (pr) => addObj(shotOf(pr, a.shotId), o)); a.select([o.id]); break;
       }
-      case 'pen': g.drag = false; a.rebase(); break;
+      case 'pen':
+        if(g.finish!==undefined)finishPen(g.finish);
+        else {g.drag=false;a.rebase();}
+        break;
     }
   };
   // roda do rato: zoom
@@ -542,10 +620,10 @@ export default function Canvas() {
   return (
     <div ref={wrap} className="stageCanvas relative flex-1 overflow-hidden" style={{ touchAction: 'none', background: 'var(--canvas)', cursor: tool === 'hand' ? 'grab' : tool === 'select' ? 'default' : 'crosshair', minHeight: 120 }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
-      onPointerLeave={() => undefined}>
+      onLostPointerCapture={up}>
       <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, display: 'block', overflow: 'hidden' }} role="img" aria-label={t('Área de desenho')}>
         <defs><pattern id={gridId} width={snap.size} height={snap.size} patternUnits="userSpaceOnUse"><path d={`M${snap.size} 0H0V${snap.size}`} fill="none" stroke="rgba(80,90,110,.35)" strokeWidth={k} /></pattern></defs>
-        <g transform={vt}>
+        <g id={stageId} transform={vt}>
           {/* sombra simples, sem filtro CSS: filtros em áreas grandes falham na GPU de celulares ao ampliar */}
           <rect x={2 * k} y={3 * k} width={W} height={H} fill="rgba(0,0,0,.22)" pointerEvents="none" />
           <rect x={0} y={0} width={W} height={H} fill={viewMode === 'camera' ? '#000' : shot.bg} />
@@ -581,11 +659,12 @@ export default function Canvas() {
           {fx.lasso && <polyline points={poly(fx.lasso)} fill="rgba(47,111,237,.1)" stroke="var(--accent)" strokeWidth={k} pointerEvents="none" />}
           {fx.stroke && <polyline points={poly(fx.stroke)} fill="none" stroke={useApp.getState().toolOpts.stroke} strokeWidth={useApp.getState().toolOpts.brush} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" opacity={0.8} />}
         </g>
+        {lens && settings.touchLens && viewMode === 'edit' && <TouchLens at={lens} size={size} target={stageId}/>}
       </svg>
       {rul && <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }} pointerEvents="none"><rect width={size.w} height={20} fill="var(--panel)" opacity=".92" /><rect width={20} height={size.h} fill="var(--panel)" opacity=".92" />{ticks('x')}{ticks('y')}<rect data-ruler="h" width={size.w} height={20} fill="transparent" pointerEvents="all" style={{ cursor: 'ns-resize' }} /><rect data-ruler="v" width={20} height={size.h} fill="transparent" pointerEvents="all" style={{ cursor: 'ew-resize' }} /></svg>}
-      {viewMode === 'camera' && <div className="lbl" style={{ position: 'absolute', left: 8, top: 6, background: 'var(--panel)', padding: '2px 8px', borderRadius: 4, opacity: 0.9, pointerEvents: 'none' }}>{t('Vista da câmara (pré-visualização)')}</div>}
+      {viewMode === 'camera' && !reviewing && <div className="lbl" style={{ position: 'absolute', left: 8, top: 6, background: 'var(--panel)', padding: '2px 8px', borderRadius: 4, opacity: 0.9, pointerEvents: 'none' }}>{t('Vista da câmara (pré-visualização)')}</div>}
       {S.penActive && (
-        <div className="row" style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 8, padding: 4, boxShadow: '0 4px 16px rgba(0,0,0,.25)' }}>
+        <div className="row" onPointerDown={e=>e.stopPropagation()} onPointerMove={e=>e.stopPropagation()} style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 8, padding: 4, boxShadow: '0 4px 16px rgba(0,0,0,.25)' }}>
           <button className="btn pri" onClick={() => dispatchEvent(new CustomEvent('va-pen', { detail: 'finish' }))}>{t('Concluir')}</button>
           <button className="btn" onClick={() => dispatchEvent(new CustomEvent('va-pen', { detail: 'close' }))}>{t('Fechar caminho')}</button>
           <button className="btn dan" onClick={() => dispatchEvent(new CustomEvent('va-pen', { detail: 'cancel' }))}>{t('Cancelar')}</button>

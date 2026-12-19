@@ -1,0 +1,19 @@
+{
+  "counts": {
+    "mouse:pen": 185,
+    "mouse:brush": 26,
+    "mouse:ellipse": 28
+  },
+  "shot": "Plano 1",
+  "n": 109,
+  "keys": 161,
+  "undo": [
+    "Chave · 94",
+    "Chave · 94",
+    "Chave · 102",
+    "Chave · 102",
+    "Chave · 120",
+    "Chave · 120"
+  ],
+  "errors": []
+}

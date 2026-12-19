@@ -1,0 +1,13 @@
+blank 28
+vertical 32
+walker 24
+ball 22
+explainer 34
+lipsync 28
+air 30
+cat 24
+rocket 24
+sea 30
+turnaround 42
+ponto 622
+Biblioteca 76

@@ -160,10 +160,11 @@ export async function exportVideo(p: Project, cfg: ExportCfg, kind: 'mp4' | 'web
     if (rec.state !== 'inactive') rec.stop();
     await Promise.race([stopped, errP]);
   } catch (e) { player.stop(); if (rec.state !== 'inactive') rec.stop(); throw e; }
-  stream.getTracks().forEach((t) => t.stop());
+  finally { stream.getTracks().forEach((t) => t.stop()); }
   const blob = new Blob(chunks, { type: mt.mime.split(';')[0] });
   const details = [`${kind.toUpperCase()} ${w}×${h} @ ${cfg.fps} fps (${mt.mime})`, `${drawn} quadros desenhados, ${skipped} omitidos por lentidão`, dest ? 'áudio incluído' : 'sem áudio'];
   if (skipped > 0) details.push(`AVISO: o dispositivo não renderizou em tempo real; ${skipped} quadros foram omitidos. Use a Sequência PNG para uma saída exata ou reduza a resolução/FPS.`);
+  details.push('O gravador do navegador também pode omitir quadros já desenhados. Para garantir cada quadro, escolha Sequência PNG.');
   return { blob, name: `${safeName(p.name)}_${safeName(cfg.label)}_${h}p.${kind}`, details, skipped };
 }
 

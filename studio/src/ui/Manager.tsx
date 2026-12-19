@@ -119,6 +119,11 @@ export default function Manager() {
             <div key={tp.id} style={{ background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 6, padding: 12, display: 'grid', gap: 6 }}>
               <div className="row"><Ic n="template" s={20} /><b style={{ flex: 1 }}>{tp.name}</b></div><div className="lbl">{tp.category}</div>
               <div style={{ lineHeight: 1.4 }}>{tp.desc}</div>
+              {tp.id==='ponto'&&location.protocol!=='file:'&&document.querySelector('meta[name=downloads]')&&
+                <div className="row" style={{gap:16,color:'var(--accent)',minHeight:38}}>
+                  <a href="./Ponto-de-fuga.mp4" download><Ic n="film" s={16}/>{t('Prévia MP4')}</a>
+                  <a href="./Ponto-de-fuga.vanim" download><Ic n="save" s={16}/>{t('Modelo .vanim')}</a>
+                </div>}
               <Btn pri onClick={() => createT(tp.id)} icon="plus">{t('Criar projeto editável')}</Btn>
             </div>
           ))}

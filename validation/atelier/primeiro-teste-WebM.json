@@ -1,0 +1,19 @@
+{
+  "browser": "141.0.7390.37",
+  "offline": true,
+  "files": [
+    {
+      "kind": "vanim",
+      "name": "Ponto-de-fuga.vanim",
+      "elapsedMs": 794,
+      "details": "Passo 3/3 — Resultado\n✓ Ponto_de_fuga.vanim — 3.9 MB\nFormato nativo: assinatura reconhecida.\n• Formato nativo .vanim (gzip + JSON versionado)\n• 3988 KB"
+    },
+    {
+      "kind": "webm",
+      "name": "Abertura.webm",
+      "elapsedMs": 4753,
+      "details": "Passo 3/3 — Resultado\n✓ Ponto_de_fuga_01._Ponto_de_fuga_720p.webm — 677.2 KB\nWEBM: contentor válido; o navegador leu duração (stream sem índice) de vídeo 1280×720.\n• WEBM 1280×720 @ 24 fps (video/webm;codecs=vp9,opus)\n• 86 quadros desenhados, 10 omitidos por lentidão\n• áudio incluído\n• AVISO: o dispositivo não renderizou em tempo real; 10 quadros foram omitidos. Use a Sequência PNG para uma saída exata ou reduza a resolução/FPS."
+    }
+  ],
+  "errors": []
+}

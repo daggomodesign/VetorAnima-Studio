@@ -1,5 +1,16 @@
 # Registo de Funcionalidades — Vetorano
 
+## Adendo 0.9.0-beta.3
+
+| Função | Implementação | Evidência |
+|---|---|---|
+| Curta nativo por cópia, 12º modelo | `content/projects.ts`, `content/ponto/filme.ts`, `ui/Welcome.tsx` | `validation/curta.json` |
+| Guia com 25 pontos de estudo na cópia | `ui/StudyGuide.tsx`, `content/ponto/guia.ts` | `scripts/test-beta3.mjs` |
+| Lupa opcional de toque, caneta e pinça | `ui/Canvas.tsx`, `ui/Settings.tsx` | `validation/atelier/lupa-em-uso.png` |
+| Agrupamento de irmãos e gravação serial | `core/ops.ts`, `core/store.ts` | `test-report.json`, `ENTREGA.md` |
+
+Os caminhos de implementação são relativos a `src/`. O inventário abaixo é histórico.
+
 > **Data:** 2026-12-18  
 > **Critério:** inventário do código e dos comportamentos observáveis, não de intenções históricas  
 > **Manual de utilização:** [PRODUCT_MANUAL.md](PRODUCT_MANUAL.md)  

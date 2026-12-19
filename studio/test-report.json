@@ -1,204 +1,210 @@
 {
-  "when": "2026-12-19T11:26:02.351Z",
+  "when": "2026-12-19T13:39:55.004Z",
   "node": "v20.20.2",
   "results": [
     {
+      "name": "Agrupar preserva todos os irmãos, a ordem visual e as subcamadas",
+      "ok": true,
+      "ms": 1.9130959999997685,
+      "msg": ""
+    },
+    {
       "name": "Interpolação linear/hold/ease/bezier/spring",
       "ok": true,
-      "ms": 1.7074059999999918,
+      "ms": 0.8163559999998142,
       "msg": ""
     },
     {
       "name": "Ciclos loop e ping-pong",
       "ok": true,
-      "ms": 0.47779399999990346,
+      "ms": 0.13730100000020684,
       "msg": ""
     },
     {
       "name": "Expressões seguras",
       "ok": true,
-      "ms": 0.828845999999885,
+      "ms": 0.70293300000003,
       "msg": ""
     },
     {
       "name": "Cor: HEX/RGB/HSL",
       "ok": true,
-      "ms": 0.3960019999999531,
+      "ms": 0.398450999999568,
       "msg": ""
     },
     {
       "name": "Caminhos: formas, nós, divisão, junção, simplificação",
       "ok": true,
-      "ms": 1.9196959999999308,
+      "ms": 1.8744809999998324,
       "msg": ""
     },
     {
       "name": "Booleanas: união, diferença, interseção, exclusão",
       "ok": true,
-      "ms": 5.415510999999924,
+      "ms": 5.406696000000011,
       "msg": ""
     },
     {
       "name": "Rig: hierarquia FK, IK de 2 ossos e movimento",
       "ok": true,
-      "ms": 4.311954000000014,
+      "ms": 4.5167059999998855,
       "msg": ""
     },
     {
       "name": "Duplicação: objeto animado em X e Y mantém animação e deslocamento",
       "ok": true,
-      "ms": 1.0128069999998388,
+      "ms": 0.948472000000038,
       "msg": "X e Y deslocados em 7 quadros; ciclo e interpolação preservados"
     },
     {
       "name": "Duplicação: grupo animado preserva trilhas do grupo e dos filhos",
       "ok": true,
-      "ms": 0.6760860000001685,
+      "ms": 0.6119689999995899,
       "msg": "grupo e filho deslocados; animação local preservada"
     },
     {
       "name": "Duplicação: hierarquia de 3 níveis preserva animação relativa",
       "ok": true,
-      "ms": 1.0459889999999632,
+      "ms": 0.961011000000326,
       "msg": "3 níveis deslocados; trilhas relativas intactas"
     },
     {
       "name": "Duplicação: personagem com ossos e IK preserva rig e animação",
       "ok": true,
-      "ms": 23.55345000000011,
+      "ms": 26.664973999999802,
       "msg": "rig, 4 IK e animação preservados; 6 ossos/alvos em 7 quadros"
     },
     {
       "name": "Duplicação: seleção múltipla desloca cada cópia",
       "ok": true,
-      "ms": 0.9500279999999748,
+      "ms": 0.7664450000002034,
       "msg": "2 objetos duplicados e deslocados"
     },
     {
       "name": "Duplicação: copiar apenas um filho mantém o pai original",
       "ok": true,
-      "ms": 0.628011000000015,
+      "ms": 0.5415760000000773,
       "msg": "filho copiado com o pai original e deslocamento local correto"
     },
     {
       "name": "Duplicação: objeto estático e trilhas isoladas em X ou Y",
       "ok": true,
-      "ms": 0.6680360000000292,
+      "ms": 0.7021319999998923,
       "msg": "estático, só X e só Y deslocados sem criar trilhas"
     },
     {
       "name": "Expressões: duplicação animada, sem chaves, inválida e offset acumulado",
       "ok": true,
-      "ms": 1.0000390000000152,
+      "ms": 0.9320520000001125,
       "msg": "expressões válidas/inválidas, tempo, ciclos e offsets +12/-9/0/acumulados/sem chaves"
     },
     {
       "name": "Expressões: edição e remoção incorpora expressão e offset",
       "ok": true,
-      "ms": 0.37467400000014095,
+      "ms": 0.3515460000003259,
       "msg": "editar expressão recalcula a avaliação; limpar incorpora às chaves/base e remove expr/offset"
     },
     {
       "name": "Expressões: roundtrip .vanim preserva duplicata e exprOffset",
       "ok": true,
-      "ms": 10.548309000000017,
+      "ms": 41.392807000000175,
       "msg": "roundtrip preserva expressão, offset acumulado e avaliação .vanim"
     },
     {
       "name": "Seguir trajetória e orientação",
       "ok": true,
-      "ms": 0.3136939999999413,
+      "ms": 0.37551399999983914,
       "msg": ""
     },
     {
       "name": "Renderizador: SVG válido, camada, filtros, transições",
       "ok": true,
-      "ms": 90.37730499999998,
+      "ms": 110.0141450000001,
       "msg": ""
     },
     {
       "name": "Importação SVG (grupos, caminhos, cores, transformações, arcos)",
       "ok": true,
-      "ms": 41.11844299999984,
+      "ms": 36.692065000000184,
       "msg": ""
     },
     {
       "name": "Formato nativo: ida e volta com compressão",
       "ok": true,
-      "ms": 179.35467300000005,
+      "ms": 172.22144100000014,
       "msg": ""
     },
     {
       "name": "Validação repara projetos corrompidos (sem descartar em silêncio)",
       "ok": true,
-      "ms": 0.1867019999999684,
+      "ms": 0.22052799999983108,
       "msg": ""
     },
     {
       "name": "ZIP: CRC32 e estrutura",
       "ok": true,
-      "ms": 0.23186799999984942,
+      "ms": 0.2707150000001093,
       "msg": ""
     },
     {
       "name": "WAV: codificação e cabeçalho",
       "ok": true,
-      "ms": 0.6381779999999253,
+      "ms": 0.7801530000001549,
       "msg": ""
     },
     {
       "name": "Lip sync automática a partir de áudio",
       "ok": true,
-      "ms": 2.634596999999985,
+      "ms": 5.301034000000072,
       "msg": ""
     },
     {
       "name": "Banda sonora sintetizada é WAV válido de 120 s",
       "ok": true,
-      "ms": 394.85708999999997,
+      "ms": 351.8989969999998,
       "msg": ""
     },
     {
       "name": "Episódio demo: 2 min, 12 planos, integridade e renderização total",
       "ok": true,
-      "ms": 131.6893,
+      "ms": 123.72929399999975,
       "msg": "2337 objetos, 2972 keyframes"
     },
     {
       "name": "Todos os modelos constroem projetos válidos",
       "ok": true,
-      "ms": 19.907622000000174,
+      "ms": 760.6951480000007,
       "msg": ""
     },
     {
       "name": "Biblioteca: itens e miniaturas",
       "ok": true,
-      "ms": 11.273314999999911,
+      "ms": 8.863736999999674,
       "msg": ""
     },
     {
       "name": "SVG animado (SMIL) e SVG+dados",
       "ok": true,
-      "ms": 532.4232110000003,
+      "ms": 547.292375,
       "msg": ""
     },
     {
       "name": "Mux WebP animado: estrutura RIFF",
       "ok": true,
-      "ms": 0.9315919999999096,
+      "ms": 0.5174069999993662,
       "msg": ""
     },
     {
       "name": "Persistência: guardar, reabrir, duplicar, versões, recuperação, apagar",
       "ok": true,
-      "ms": 10.302197999999862,
+      "ms": 12.263038000000051,
       "msg": ""
     },
     {
       "name": "Desempenho: projeto grande (2000 objetos, 20 000 keyframes)",
       "ok": true,
-      "ms": 96.49043699999993,
-      "msg": "avaliação 3.0 ms/quadro; renderização SVG 18.6 ms"
+      "ms": 91.20977100000073,
+      "msg": "avaliação 2.8 ms/quadro; renderização SVG 12.9 ms"
     }
   ]
 }

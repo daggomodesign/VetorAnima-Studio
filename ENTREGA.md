@@ -1,75 +1,122 @@
-# Vetorano 0.9.0-beta.2
+# Vetorano Animator 0.9.0-beta.3 | Ponto de fuga
 
-Base: `Vetorano-beta-0.9.0-beta.1.zip` (commit `70c184a8fc916fc2eb23260c592971f079054ea0`). A versão identifica a entrega; o **formato de projeto continua na versão 2**. Os campos novos (`d.turn`, `d.tw`) são aditivos: projetos antigos abrem sem mudança. Um projeto com o modelo 360° aberto numa versão anterior mostra todas as variantes de expressão sobrepostas e não gira.
+**Curta de 2min12s.** Lia está terminando seu primeiro gibi. O último ponto ganha olhos, foge e risca a folha. O que parecia um erro vira a parte do desenho que estava faltando.
 
-**Classificação: beta.** Mantida de propósito. Tudo abaixo foi validado só em Chromium headless com toque emulado (CDP) e mouse. **Não houve teste em celular físico**, Safari/iOS ou Firefox. O rig 360° é novo e ainda precisa de uso real.
+## Abrir, editar, recriar
 
-## Mudanças
+Descompacte o pacote. Abra `Vetorano-offline.html` em um navegador que execute HTML local. Em **Projetos**, toque na capa de **Ponto de fuga**. Também há uma entrada em **Modelos**. A capa cria outra cópia, nunca abre um arquivo mestre gravável. Para retomar o que salvou, abra a miniatura em **Meus projetos**.
 
-### Canvas atravessando a interface e glitches
-- O palco agora é uma camada isolada (`isolation`, `contain: layout paint`, `z-index: 0`) e a área do palco também. O desenho e os seus overlays não pintam fora do retângulo do palco.
-- O SVG ocupa 100% da área (antes: largura e altura em px vindas do ResizeObserver, que ficavam um quadro atrasadas ao redimensionar).
-- Retirado o filtro CSS `drop-shadow` do fundo do palco. Filtros em áreas grandes falham na GPU de celulares ao ampliar. A sombra agora é um retângulo simples.
-- A máscara escura fora do palco, as guias e as linhas de alinhamento usavam coordenadas de ±100 000. Agora ficam limitadas à área visível, para evitar artefatos de rasterização com zoom alto.
-- A casca de cebola reaproveitava os mesmos IDs de gradiente/padrão da cena, e `url(#id)` podia apontar para a cópia tingida. Agora ela tem prefixo próprio.
-- No editor, uma pinça ou gesto fora do palco não amplia mais a página inteira (o palco continua com a sua própria pinça). O toque duplo também não faz zoom da página.
+**Reproduzir** inicia o episódio com câmera e transições. Toque no palco ou em Pausar para editar. Use **Estudar** na timeline compacta ou **Menu > Estudar o curta**. O seletor tem o tempo do começo de cada plano. A ilustração do guia é o quadro da sua cópia, não uma imagem fixa do original. **Abrir quadro** isola o plano para reprodução, seleciona a parte e aproxima os detalhes menores. **Ajustar vista ao palco** volta à vista inteira. **Ver tudo** reinicia a montagem.
 
-### Timeline e keyframes
-- **Um toque num quadro só navega**, mesmo com ◆, e também quando você já está no quadro.
-- Editar/apagar fica separado da navegação: **toque duplo** ou **pressão longa (~0,45 s)** no quadro, **botão direito** no mouse, ou o **botão ◆ do transporte**. Esse botão fica destacado e mostra «Chaves do quadro N» quando o quadro atual tem chaves.
-- Editor de chaves ampliado: valor numérico (aceita vírgula; opacidade/escala em %), cor, texto, **mudar o quadro** da chave, interpolação por chave ou para todas, e **Apagar** dentro do diálogo.
-- **Quadros que existiam mas não eram editáveis:**
-  - Num quadro interpolado, «Criar chave neste quadro e editar» grava os valores atuais, sem alterar a animação, e abre o editor.
-  - Num quadro repetido por ciclo, «Ir à chave de origem do ciclo» leva à chave original. Criar a chave converte o ciclo em chaves explícitas, mantendo a animação, e torna o quadro personalizável.
-  - No painel Partes, os avisos «Ciclo» e «Expressão» agora têm botões **Converter ciclo em chaves** e **Remover expressão**.
+| Arquivo no ZIP | Uso |
+|---|---|
+| `Vetorano-offline.html` | Editor completo. Pode ser usado sozinho, sem instalação nem rede. |
+| `public/Ponto-de-fuga.vanim` | Cópia nativa completa, com som. Para abrir por arquivo: Importar > Escolher ficheiro > Abrir como novo projeto. |
+| `public/Ponto-de-fuga.mp4` | Prévia integral em H.264/AAC. Não é usada pelo modelo. |
+| `docs/Caderno-Ponto-de-fuga.pdf` | 11 páginas ilustradas, com exercícios e um quadro comentado de cada plano. |
+| `docs/atelier/Estudo.vanim` | Ensaio de cinco segundos de Lia e Pingo, sem a montagem. |
+| `docs/atelier/Letreiro.vanim` | Letras, números, lápis, pote e coração. |
+| `docs/atelier/Tracos.vanim` | Pinceladas do ensaio em tela pequena. |
+| `validation/` | Capturas do processo, diagnósticos, relatórios, contagens e dados do MP4. |
 
-### Espaço e controles de toque
-- A coluna de vista (canto superior direito) tem o botão **›** para recolher. Recolhida, vira uma aba pequena **‹ ⊡** na borda, que a reabre. A escolha fica salva.
-- **Pivô com o joystick:** a ferramenta Pivô, com um objeto selecionado, mostra o joystick do pivô mesmo com painel aberto. A aba Pivô do painel Partes também funciona. O pivô passou a ser uma propriedade do rig, como na ferramenta Pivô: vale para toda a animação. A posição é compensada em todas as chaves de X/Y, então o desenho não se move no quadro atual. Ciclos e expressões de posição não bloqueiam mais. Ao girar, o objeto passa a usar o novo centro.
-- **Variantes da ferramenta** (pressão longa ou novo toque na ferramenta ativa): o menu alto virou uma faixa de ícones de uma linha (~46 px) junto à barra, com ☆ favorito e ×. Fecha com Esc, com um toque fora, ao escolher ou ao rolar.
+Antes de trocar de versão, salve arquivos `.vanim` dos projetos importantes. Os dados do IndexedDB dependem de navegador, perfil e origem. Alguns navegadores separam arquivos `file:` por caminho. Uma lista vazia em outra origem não significa que os projetos foram apagados. Não limpe o armazenamento para atualizar. O HTML funciona sem servidor. A instalação da PWA, em contrapartida, requer uma primeira visita por HTTPS ou localhost.
 
-### Novo modelo: Faísca 360° (giro do personagem)
-Em Modelos → «Faísca 360° (giro do personagem)». Também está na Biblioteca como «Faísca 360° (giro)».
-- **Solução: giro 2.5D por vistas e paralaxe.** Cada parte da raposa, inspirada na Faísca (pelo laranja em degradê, creme, meias escuras e lenço roxo), está num cilindro imaginário com azimute e raio. Com o ângulo, o motor calcula:
-  - deslocamento horizontal (r·sen);
-  - escorço (largura × |cos|);
-  - visibilidade de frente ou de costas, com transição suave;
-  - espelhamento lateral (cauda);
-  - ordem de desenho por profundidade.
+## O que foi criado
 
-  Assim o focinho se projeta no perfil, o olho do lado oposto some atrás da cabeça, as orelhas se cruzam e a cauda passa para a frente de costas. Não há malhas 3D nem desenhos duplicados por vista. O custo é o de algumas contas por parte, adequado a celular e sem rede.
-- **Barra «Giro 360°» sobre o palco:**
-  - slider de 0° a 360°;
-  - seletor de vista (frente, ¾, perfil, costas…);
-  - seletor de **expressão**: Neutra, Feliz, Alegre, Surpresa, Zangada, Sonolenta;
-  - ◆ para gravar giro e expressão no quadro;
-  - ⋯ para «Inserir giro completo (2 s)» ou apagar a animação de giro;
-  - ⌄ para recolher numa pílula.
+O material de partida foi o ZIP `Vetorano-0.9.0-beta.2.zip` no commit `7c5321975b510da259cb5c4bae535659e094cde8` indicado no pedido. A versão da aplicação mudou, não o esquema do banco nem o formato do projeto. O `package.json` e o lockfile têm as mesmas dependências da base. Os 11 modelos anteriores e a biblioteca de 76 itens foram mantidos.
 
-  Se a trilha já tem chaves ou se Auto está ligado, a mudança grava uma chave no quadro atual. Senão, muda a pose fixa. O giro usa o caminho mais curto, sem voltas inesperadas. As expressões usam chaves de retenção.
-- **Animação incluída (10 s):** giro completo, expressões, olhar ao redor e meia-volta, com marcadores. Há também ciclos independentes de cauda, piscar, respiração e cabeça. As trilhas «Giro 360°» e «Expressão» aparecem na timeline e podem ser editadas como qualquer chave.
-- **Limitações:**
-  - Não é 3D verdadeiro. A silhueta do corpo e da cabeça é a mesma em todos os ângulos, e as partes são planas.
-  - Não existe vista de cima/baixo, e a inclinação vertical não é tratada.
-  - Mover ou escalar uma parte interna do rig com a ferramenta de seleção do palco pode incluir a paralaxe do ângulo atual. O painel Partes já descarta esse efeito.
-  - Para outro personagem é preciso definir `d.turn` na raiz e `d.tw` nas partes. Ainda não há interface para criar rigs de giro; use o modelo ou a Biblioteca como ponto de partida.
+Examinei o MP4 de referência do commit `f365c66e3a9a857ba2a30760d0bdfa4ae0403e9d` por decodificação e folhas de contato do início ao fim, incluindo amostras a 3 quadros por segundo da área da animação. O arquivo fornecido é uma captura vertical de 54,53 s, com uma animação horizontal dentro do tocador, sem faixa de áudio. Não vi quatro minutos de material nem ouvi falas de referência. Usei como referência a encenação: grandes olhos, silhueta escura, cores pontuais, fundo claro, pausas cômicas, cartazes, números e alternância de closes e corpo inteiro. Não incorporei a personagem, imagens da tela gravada ou conteúdo de terceiros no curta.
 
-## Validação realizada (Chromium headless 1260, Playwright; sem aparelho físico)
-- `npx tsc --noEmit`; diagnósticos Node 33/33; testes de fumo da interface; 11 modelos construídos e reabertos (`scripts/test-models.ts`); reprodução dos modelos.
-- Testes anteriores atualizados para as novas interações (`test-touch`: toque duplo para editar; `test-beta`: faixa de variantes). Também passam `test-interface`, `test-mouse`, `test-track`, `test-playback` e `validate-offline`.
-- Novo `scripts/test-beta2.mjs` (relatório em `validation/beta2.json` e capturas `validation/beta2-*.png`), cobrindo:
-  - toque único sem popup (inclusive no quadro atual);
-  - toque duplo, pressão longa e botão ◆;
-  - edição de valor decimal e quadro com desfazer;
-  - quadro interpolado e repetição de ciclo tornados editáveis;
-  - joystick na ferramenta Pivô com o desenho parado (±2 px);
-  - altura da faixa de variantes e fechamento (Esc, toque fora, escolha);
-  - recolher e reabrir a coluna de vista;
-  - SVG igual à área do palco e sem sobrepor a interface em 7 tamanhos (retrato, paisagem, tablet, desktop), inclusive logo após cada redimensionamento;
-  - pinça no palco e na barra sem zoom da página;
-  - modelo 360°: slider, vista, expressão, chave, recolher e reproduzir;
-  - nenhum erro de página nem requisição de rede.
-- **Não validado:** celulares e tablets reais (Android/iOS), Safari e Firefox, desempenho prolongado em aparelhos fracos, leitores de tela e todos os formatos de exportação com o rig 360°. A causa original de «canvas por cima da interface» não pôde ser reproduzida em emulação. As correções eliminam as causas plausíveis (transbordamento durante o redimensionamento, falha de recorte de camadas compostas, filtros e coordenadas extremas, zoom acidental da página). **Confirme num aparelho físico.**
+O projeto tem 3 cenas, 25 planos, 3.168 quadros a 24 fps, 2.957 objetos somados entre os planos, 1.586 caminhos, 1.486 trilhas de propriedades, 9.605 chaves e 81 marcadores. Não são 2.957 desenhos distintos feitos à mão: a contagem inclui grupos e as cópias dos personagens e elementos de cena. Não há camadas de imagem raster nem vídeo disfarçado de vetor. A faixa **Dois pontos** reúne música instrumental original e efeitos sintetizados. É uma faixa WAV única, não um multitrilha de produção musical. Não há narração: as falas são texto editável em balões. As letras do título são caminhos editáveis, não uma fonte externa.
 
-## Regerar
-Node 20.19+ e Python 3: `npm ci`, depois `python3 build_offline.py`, `python3 scripts/package.py` e `npm run build`. Testes de navegador: `npx playwright install --with-deps chromium`, depois os scripts acima. O ZIP traz fontes, lockfile, testes, documentação e o HTML autossuficiente. Não traz node_modules nem dados locais do navegador.
+| Tempo | Ato | Sugestões de estudo |
+|---|---|---|
+| 00:00 | I. O ponto | No 04, gire o lápis sobre a ponta. No 05, Q37, examine Cabeça > Bocas e alterne os filhos com opacidade Hold. Compare com Q20, a piscada. |
+| 00:40 | II. A fuga | No 10, compare Perna E com o salto do grupo Lia. No 11, abra Rastro em Nós. No 13, observe a antecipação e o impacto do pote. |
+| 01:30 | III. Outro fim | No 21, compare chaves de preenchimento. No 22, Q85, isole Raios. No 25, esconda o gancho para testar outra pontuação. |
+
+Os braços e pernas usam grupos aninhados com pivôs. Os rostos são vetores em camadas, não o objeto paramétrico Rosto nem um vídeo. A guia de estudo referencia os nomes originais e os marcadores de estudo. Se apagar ou renomear uma camada, o quadro ainda pode ser aberto, mas a seleção automática pode deixar de encontrá-la.
+
+## O que foi feito no editor
+
+Operei o Vetorano em Chromium headless com Playwright. Isso significa automação de navegador, não desenho manual em aparelho. Criei projetos pelo assistente, fiz gestos no palco com mouse virtual, toque emulado e teclas, usei Caneta Bézier, Pincel e Elipse, agrupei com Ctrl+G e preenchi os campos reais de Pivô, Mover, Girar, Escala e Opacidade. Reproduzi, salvei e baixei três matrizes pelo gestor. Para paleta, nomes, multisseleção, vista e configuração de interpolação em lote, usei também o store do editor no servidor local de desenvolvimento. Os comandos estão em `scripts/atelier/`. Não há esse acesso extra no HTML distribuído.
+
+| Matriz exportada | Observações registradas no palco | Objetos | Chaves |
+|---|---|---:|---:|
+| Estudo | 185 inícios de contato na caneta, 26 no pincel e 28 na elipse, via mouse | 109 | 161 |
+| Letreiro | 188 na caneta e 6 no pincel, via mouse | 51 | 29 |
+| Tracos | 8 pinceladas com eventos de toque por CDP, janela 390 x 844 | 10 | 18 |
+
+Automatizei a montagem complementar em TypeScript: reaproveitamento dos grupos, cenários, poses, ritmos, curvas, sincronização das ações, câmeras, transições e trilha. `scripts/atelier/compilar.ts` lê os três `.vanim` e gera `src/content/ponto/pranchas.json`. Os objetos do editor são clonados para cada tomada com IDs novos. O plano 05 conserva as **161 chaves originais** do ensaio, conferidas por comparação com o arquivo exportado. A montagem não depende dos scripts para rodar. A capa prepara apenas o primeiro plano. O som é construído localmente ao criar a primeira cópia, e incluído no projeto nativo.
+
+## Problemas reproduzidos e mudanças
+
+| Durante a criação | Correção ou apoio |
+|---|---|
+| A primeira tentativa deixou pupilas e detalhes atrás das formas. Só o primeiro irmão mudava de pai, pois o código comparava os demais com o pai já alterado. | O agrupamento usa o pai estável do novo grupo. Refiz o desenho e validei os membros a cada Ctrl+G. Compare `validation/atelier/antes-agrupar.png` com `04-personagens.jpg`. |
+| Fechar caminho adicionava um nó na barra de confirmação. Um traço curto era confundido com toque duplo. | O palco não captura os comandos da caneta. Distâncias de repetição e fechamento foram separadas para mouse e dedo. Testei Fechar, Concluir e Cancelar. |
+| O primeiro dedo da pinça adicionava um nó. Depois da primeira correção, as alças ainda sumiam ao soltar. | O início do toque é provisório. Ao detectar a pinça, restauro o caminho anterior, mantenho o zoom e redesenho as alças. |
+| O dedo cobria o desenho e os números da barra ficavam estreitos demais. | Lupa temporária deslocada, com mira, ampliação 2,3x e opção em Preferências. Some ao soltar ou pinçar. Não altera o gesto, a geometria ou o arquivo exportado. Ampliei o espaço dos números e mantive o joystick. |
+| Reproduzir repetia só os quatro segundos iniciais. A revisão em vista de edição exibia a área fora do quadro e o retângulo da câmera. | O curta abre com âmbito Episódio. A reprodução completa usa o enquadramento de exportação. A troca manual pausa e limpa a seleção do plano anterior. Os outros modelos continuam iniciando por plano. |
+| Uma edição feita durante a gravação anterior aparecia como salva e se perdia ao sair. | Gravações seriadas e verificação do instantâneo. Fechar aguarda gravações pendentes e não descarta alterações que continuem pendentes. Importar como novo projeto tenta salvar antes da troca. |
+| A gravação de vídeo em tempo real não sustentou todos os quadros. | O progresso da caixa de exportação foi limitado, o aviso de omissão foi reforçado e os fluxos são encerrados ao cancelar. Isso **não** garante taxa constante no MediaRecorder. Usei a sequência PNG exata para a prévia. |
+
+## Exportação e evidências
+
+Pelo assistente de exportação do HTML sem rede, gerei o `.vanim`, experimentei WebM na abertura de 4 s e exportei **Episódio completo > Sequência PNG > 720p > 24 fps**, com áudio e transições. O primeiro ensaio WebM indicou 10 omissões de renderização. Na outra tentativa indicou 31; o arquivo desta segunda tentativa continha 66 quadros de vídeo para 96 esperados. Desenhar no canvas e gravar no contêiner são contagens diferentes. Não usei o WebM na entrega. Não testei a gravação direta H.264 pelo MediaRecorder.
+
+O ZIP intermediário tinha 576.454.470 bytes. O teste de integridade passou. Confirmei 3.168 PNGs e 5.821.200 amostras de áudio mono a 44.100 Hz, ou 132 s. O áudio embutido no modelo é WAV mono PCM 16 bits, 16 kHz; a Web Audio API fez a reamostragem no exportador. Para evitar o custo de download, o pacote intermediário não integra esta entrega. O manifesto e o relatório do editor estão em `validation/atelier/manifest.json` e `export.json`.
+
+Montei o MP4 fora do editor, **sem redesenhar ou acrescentar quadros**, a partir da sequência e do WAV. Comando equivalente, dentro da pasta extraída:
+
+```sh
+ffmpeg -framerate 24 -i frames/frame_%06d.png -i audio.wav -c:a aac -b:a 128k -shortest -c:v libx264 -threads 2 -pix_fmt yuv420p -preset fast -crf 17 -movflags +faststart Ponto-de-fuga.mp4
+```
+
+FFprobe com contagem de quadros e decodificação integral por FFmpeg: H.264 1280 x 720 a 24 fps, **3.168 quadros**, vídeo e áudio AAC com 132 s. Pico medido de -1,9 dB. Revisei composições dos planos e amostras do MP4 em folhas de contato (`validation/atelier/video-*.jpg`). Verificação técnica de níveis e duração não equivale a audição crítica ou aprovação artística de estúdio.
+
+## Verificações
+
+| Teste | Resultado observado |
+|---|---|
+| Dependências, TypeScript, Vite, gerador Python | `npm ci` em diretório limpo, `npx tsc --noEmit`, `npm run build` e `python3 build_offline.py` passaram. |
+| Motor e diagnóstico | 34/34 no Node com jsdom e fake-indexeddb; 34/34 no Diagnóstico do HTML em Chromium. Smoke da interface em jsdom sem falhas. |
+| Arquivos nativos | 12 modelos serializados e reabertos. O `.vanim` entregue foi reimportado sem reparos. Os 3.168 SVGs de quadro foram avaliados para detectar valores inválidos. Hierarquia, IDs, alvos, ordem das chaves e duração do WAV conferidos. |
+| Cópias e compatibilidade | Em Chromium `file:`, salvei Patinhas com o HTML beta.2 e reabri com beta.3 na mesma origem. No curta, girei Bocas em -18 graus no Q37, salvei, recarreguei e medi -18. Uma cópia criada em Modelos abriu com zero. Sem migração destrutiva. |
+| Reprodução | Os 12 modelos passaram em janelas de toque e desktop. O episódio atravessou os 25 planos em duas execuções completas sem rede: 3.155 mudanças observadas na janela com toque e 3.083 na de mouse. São amostras do contador na interface, não garantia de apresentação de todos os quadros na tela. Outras tarefas também rodavam no ambiente. O MP4 foi conferido separadamente. |
+| Toque emulado e mouse automatizado | Caneta, pinça, lupa, seleção, joystick, pivô, chave, desfazer/refazer, orientação, painéis, temas, biblioteca, giro 360°, miniaturas e abertura dos 25 exemplos. Entre os tamanhos verificados: 320 x 640, 390 x 844, 844 x 390, 1280 x 800 e 1366 x 800. |
+| Offline | HTML local com rede desativada sem requisições HTTP nem erros de página. PWA compilada carregada no localhost, depois recarregada com a rede desligada; criação do curta e estudo do plano 22, Q85, camada Raios, passaram. |
+
+Criação e exportação automatizadas em Chromium headless 141.0.7390.37. Regressões também com as dependências originais e Chromium headless 161.0.8219.4. Durante a reposição das ferramentas originais um processo de teste anterior encontrou erro ao fechar o Playwright. As duas execuções integrais relatadas acima foram repetidas do início ao fim com a instalação estabilizada. Os arquivos `validation/beta2*` são saídas da suíte legada, cujo nome interno é beta.2, executada contra o HTML novo. `validation/integra-*.json`, `validation/curta.json`, `validation/atelier/video.json`, `validation/beta3.json`, `validation/offline.json` e `validation/pwa.json` registram as demais medições.
+
+**Nenhum teste em aparelho físico.** Não foram validados Safari/iOS, Android real, WebViews, Firefox, pressão de caneta física, alto-falantes, instalação em celular, consumo de bateria nem limites de memória de telefones. O ZIP de PNGs pode exceder a memória disponível. Prefira exportar por cena ou a 480p nesses casos. O objetivo de duração foi atingido; o acabamento é o de um curta vetorial recortado, com poses reaproveitadas e falas escritas, não desenho integral quadro a quadro ou dublagem. Não publiquei o material em repositório público.
+
+## Repetir os testes
+
+Com Node 20.19+, Python 3, `npm ci` e o Chromium do Playwright instalado (`npx playwright install --with-deps chromium` quando necessário):
+
+```sh
+npx tsc --noEmit
+npx tsx src/diag/run-node.ts
+npx tsx src/diag/smoke-ui.tsx
+npx tsx src/diag/external-check.ts
+npx tsx scripts/test-salvar.ts
+npx tsx scripts/test-models.ts
+npx tsx scripts/test-curta.ts
+python3 build_offline.py
+node scripts/validate-offline.mjs
+node scripts/test-beta.mjs
+node scripts/test-beta2.mjs
+node scripts/test-beta3.mjs
+node scripts/test-touch.mjs
+node scripts/test-mouse.cjs
+node scripts/test-interface.mjs
+node scripts/test-track.mjs
+node scripts/test-playback.mjs
+node scripts/atelier/reproduzir.mjs touch
+node scripts/atelier/reproduzir.mjs
+python3 scripts/package.py
+npm run build
+```
+
+Para incluir a comparação beta.2 em `test-beta3.mjs`, defina `ORIGINAL` com o caminho do antigo HTML. Para testar a PWA, rode `npm run preview -- --host 127.0.0.1` e, em outro terminal, `node scripts/test-pwa.mjs`. As macros e a referência de estudo estão descritas em [docs/atelier/LEIA-ME.md](docs/atelier/LEIA-ME.md). O relatório anterior permanece em [docs/historico/ENTREGA-beta2.md](docs/historico/ENTREGA-beta2.md).

@@ -24,7 +24,7 @@
     },
     "name": "Personagem a caminhar (rig)",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -42,7 +42,7 @@
     },
     "name": "Animação explicativa",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -50,8 +50,8 @@
       "height": 844
     },
     "name": "Lip sync (personagem a falar)",
-    "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "28"
   },
   {
     "viewport": {
@@ -59,8 +59,8 @@
       "height": 844
     },
     "name": "Viagem de balão",
-    "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -69,7 +69,7 @@
     },
     "name": "Patinhas",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -87,7 +87,25 @@
     },
     "name": "Velejantes",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "pausedAt": "27"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Faísca 360° (giro do personagem)",
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Ponto de fuga",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "29"
   },
   {
     "viewport": {
@@ -105,7 +123,7 @@
     },
     "name": "Vertical 9:16 (redes sociais)",
     "distinctFramesIn1020ms": 31,
-    "pausedAt": "32"
+    "pausedAt": "37"
   },
   {
     "viewport": {
@@ -114,7 +132,7 @@
     },
     "name": "Personagem a caminhar (rig)",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -122,7 +140,7 @@
       "height": 800
     },
     "name": "Bola saltitante (squash & stretch)",
-    "distinctFramesIn1020ms": 25,
+    "distinctFramesIn1020ms": 26,
     "pausedAt": "26"
   },
   {
@@ -131,8 +149,8 @@
       "height": 800
     },
     "name": "Animação explicativa",
-    "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -149,8 +167,8 @@
       "height": 800
     },
     "name": "Viagem de balão",
-    "distinctFramesIn1020ms": 26,
-    "pausedAt": "27"
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
   },
   {
     "viewport": {
@@ -167,8 +185,8 @@
       "height": 800
     },
     "name": "Literalmente Espaço",
-    "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
   },
   {
     "viewport": {
@@ -178,5 +196,23 @@
     "name": "Velejantes",
     "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Faísca 360° (giro do personagem)",
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Ponto de fuga",
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
   }
 ]

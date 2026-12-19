@@ -1,0 +1,4 @@
+OK: temas e fundo preto
+OK: recolher, trocar abas, miniaturas e inserir
+OK: restrição por toque e mouse sem mover
+OK: sem erros de página ou requisições de rede

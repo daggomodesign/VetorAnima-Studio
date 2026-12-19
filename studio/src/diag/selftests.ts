@@ -53,6 +53,21 @@ const expectWorldShift = (shot: Shot, map: Map<string, string>, frames: number[]
 };
 
 export const TESTS: T[] = [
+  { name: 'Agrupar preserva todos os irmãos, a ordem visual e as subcamadas', fn: () => {
+    const sh = newShot(), face = newObj('group'), eye = newObj('ellipse'), light = newObj('ellipse'), iris = newObj('ellipse');
+    const before = [eye, iris, light];
+    before.forEach(o => o.parent = face.id);
+    sh.objects.push(face, ...before);
+    sh.tracks[iris.id] = { x: K([0, 12], [20, 22]) };
+    const id = ops.groupObjs(sh, [light.id, iris.id, eye.id])!;
+    eq(descendants(sh, id).map(o => o.id), before.map(o => o.id));
+    eq(ops.objOf(sh, id)!.parent, face.id);
+    ops.objOf(sh, id)!.p.x = 10;
+    const result = evalShot(sh, 10, 24);
+    near(result.byId.get(iris.id)!.m[4], 27);
+    near(result.byId.get(light.id)!.m[4], 10);
+    eq(ops.groupObjs(sh, []), null);
+  } },
   { name: 'Interpolação linear/hold/ease/bezier/spring', fn: () => {
     near(evalTrack(K([0, 0], [10, 100]), 5), 50);
     eq(evalTrack(K([0, 0, 'hold'], [10, 100]), 9), 0);

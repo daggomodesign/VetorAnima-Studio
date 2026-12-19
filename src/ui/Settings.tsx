@@ -23,6 +23,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         <label className="row"><input type="checkbox" checked={s.autoKey} onChange={(e) => set({ autoKey: e.target.checked })} />{t('Auto-key ativo por omissão')}</label>
         <label className="row"><input type="checkbox" checked={s.stickyTool} onChange={(e) => set({ stickyTool: e.target.checked })} />{t('Manter a ferramenta após criar uma forma')}</label>
         <label className="row"><input type="checkbox" checked={s.gestures} onChange={(e) => set({ gestures: e.target.checked })} />{t('Dois dedos também rodam a vista')}</label>
+        <label className="row"><input type="checkbox" checked={s.touchLens} onChange={e=>set({touchLens:e.target.checked})} />{t('Lupa ao desenhar com o dedo')}</label>
         <Field label={t('Interpolação nova')}><select className="inp" value={s.interp} onChange={(e) => set({ interp: e.target.value })}>{[['linear', 'Linear'], ['easeInOut', 'Ease in/out'], ['easeIn', 'Ease in'], ['easeOut', 'Ease out'], ['hold', 'Hold']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
         <Num label={t('Auto-guardar (ms)')} anim={false} dec={0} step={100} value={s.autosave} min={500} max={20000} onChange={(v) => set({ autosave: Math.round(v) })} />
         <Num label={t('Versões auto')} anim={false} dec={0} value={s.versionsMax} min={1} max={50} onChange={(v) => set({ versionsMax: Math.round(v) })} />

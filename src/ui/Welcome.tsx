@@ -1,7 +1,8 @@
 import {foxParts} from '../content/fox';
 import {useMemo} from 'react';
 import {featured} from '../content/collection';
-import {TEMPLATES} from '../content/projects';
+import {blankProject, TEMPLATES} from '../content/projects';
+import {abertura} from '../content/ponto/abertura';
 import {frameSVG} from '../engine/render';
 import {Ic} from './Icons';
 import {t} from '../i18n';
@@ -47,11 +48,14 @@ export function Foxtrot(){return <svg className="foxtrot" viewBox="0 0 780 300" 
 <path stroke="#35233f" strokeWidth="3" d={foxParts[19][2]} fill="none" strokeLinecap="round"/>
 </g></svg>}
 
+const covers=[['ponto','Ponto de fuga','Curtas',132],...featured] as const;
 export function Highlights({open,all}:{open:(id:string)=>void;all:()=>void}){
- const images=useMemo(()=>featured.map(([id])=>{
- const project=TEMPLATES.find(tp=>tp.id===id)!.build().project;
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(frameSVG(project,0,{quality:'light',ids:false}));
+ const images=useMemo(()=>covers.map(([id])=>{
+  // No need to synthesise a soundtrack or load 25 shots for one cover.
+  const project=id==='ponto'?blankProject('Ponto de fuga'):TEMPLATES.find(tp=>tp.id===id)!.build().project;
+  if(id==='ponto')project.scenes[0].shots=[abertura()];
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(frameSVG(project,id==='ponto'?32:0,{quality:'light',ids:false}));
  }),[]);
  return <section className="highlights"><div className="headingRow"><h2>{t('Modelos em destaque')}</h2><button onClick={all}>{t('Ver todos')} <Ic n="right" s={17}/></button></div>
- <div className="coverGrid">{featured.map(([id,name,,duration],i)=><button className="cover" key={id} onClick={()=>open(id)}><div><img alt="" src={images[i]}/><small>0:0{duration}</small></div><strong>{name}<Ic n="plus" s={18}/></strong></button>)}</div></section>
+  <div className="coverGrid">{covers.map(([id,name,,duration],i)=><button className="cover" key={id} onClick={()=>open(id)}><div><img alt="" src={images[i]}/><small>{Math.floor(duration/60)}:{String(duration%60).padStart(2,'0')}</small></div><strong>{name}<Ic n="plus" s={18}/></strong></button>)}</div></section>
 }

@@ -95,7 +95,8 @@ export function groupObjs(shot: Shot, ids: string[], name = 'Grupo'): string | n
   const g = newObj('group', name, {}, {}, first.parent);
   const idx = Math.max(...tl.map((id) => shot.objects.findIndex((o) => o.id === id)));
   shot.objects.splice(idx + 1, 0, g);
-  for (const id of tl) { const o = objOf(shot, id)!; if (o.parent === first.parent) o.parent = g.id; }
+  // first.parent changes as soon as the first sibling joins the group.
+  for (const id of tl) { const o = objOf(shot, id)!; if (o.parent === g.parent) o.parent = g.id; }
   return g.id;
 }
 export function ungroup(shot: Shot, id: string): string[] {

@@ -14,6 +14,7 @@ import { registerAsset, assetsOf } from '../io/assets';
 import { shotOf } from '../core/ops';
 import type { Project } from '../core/types';
 import DocsModal from './Docs';
+import StudyGuide from './StudyGuide';
 import { Diagnostics } from './Diagnostics';
 import { SettingsModal } from './Settings';
 import LibraryPanel from './Library';
@@ -54,7 +55,7 @@ export function ExportWizard({ onClose }: { onClose: () => void }) {
   const [prog, setProg] = useState({ d: 0, n: 1, msg: '' }); const [res, setRes] = useState<any>(null); const [err, setErr] = useState(''); const abort = useRef<AbortController | null>(null);
   const mp4 = !!pickMime('mp4', false), webm = !!pickMime('webm', false), webp = webpSupported();
   const rng = scopeRange(p, scope, S.shotId); const cfg: ExportCfg = { height, fps, quality, audio, transitions: trans, ...rng };
-  const n = nOut(cfg, p), sz = outSize(p, height), est = (n * sz.w * sz.h * 0.04) / 1e6;
+  const n = nOut(cfg, p), sz = outSize(p, height), est = (n * sz.w * sz.h * 0.2) / 1e6;
   const formats: [Fmt, string, boolean, string][] = [
     ['mp4', 'MP4 (H.264) — gravação em tempo real', mp4, mp4 ? t('Suportado por este navegador.') : t('Indisponível neste navegador → use «Sequência PNG + WAV + manifesto» e o script FFmpeg incluído.')],
     ['webm', 'WebM (VP8/VP9) — gravação em tempo real', webm, webm ? t('Suportado.') : t('Indisponível.')],
@@ -65,7 +66,13 @@ export function ExportWizard({ onClose }: { onClose: () => void }) {
     ['native', 'Projeto nativo (.vanim) — preserva tudo, editável', true, t('Cópia completa do projeto; o original não é alterado.')],
   ];
   const run = async () => {
-    setStep(2); setErr(''); abort.current = new AbortController(); const sig = abort.current.signal; const pg = (d: number, nn: number, msg: string) => setProg({ d, n: nn, msg });
+    setStep(2); setErr('');setProg({d:0,n,msg:''}); abort.current = new AbortController(); const sig = abort.current.signal;
+    // Don't compete with the recorder by repainting the modal on every frame.
+    let last=-Infinity;
+    const pg = (d: number, nn: number, msg: string) => {
+      const now=performance.now();
+      if(d===nn||now-last>=125){last=now;setProg({d,n:nn,msg});}
+    };
     try {
       let out: { blob: Blob; name: string; details: string[]; skipped?: number }, vk = 'zip';
       const shot = shotOf(p, S.shotId);
@@ -100,7 +107,7 @@ export function ExportWizard({ onClose }: { onClose: () => void }) {
           {p.audio && !['webp'].includes(fmt) && <label className="row"><input type="checkbox" checked={audio} onChange={(e) => setAudio(e.target.checked)} />{t('Incluir áudio')}</label>}
           <label className="row"><input type="checkbox" checked={trans} onChange={(e) => setTrans(e.target.checked)} />{t('Incluir transições entre planos')}</label>
           <div className="lbl">{sz.w}×{sz.h} · {n} {t('quadros')} · {(n / fps).toFixed(1)} s{fmt === 'png' ? ` · ~${est.toFixed(0)} MB ${t('(estimativa)')}` : ''}{fmt === 'mp4' || fmt === 'webm' ? ` · ${t('gravação em tempo real: demora ≈')} ${(n / fps).toFixed(0)} s` : ''}</div>
-          {fmt === 'png' && est > 400 && <div className="lbl" style={{ color: 'var(--warn)' }}>{t('Pacote grande: considere exportar por plano/cena ou usar 480p para poupar memória.')}</div>}
+          {fmt === 'png' && (n>1000||est>400) && <div className="lbl" style={{ color: 'var(--warn)' }}>{t('Pacote grande: considere exportar por plano/cena ou usar 480p para poupar memória.')}</div>}
           {(fmt === 'mp4' || fmt === 'webm') && <div className="lbl">{t('Mantenha este separador visível durante a gravação. Se o dispositivo for lento, serão omitidos quadros (será avisado); a sequência PNG é sempre exata.')}</div>}
           {mode !== 'full' && <div className="lbl">{t('A exportação usa sempre qualidade total, independentemente do modo leve de pré-visualização.')}</div>}
         </>}
@@ -140,6 +147,10 @@ export function ImportWizard({ onClose, arg }: { onClose: () => void; arg?: any 
   const finish = async (mode: 'insert' | 'new') => {
     setBusy(true);
     try {
+      if(mode==='new' && S.dirty){
+        await S.saveNow();
+        if(useApp.getState().dirty)throw new Error(t('Guarde as alterações do projeto antes de abrir outro.'));
+      }
       if (info.kind === 'svg') {
         const r = info.r; const W = S.project?.width ?? 1280, H = S.project?.height ?? 720; const s = fit ? Math.min(1, (W * 0.85) / r.width, (H * 0.85) / r.height) : 1;
         const c = r.objects[0]; c.p.scaleX = c.p.scaleY = s; c.p.x = (W - r.width * s) / 2 + c.p.x * s; c.p.y = (H - r.height * s) / 2 + c.p.y * s;
@@ -209,6 +220,7 @@ export function Dialogs() {
   if (d === 'import' || d === 'import-svg') return <ImportWizard onClose={close} arg={S.dialogArg} />;
   if (d === 'recover') return <RecoveryWizard onClose={close} arg={S.dialogArg} />;
   if (d === 'docs') return <DocsModal onClose={close} />;
+  if (d === 'study' && S.project) return <StudyGuide />;
   if (d === 'diag') return <Diagnostics onClose={close} />;
   if (d === 'settings') return <SettingsModal onClose={close} />;
   if (d === 'library') return <Modal title={t('Biblioteca')} onClose={close} wide><div style={{ height: '62dvh', display: 'flex', flexDirection: 'column' }}><LibraryPanel /></div></Modal>;

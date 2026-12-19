@@ -1,0 +1,195 @@
+{
+  "shots": 25,
+  "scenes": 3,
+  "frames": 3168,
+  "fps": 24,
+  "objects": 2957,
+  "paths": 1586,
+  "tracks": 1486,
+  "keys": 9605,
+  "markers": 81,
+  "preserved": 161,
+  "wav": {
+    "channels": 1,
+    "sampleRate": 16000,
+    "bits": 16,
+    "seconds": 132
+  },
+  "rows": [
+    {
+      "name": "01. Ponto de fuga",
+      "seconds": 0,
+      "frames": 96,
+      "objects": 203,
+      "keys": 477
+    },
+    {
+      "name": "02. Meu primeiro gibi",
+      "seconds": 4,
+      "frames": 144,
+      "objects": 187,
+      "keys": 537
+    },
+    {
+      "name": "03. Um ponto",
+      "seconds": 10,
+      "frames": 72,
+      "objects": 23,
+      "keys": 65
+    },
+    {
+      "name": "04. A gota de tinta",
+      "seconds": 13,
+      "frames": 144,
+      "objects": 137,
+      "keys": 217
+    },
+    {
+      "name": "05. Oi? (estudo de poses)",
+      "seconds": 19,
+      "frames": 120,
+      "objects": 128,
+      "keys": 247
+    },
+    {
+      "name": "06. Quase iguais",
+      "seconds": 24,
+      "frames": 120,
+      "objects": 131,
+      "keys": 436
+    },
+    {
+      "name": "07. A regra",
+      "seconds": 29,
+      "frames": 144,
+      "objects": 137,
+      "keys": 578
+    },
+    {
+      "name": "08. Reticências",
+      "seconds": 35,
+      "frames": 120,
+      "objects": 159,
+      "keys": 412
+    },
+    {
+      "name": "09. A fuga",
+      "seconds": 40,
+      "frames": 72,
+      "objects": 23,
+      "keys": 65
+    },
+    {
+      "name": "10. Na pauta",
+      "seconds": 43,
+      "frames": 168,
+      "objects": 187,
+      "keys": 686
+    },
+    {
+      "name": "11. Um risco por conta própria",
+      "seconds": 50,
+      "frames": 144,
+      "objects": 128,
+      "keys": 520
+    },
+    {
+      "name": "12. Sem saída",
+      "seconds": 56,
+      "frames": 144,
+      "objects": 153,
+      "keys": 720
+    },
+    {
+      "name": "13. O pote",
+      "seconds": 62,
+      "frames": 144,
+      "objects": 51,
+      "keys": 375
+    },
+    {
+      "name": "14. Vitória?",
+      "seconds": 68,
+      "frames": 120,
+      "objects": 132,
+      "keys": 434
+    },
+    {
+      "name": "15. Silêncio",
+      "seconds": 73,
+      "frames": 144,
+      "objects": 29,
+      "keys": 176
+    },
+    {
+      "name": "16. O que falta?",
+      "seconds": 79,
+      "frames": 144,
+      "objects": 203,
+      "keys": 523
+    },
+    {
+      "name": "17. Um céu sem sol",
+      "seconds": 85,
+      "frames": 120,
+      "objects": 125,
+      "keys": 51
+    },
+    {
+      "name": "18. Outro fim",
+      "seconds": 90,
+      "frames": 72,
+      "objects": 23,
+      "keys": 65
+    },
+    {
+      "name": "19. Liberdade",
+      "seconds": 93,
+      "frames": 144,
+      "objects": 136,
+      "keys": 550
+    },
+    {
+      "name": "20. Dois autores",
+      "seconds": 99,
+      "frames": 144,
+      "objects": 140,
+      "keys": 652
+    },
+    {
+      "name": "21. Mar de tinta",
+      "seconds": 105,
+      "frames": 144,
+      "objects": 80,
+      "keys": 442
+    },
+    {
+      "name": "22. Um novo sol",
+      "seconds": 111,
+      "frames": 144,
+      "objects": 98,
+      "keys": 354
+    },
+    {
+      "name": "23. Fim ou começo?",
+      "seconds": 117,
+      "frames": 144,
+      "objects": 162,
+      "keys": 228
+    },
+    {
+      "name": "24. A quatro mãos",
+      "seconds": 123,
+      "frames": 120,
+      "objects": 136,
+      "keys": 512
+    },
+    {
+      "name": "25. Ponto final?",
+      "seconds": 128,
+      "frames": 96,
+      "objects": 46,
+      "keys": 283
+    }
+  ]
+}

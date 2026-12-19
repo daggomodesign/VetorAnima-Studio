@@ -1,0 +1,1 @@
+OK: newer edit stays dirty, close persists it, concurrent saves finish in order.

@@ -1,0 +1,25 @@
+{
+  "file": "Vetorano-offline.html",
+  "requests": [
+    "Vetorano-offline.html",
+    "blob:",
+    "Vetorano-offline.html"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "diagnostics": "34/34 passaram\n✓ Duplicação: objeto animado em X e Y mantém animação e deslocamento (6 ms) X e Y deslocados em 7 quadros; ciclo e interpolação preservados\n✓ Duplicação: grupo animado preserva trilhas do grupo e dos filhos (17 ms) grupo e filho deslocados; animação local preservada\n✓ Duplicação: hierarquia de 3 níveis preserva animação relativa (17 ms) 3 níveis deslocados; trilhas relativas intactas\n✓ Duplicação: personagem com ossos e IK preserva rig e animação (102 ms) rig, 4 IK e animação preservados; 6 ossos/alvos em 7 quadros\n✓ Duplicação: seleção múltipla desloca cada cópia (33 ms) 2 objetos duplicados e deslocados\n✓ Duplicação: copiar apenas um filho mantém o pai original (18 ms) filho copiado com o pai original e deslocamento local correto\n✓ Duplicação: objeto estático e trilhas isoladas em X ou Y (12 ms) estático, só X e só Y deslocados sem criar trilhas",
+  "screenshots": [
+    "validation/01-manager-desktop.png",
+    "validation/02-diagnostics-desktop.png",
+    "validation/03-studio-desktop.png",
+    "validation/04-manager-mobile.png"
+  ],
+  "title": "Vetorano Animator 0.9.0-beta.3 | Editor de animação vetorial 2D",
+  "managerText": "Vetorano\nOnline\nProjetos\nModelos\nBiblioteca\nImportar\nVersões\nNovo projeto\nMeus projetos\nTodas as categorias\nCrie sua primeira animação\n\nComece do zero ou use um modelo editável.\n\nNovo projeto\nVer modelos\nModelos em destaque\nVer todos\n2:12\nPonto de fuga\n0:06\nViagem de balão\n0:04\nPatinhas\n0:04\nLiteralmente Espaço\n0:06\nVelejantes\nPortuguês\nEnglish\nDados salvos neste dispositivo",
+  "diagnosticsPassed": "34/34 passaram",
+  "studioText": "Patinhas\nCena 1· Plano 1\nPartes\nTodas as camadas\n/96\nAuto\n1\n◆\n2\n·\n3\n·\n4\n·\n5\n·\n6\n·\n7\n◆\n8\n·\n9\n·\n10\n·\n11\n·\n12\n·\n13\n◆\n14\n·\n15\n·\n16\n·\n17\n◆\n18\n·\n19\n◆\n20\n·\n21\n·\n22\n·\n23\n·\n24\n·\n25\n◆\n26\n·\n27\n·\n28\n·\n29\n·\n30\n·\n31\n◆\n32\n·\n33\n◆\n34\n·\n35\n·\n36\n·\n37\n◆\n38\n·\n39\n·\n40\n·",
+  "canvasSvgLength": 7338,
+  "mobileText": "Vetorano\nProjetos\nModelos\nBiblioteca\nImportar\nVersões\nNovo projeto\nMeus projetos\nTodas as categorias\nCrie sua primeira animação\n\nComece do zero ou use um modelo editável.\n\nNovo projeto\nVer modelos\nModelos em destaque\nVer todos\n2:12\nPonto de fuga\n0:06\nViagem de balão\n0:04\nPatinhas\n0:04\nLiteralmente E",
+  "externalRequests": [],
+  "requestCount": 3
+}

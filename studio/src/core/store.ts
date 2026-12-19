@@ -16,9 +16,9 @@ export type Quality = 'full' | 'balanced' | 'light';
 export interface Settings {
   lang: string; theme: 'light' | 'dark' | 'navy' | 'amoled'; density: 'compact' | 'normal' | 'comfy'; ctl: number; iconSize: number; accent: string;
   quality: Quality; learn: boolean; favTools: ToolId[]; autoKey: boolean; interp: string; versionsMax: number; autosave: number; stickyTool: boolean;
-  gestures: boolean; previewScale: number;
+  gestures: boolean; previewScale: number; touchLens: boolean;
 }
-const DEF: Settings = { lang: 'pt', theme: 'light', density: 'normal', ctl: 40, iconSize: 20, accent: '#6444df', quality: 'full', learn: true, favTools: ['select', 'pen', 'rect', 'node'], autoKey: false, interp: 'easeInOut', versionsMax: 12, autosave: 1500, stickyTool: false, gestures: true, previewScale: 1 };
+const DEF: Settings = { lang: 'pt', theme: 'light', density: 'normal', ctl: 40, iconSize: 20, accent: '#6444df', quality: 'full', learn: true, favTools: ['select', 'pen', 'rect', 'node'], autoKey: false, interp: 'easeInOut', versionsMax: 12, autosave: 1500, stickyTool: false, gestures: true, previewScale: 1, touchLens: true };
 const loadSettings = (): Settings => { try { return { ...DEF, ...JSON.parse(localStorage.getItem('va-settings') || '{}') }; } catch { return DEF; } };
 
 export interface ToolOpts { fill: string; stroke: string; strokeWidth: number; sides: number; points: number; brush: number; fillOn: boolean }
@@ -47,6 +47,17 @@ interface A {
 }
 let base: Project | null = null;
 let undoBase: Project | null = null;
+let saveQueue=Promise.resolve();
+// Selections and edit handles belong to the old shot, even during a cut.
+export function shotCursor(shotId:string,frame=0):Partial<S>{
+  return {shotId,frame,sel:[],focus:null,keySel:[],nodeSel:[],precision:false,candidates:null,range:null};
+}
+export function reviewEpisode(){
+  const s=useApp.getState(),first=s.project?.scenes.flatMap(sc=>sc.shots)[0];
+  if(!first)return;
+  if(s.penActive)return s.toast('Termine o caminho primeiro.');
+  s.set({...shotCursor(first.id),tool:'select',playScope:'all',playing:true,dialog:null,menu:null,panelOpen:false,bottom:'compact'});
+}
 export const useApp = create<S & A>()((set, get) => ({
   parts: typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches, candidates:null, precision:false,
   screen: 'manager', project: null, shotId: '', sel: [], focus: null, tool: 'select',
@@ -79,29 +90,37 @@ export const useApp = create<S & A>()((set, get) => ({
     await loadProjectAssets(p);
     const first = p.scenes.flatMap((s) => s.shots)[0];
     setLang(get().settings.lang);
-    set({ project: p, screen: 'studio', mode:'draw',prevMode:'draw',panel:'layers',panelOpen:false,tlTab:'layers', candidates:null, precision:false, shotId: first?.id ?? '', range:null, playScope:'shot', sel: [], focus: null, frame: 0, playing: false, undo: [], redo: [], labels: [], dirty: false, keySel: [], nodeSel: [], tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
+    base=undoBase=null;
+    set({ project: p, screen: 'studio', mode:'draw',prevMode:'draw',panel:'layers',panelOpen:false,tlTab:'layers', ...shotCursor(first?.id??''), playScope:p.meta?.template==='ponto'?'all':'shot', penActive:false, playing: false, undo: [], redo: [], labels: [], dirty: false, tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
   },
   closeProject: async () => {
-    const s = get();
-    if (s.project && s.dirty) await get().saveNow();
+    const id=get().project?.id;
+    if(get().saving)await saveQueue;
+    if(get().project?.id!==id)return;
+    if(get().dirty)await get().saveNow();
+    if(get().dirty||get().project?.id!==id)return;
     set({ screen: 'manager', project: null, playing: false, undo: [], redo: [], sel: [] });
   },
   select: (ids, add) => set((s) => ({ sel: add ? [...new Set([...s.sel, ...ids])] : ids, nodeSel: [] })),
   setSettings: (p) => { const n = { ...get().settings, ...p }; try { localStorage.setItem('va-settings', JSON.stringify(n)); } catch { /* sem armazenamento */ } if (p.lang) setLang(p.lang); set({ settings: n }); },
   saveNow: async (label) => {
-    const s = get(); const p = s.project; if (!p) return;
+    const p = get().project; if (!p) return;
     set({ saving: true });
-    try {
+    // A large film can still be encoding its thumbnail when the next edit
+    // arrives. Serialize writes and only mark the saved snapshot as clean.
+    const job=saveQueue.then(async()=>{
       const bytes = await persistAssets(p);
       const thumb = await makeThumb(p);
       await saveProject(p, thumb, bytes);
-      await clearRecovery(p.id);
-      if (label) await addVersion(p, label, false); else if (Date.now() - lastVersion > 600000) { await addVersion(p, 'Automático', true, s.settings.versionsMax); lastVersion = Date.now(); }
-      set({ dirty: false, lastSaved: Date.now(), saving: false });
+      if (label) await addVersion(p, label, false); else if (Date.now() - lastVersion > 600000) { await addVersion(p, 'Automático', true, get().settings.versionsMax); lastVersion = Date.now(); }
+      if(get().project===p)await clearRecovery(p.id);
+      if(get().project===p)set({ dirty:false,lastSaved:Date.now() });
       if (label) get().toast('Projeto guardado — ponto de restauro «' + label + '» criado.', 'ok');
-    } catch (e: any) { set({ saving: false }); get().toast('Erro ao guardar: ' + e.message, 'err'); }
+    }).catch((e:Error)=>get().toast('Erro ao guardar: '+e.message,'err'));
+    saveQueue=job;await job;
+    if(job===saveQueue)set({saving:false});
   },
-  setShot: (id) => set({ shotId: id, candidates:null, precision:false, frame: 0, sel: [], focus: null, keySel: [], nodeSel: [] }),
+  setShot: (id) => set({ ...shotCursor(id),playing:false }),
   setMode: (mode) => {
     const s=get();
     if(s.penActive) return s.toast('Termine o caminho primeiro.');

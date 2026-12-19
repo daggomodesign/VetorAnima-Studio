@@ -1,3 +1,7 @@
+## 0.9.0-beta.3
+
+Curta editável **Ponto de fuga**, com abertura independente por cópia, guia por plano, áudio local e prévia MP4. Ajustes na caneta, pinça, agrupamento, reprodução de episódios e salvamento. Lupa temporária em telas de toque. Não houve mudança de formato nem de banco. Consulte [ENTREGA.md](ENTREGA.md) para as evidências, comandos e limites.
+
 ## 0.9.0-beta.2
 Correções de sobreposição e glitches do palco. Separação entre navegar (toque) e editar chaves (toque duplo, pressão longa, ◆). Editor de chaves ampliado e quadros interpolados ou de ciclo editáveis. Coluna de vista recolhível, joystick de pivô e faixa compacta de variantes. Novo modelo Faísca 360° (giro 2.5D). Versão alinhada em package.json/lockfile. Ver ENTREGA.md.
 

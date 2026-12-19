@@ -1,5 +1,9 @@
 # Sistema de Design e UX — Vetorano
 
+## Ajustes locais da beta.3
+
+Mantidos os temas, os tokens e as barras da beta.2. O quinto destaque usa o mesmo botão de capa. No celular ele ocupa uma linha e os outros quatro continuam em pares. Só o projeto derivado de Ponto de fuga oferece **Estudar**, na barra de partes e no menu. A lupa não ocupa espaço fixo: usa o SVG já transformado e uma mira deslocada para não ficar sob o dedo. Não recebe eventos nem é exportada.
+
 > **Data:** 2026-12-18  
 > **Fonte principal:** `src/index.css`, `src/ui/*`, `src/App.tsx`  
 > **Manual de fluxos:** [PRODUCT_MANUAL.md](PRODUCT_MANUAL.md)

@@ -255,6 +255,7 @@ function Compact({children}:{children:React.ReactNode}){
     <div className="partBar">
       <button aria-pressed={active} onClick={()=>{if(s.penActive)return s.toast(t('Termine o caminho primeiro.'));s.set({parts:!active,tool:'select',viewMode:'edit',mode:s.mode==='rig'?'anim':s.mode,panelOpen:false,playing:false,precision:false})}}><Ic n="layers" s={16}/>{t('Partes')}</button>
       <b title={single?single.name:''}>{single?single.name:s.sel.length?`${s.sel.length} ${t('objetos')}`:active?t('Toque em uma parte'):t('Todas as camadas')}</b>
+      {s.project?.meta?.template==='ponto'&&!s.penActive&&<button onClick={()=>s.set({playing:false,dialog:'study'})} aria-label={t('Estudar')} title={t('Estudar o curta')}><Ic n="help" s={16}/>{!s.sel.length&&t('Estudar')}</button>}
       {!!s.sel.length&&<button aria-pressed={editing} onClick={()=>{if(!s.penActive)s.set({precision:!editing,tool:'select',viewMode:'edit',panelOpen:false})}}><Ic n="key" s={16}/>{editing?t('Fechar'):t('Editar')} · Q{s.frame+1}</button>}
       {children}
     </div>

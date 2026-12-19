@@ -1,0 +1,208 @@
+{
+  "browser": "161.0.8219.4",
+  "offline": true,
+  "mobile": false,
+  "errors": [],
+  "samples": [
+    {
+      "index": 0,
+      "time": 10,
+      "name": "01. Ponto de fuga",
+      "samples": 93,
+      "first": 4,
+      "last": 96
+    },
+    {
+      "index": 1,
+      "time": 3865,
+      "name": "02. Meu primeiro gibi",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 2,
+      "time": 9860,
+      "name": "03. Um ponto",
+      "samples": 72,
+      "first": 1,
+      "last": 72
+    },
+    {
+      "index": 3,
+      "time": 12863,
+      "name": "04. A gota de tinta",
+      "samples": 142,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 4,
+      "time": 18869,
+      "name": "05. Oi? (estudo de poses)",
+      "samples": 120,
+      "first": 1,
+      "last": 120
+    },
+    {
+      "index": 5,
+      "time": 23881,
+      "name": "06. Quase iguais",
+      "samples": 120,
+      "first": 1,
+      "last": 120
+    },
+    {
+      "index": 6,
+      "time": 28862,
+      "name": "07. A regra",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 7,
+      "time": 34858,
+      "name": "08. Reticências",
+      "samples": 107,
+      "first": 1,
+      "last": 120
+    },
+    {
+      "index": 8,
+      "time": 39919,
+      "name": "09. A fuga",
+      "samples": 71,
+      "first": 1,
+      "last": 72
+    },
+    {
+      "index": 9,
+      "time": 42890,
+      "name": "10. Na pauta",
+      "samples": 154,
+      "first": 1,
+      "last": 168
+    },
+    {
+      "index": 10,
+      "time": 49886,
+      "name": "11. Um risco por conta própria",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 11,
+      "time": 55857,
+      "name": "12. Sem saída",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 12,
+      "time": 61856,
+      "name": "13. O pote",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 13,
+      "time": 67857,
+      "name": "14. Vitória?",
+      "samples": 120,
+      "first": 1,
+      "last": 120
+    },
+    {
+      "index": 14,
+      "time": 72855,
+      "name": "15. Silêncio",
+      "samples": 135,
+      "first": 1,
+      "last": 142
+    },
+    {
+      "index": 15,
+      "time": 78926,
+      "name": "16. O que falta?",
+      "samples": 125,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 16,
+      "time": 84870,
+      "name": "17. Um céu sem sol",
+      "samples": 107,
+      "first": 1,
+      "last": 120
+    },
+    {
+      "index": 17,
+      "time": 89859,
+      "name": "18. Outro fim",
+      "samples": 72,
+      "first": 1,
+      "last": 72
+    },
+    {
+      "index": 18,
+      "time": 92856,
+      "name": "19. Liberdade",
+      "samples": 143,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 19,
+      "time": 98854,
+      "name": "20. Dois autores",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 20,
+      "time": 104855,
+      "name": "21. Mar de tinta",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 21,
+      "time": 110864,
+      "name": "22. Um novo sol",
+      "samples": 144,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 22,
+      "time": 116879,
+      "name": "23. Fim ou começo?",
+      "samples": 134,
+      "first": 1,
+      "last": 144
+    },
+    {
+      "index": 23,
+      "time": 122859,
+      "name": "24. A quatro mãos",
+      "samples": 120,
+      "first": 1,
+      "last": 120
+    },
+    {
+      "index": 24,
+      "time": 127851,
+      "name": "25. Ponto final?",
+      "samples": 96,
+      "first": 1,
+      "last": 96
+    }
+  ]
+}

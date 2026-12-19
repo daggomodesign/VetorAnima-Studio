@@ -150,6 +150,25 @@ textarea.inp { height: auto; padding: 6px; }
 @media(min-width:941px) and (min-height:821px){.foxtrot{max-width:875px}}
 @media(max-width:780px){.brand>svg{width:30px}}
 
+/* The fifth cover reuses the original project manager controls. */
+.studyGuide{display:grid;gap:11px;line-height:1.46;font-size:14px}
+.studyGuide img{width:100%;max-height:42dvh;object-fit:contain;background:var(--canvas)}
+.studyGuide .inp,.modal:has(.studyGuide) .mf .btn{height:42px}
+.studyGuide .ib:disabled{opacity:.35;pointer-events:none}
+.toolContext>.row,.toolContext>.lbl,.toolContext>div:has(>.row>.inp){flex:none}
+.toolContext>div:has(>.row>.inp){min-width:max-content}
+.toolContext>div>.row>.lbl{width:auto!important}
+.toolContext>div>.row>.inp{width:51px;min-height:32px;padding-inline:4px}
+@media(max-width:430px){
+  .studio .projectTools{gap:1px;padding-inline:2px}
+  .studio .projectTools .btn.sm{padding:0 2px;min-height:36px}
+  .studio .projectTools select{padding-inline:3px;height:36px;text-overflow:ellipsis}
+}
+@media(max-width:380px){.modal:has(.studyGuide) .mf{padding-inline:8px}.modal:has(.studyGuide) .btn{padding-inline:7px}}
+@media(min-width:781px){.coverGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:781px) and (max-width:1120px){.cover strong{font-size:13px;padding:12px 9px}.cover strong svg{display:none}}
+@media(max-width:780px){.coverGrid>.cover:first-child{grid-column:1/-1}}
+
 /* ===== 0.9.0-beta.2 ===== */
 /* Palco isolado: o desenho nunca pinta fora da sua área nem por cima da interface (recorte + contenção de pintura). */
 .stageCanvas{isolation:isolate;contain:layout paint style;z-index:0}

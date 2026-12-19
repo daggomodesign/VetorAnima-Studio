@@ -1,5 +1,7 @@
 # Estado Atual, Riscos e Auditoria — Vetorano
 
+> **Adendo beta.3:** a reprodução de testes, riscos e limitações da edição com o curta estão em [ENTREGA.md](ENTREGA.md) e `validation/`. As observações abaixo descrevem uma auditoria anterior. A nova entrega não constitui uma auditoria geral e não resolve por inferência os demais itens deste histórico.
+
 > **Data da auditoria:** 2026-12-18  
 > **Natureza:** relatório não destrutivo; nenhum defeito foi corrigido  
 > **Evidências:** código atual, type-check, build, testes e validação externa

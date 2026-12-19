@@ -1,0 +1,25 @@
+{
+  "browser": "141.0.7390.37",
+  "offline": true,
+  "files": [
+    {
+      "kind": "vanim",
+      "name": "Ponto-de-fuga.vanim",
+      "elapsedMs": 449,
+      "details": "Passo 3/3 — Resultado\n✓ Ponto_de_fuga.vanim — 3.9 MB\nFormato nativo: assinatura reconhecida.\n• Formato nativo .vanim (gzip + JSON versionado)\n• 3988 KB"
+    },
+    {
+      "kind": "webm",
+      "name": "Abertura.webm",
+      "elapsedMs": 4603,
+      "details": "Passo 3/3 — Resultado\n✓ Ponto_de_fuga_01._Ponto_de_fuga_720p.webm — 609.6 KB\nWEBM: contentor válido; o navegador leu duração (stream sem índice) de vídeo 1280×720.\n• WEBM 1280×720 @ 24 fps (video/webm;codecs=vp9,opus)\n• 65 quadros desenhados, 31 omitidos por lentidão\n• áudio incluído\n• AVISO: o dispositivo não renderizou em tempo real; 31 quadros foram omitidos. Use a Sequência PNG para uma saída exata ou reduza a resolução/FPS.\n• O gravador do navegador também pode omitir quadros já desenhados. Para garantir cada quadro, escolha Sequência PNG."
+    },
+    {
+      "kind": "png",
+      "name": "fotogramas.zip",
+      "elapsedMs": 114357,
+      "details": "Passo 3/3 — Resultado\n✓ Ponto_de_fuga_Ponto_de_fuga_720p_png.zip — 549.7 MB\nZIP: assinaturas local e fim de diretório presentes.\n• 3168 quadros PNG 1280×720 @ 24 fps\n• audio.wav (132.00 s)\n• manifest.json + converter.sh/.bat + LEIA-ME.txt\nConverter para MP4\n\nDescompacte o ZIP e execute converter.sh / converter.bat (requer FFmpeg). Comando manual: ffmpeg -framerate 24 -i frames/frame_%06d.png -i audio.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest saida.mp4"
+    }
+  ],
+  "errors": []
+}

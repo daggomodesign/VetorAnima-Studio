@@ -1,5 +1,12 @@
 // Dicionário PT → EN. Chaves em falta usam o texto em português (ver docs: textos longos de ajuda ainda não traduzidos).
 export const en: Record<string, string> = {
+  'Lupa ao desenhar com o dedo': 'Magnifier when drawing with a finger',
+  'Guarde as alterações do projeto antes de abrir outro.':'Save your changes before opening another project.',
+  'Prévia MP4':'MP4 preview','Modelo .vanim':'.vanim template',
+  'Estudar o curta':'Study the short','Estudar':'Study','Abrir quadro':'Open frame','Ver tudo':'Play all',
+  'Plano para estudar':'Study shot','Plano anterior':'Previous shot','Plano seguinte':'Next shot',
+  'Você edita uma cópia. Abra a capa em Projetos para recomeçar com o original.':'You are editing a copy. Open the cover in Projects to start again from the original.',
+  'Este plano foi alterado. Abra o quadro para explorar as camadas.':'This shot has been changed. Open the frame to explore the layers.',
   'Meus projetos':'My projects','Modelos em destaque':'Featured templates','Crie sua primeira animação':'Create your first animation','Comece do zero ou use um modelo editável.':'Start from scratch or use an editable template.', 'Todas as categorias':'All categories','Ver todos':'View all','Dados salvos neste dispositivo':'Data saved on this device','Duração da faixa':'Track duration','Fechar ciclo com a pose inicial':'Close loop with starting pose','Sem espaço para as chaves.':'Not enough space for keyframes.', 
   'Selecione um objeto animado ou anime a câmara.':'Select an animated object or animate the camera.','Azul-noturno':'Midnight blue','Preto AMOLED':'AMOLED black','Toque para ver detalhes.':'Tap for details.','Guardar seleção':'Save selection','Prima Reproduzir ou Espaço para reproduzir a animação.':'Press Play or Space to play the animation.', 
   'objetos': 'objects',

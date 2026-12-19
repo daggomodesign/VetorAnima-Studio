@@ -47,7 +47,7 @@ export function Num({ label, value, onChange, step = 1, min, max, unit, keyed, o
         onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); drag.current = { x: e.clientX, v: +value }; }}
         onPointerMove={(e) => { if (drag.current) onChange(clampv(+(drag.current.v + (e.clientX - drag.current.x) * step * (e.shiftKey ? 0.1 : 0.5)).toFixed(dec))); }}
         onPointerUp={() => { if (drag.current) { drag.current = null; onCommit?.(); } }}>{label}</span>
-      <input className="inp" inputMode="decimal" value={shown} style={{ textAlign: 'right' }}
+      <input className="inp" inputMode="decimal" aria-label={label} value={shown} style={{ textAlign: 'right' }}
         onFocus={(e) => { setTxt(String(+(+value).toFixed(dec))); e.target.select(); }}
         onChange={(e) => { setTxt(e.target.value); const v = parseFloat(e.target.value.replace(',', '.')); if (!isNaN(v)) onChange(clampv(v)); }}
         onBlur={() => { setTxt(null); onCommit?.(); }} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'ArrowUp') { e.preventDefault(); onChange(clampv(+value + step)); } if (e.key === 'ArrowDown') { e.preventDefault(); onChange(clampv(+value - step)); } }} />

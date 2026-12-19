@@ -1,0 +1,17 @@
+{
+  "browser": "161.0.8219.4",
+  "device": "Chromium headless; Playwright mouse and touch CDP emulation; no physical device",
+  "checks": [
+    "Toque CDP: lupa fora do dedo e terceiro no a 15 px sem fechar a caneta.",
+    "Pinca nao cria no fantasma. Fechar conserva quatro nos; um desfazer limpa o traco.",
+    "Cancelar e concluir nao desenham segmentos ate os botoes.",
+    "Reproduzir passa ao segundo plano com camera. Escolher outro plano pausa e zera o cursor.",
+    "Bocas Q37: rotacao -18 salva em IndexedDB e reaberta depois de recarregar offline.",
+    "A nova copia em Modelos tem rotacao original zero e nao sobrescreve a anterior.",
+    "Sem rolagem da raiz em 390x844, 320x640 e 844x390.",
+    "Projeto Patinhas salvo pelo HTML beta.2 e reaberto pelo HTML beta.3 na mesma origem file: do Chromium.",
+    "Mouse: importacao do arquivo entregue, 25 estudos decodificados e Ver tudo volta a abertura.",
+    "Nenhuma excecao de pagina nem requisicao HTTP no HTML local."
+  ],
+  "errors": []
+}

@@ -21,7 +21,8 @@ function accent(hex:string,bright:boolean){
 }
 let booted = false;
 export default function App() {
-  useEffect(()=>{document.title=APP_TITLE},[]);
+  const projectName = useApp(s=>s.project?.name);
+  useEffect(()=>{document.title=projectName?`${projectName} | ${APP_TITLE}`:APP_TITLE},[projectName]);
   const keyEdit=useApp(s=>String(s.dialog)==='keyEdit');
   const screen = useApp((s) => s.screen), st = useApp((s) => s.settings);
   if (!booted) { booted = true; setLang(useApp.getState().settings.lang); }

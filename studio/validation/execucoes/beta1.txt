@@ -1,0 +1,11 @@
+{
+  init: [ 182.10562080144882, 275.9045122390017 ],
+  hor: [ 214.10482488678073, 275.9053478269035 ],
+  vert: [ 214.10417078225663, 300.90471263912104 ],
+  values: [ 92.22, 89.05 ],
+  pad: 'Só Y'
+}
+OK eixos e pivô
+OK edição em reprodução
+OK pressão e caneta
+OK atualização da miniatura e execução sem rede

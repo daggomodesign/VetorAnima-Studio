@@ -4,6 +4,14 @@ import { useApp } from '../core/store';
 import { t } from '../i18n';
 
 const PT: { id: string; title: string; body: React.ReactNode }[] = [
+  { id: 'ponto', title: 'Ponto de fuga', body: <>
+    <p>Em <b>Projetos</b>, toque na capa de <b>Ponto de fuga</b>. Cada abertura da capa cria uma cópia independente. Para retomar alterações, abra a miniatura em <b>Meus projetos</b>. O original está no próprio HTML.</p>
+    <p><b>Reproduzir</b> começa com o episódio completo (2min12s). A vista mostra a câmera, inclusive entre planos. Pause para voltar ao desenho. No menu, <b>Rever animação</b> volta ao começo.</p>
+    <p><b>Estudar</b> na timeline compacta ou <b>Estudar o curta</b> no menu abre um exemplo por plano. Use as setas, escolha um plano e toque em <b>Abrir quadro</b>. A parte correspondente fica selecionada na cópia. A vista aproxima detalhes. Para enquadrar tudo de novo, use <b>Ajustar vista ao palco</b>. Para repetir só o plano, use <b>Mais opções de reprodução</b> e <b>Este plano</b>. Para ver a montagem, volte a Estudar e use <b>Ver tudo</b>.</p>
+    <p>No plano 05, observe as cinco bocas em <b>Camadas</b>. A opacidade em Hold liga uma e desliga a anterior. Em 10, as pernas repetem um ciclo enquanto o grupo faz um único salto. Em 11, a linha vermelha tem chaves de forma. Em 22, os raios giram à volta de um pivô central.</p>
+    <p>No celular, a lupa segue o dedo durante o desenho e a edição de nós. Solte para ocultar ou desative em <b>Preferências</b>. A pinça muda a vista sem colocar outro nó na caneta. Para precisão sem tapar o alvo, use também <b>Partes</b> e o joystick.</p>
+    <p>Faça uma cópia externa em <b>Exportar</b>, no formato .vanim. Se quiser vídeo sem omissões, exporte o episódio como sequência PNG com áudio e converta o pacote fora do editor. Os PNGs em HD podem ocupar mais de 500 MB; em telas pequenas prefira exportar uma cena por vez.</p>
+  </> },
   { id: 'inicio', title: '1. Conceitos e primeiros passos', body: <>
     <p>Um <b>projeto</b> contém <b>cenas</b>; cada cena contém <b>planos</b> (shots). Cada plano tem os seus objetos (camadas, grupos, formas, texto, ossos, controladores), uma <b>câmara</b> e keyframes. O episódio é a sequência de todos os planos, com transições e uma faixa de áudio.</p>
     <ol><li>No Gestor de projetos escolha <b>Novo projeto</b> ou um <b>Modelo</b> (todos são projetos reais e editáveis).</li><li>Desenhe com as ferramentas da barra inferior (pressão longa = variantes).</li><li>Para animar: escolha o quadro, ative <b>Auto-key</b> e mova/rode/escale; ou use ◆ junto a cada propriedade.</li><li>Reproduza com a tecla Espaço. Exporte em <b>Menu → Exportar</b>.</li></ol>

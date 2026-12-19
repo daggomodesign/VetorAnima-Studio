@@ -1,6 +1,6 @@
 import {PartList, Precision} from './Precision';
 import { useEffect, useRef, useState } from 'react';
-import { useApp, type Mode, type Panel, type ToolId } from '../core/store';
+import { reviewEpisode, shotCursor, useApp, type Mode, type Panel, type ToolId } from '../core/store';
 import Canvas from './Canvas';
 import Timeline, { Transport } from './Timeline';
 import Toolbar, { TOOLS } from './Toolbar';
@@ -46,7 +46,9 @@ function usePlayback() {
       if (f !== lastApplied) {
         lastApplied = f;
         const st = useApp.getState();
-        if (sc) { const loc = locate(project, f); if (loc) { if (loc.fs.shot.id !== st.shotId) useApp.setState({ shotId: loc.fs.shot.id, frame: loc.f }); else useApp.setState({ frame: loc.f }); } } else useApp.setState({ frame: f });
+        const loc = sc ? locate(project,f) : null;
+        if(loc && loc.fs.shot.id !== st.shotId) useApp.setState(shotCursor(loc.fs.shot.id,loc.f));
+        else useApp.setState({frame:loc?.f??f});
       }
       raf = requestAnimationFrame(tick);
     };
@@ -131,14 +133,16 @@ function useStoredFlag(key: string, initial = true): [boolean, (v: boolean) => v
 
 export default function Studio() {
   const S = useApp(); const wide = useWide(); const project = S.project!; usePlayback(); useKeys(); usePinchGuard();
-  const [vtOpen, setVt] = useStoredFlag('va-vtools');
+  const studying=project.meta?.template==='ponto';
+  const [vtOpen, setVt] = useStoredFlag('va-vtools',!studying);
   const fl = flatShots(project); const cur = fl.find((x) => x.shot.id === S.shotId) ?? fl[0];
   const goMode = (m: Mode) => S.setMode(m);
-  const menu = (p: { x: number; y: number }) => S.set({ menu: { x: p.x, y: p.y + 30, items: [
+  const menu = (p: { x: number; y: number }) => S.set({ playing:false, menu: { x: p.x, y: p.y + 30, items: [
     { label: t('Exportar…'), run: () => S.openDialog('export') }, { label: t('Importar SVG / projeto…'), run: () => S.openDialog('import') }, { label: t('Biblioteca…'), run: () => S.openDialog('library') },
     { label: t('Guardar + ponto de restauro'), run: () => S.saveNow(t('Ponto manual')) }, { label: t('Versões e recuperação…'), run: () => S.openDialog('recover', { id: project.id }) },
     { label: t('Tutorial interativo'), run: () => S.set({ tutorial: 0 }) }, { label: t('Manual…'), run: () => S.openDialog('docs') }, { label: t('Diagnóstico…'), run: () => S.openDialog('diag') }, { label: t('Preferências…'), run: () => S.openDialog('settings') },
-    { label: t('Rever animação: reproduzir episódio completo'), run: () => { const f0 = fl[0]; S.set({ shotId: f0.shot.id, frame: 0, playScope: 'all', playing: true }); } },
+    { label: t('Rever animação: reproduzir episódio completo'), run: reviewEpisode },
+    ...(studying?[{label:t('Estudar o curta'),run:()=>{if(S.penActive)return S.toast(t('Termine o caminho primeiro.'));S.set({playing:false,dialog:'study'})}}]:[]),
   ] } });
   const panelBody = S.panel === 'layers' ? <LayersPanel /> : S.panel === 'props' ? <PropsPanel /> : S.panel === 'lib' ? <LibraryPanel /> : S.panel === 'rig' ? <RigPanel /> : S.panel === 'chars' ? <CharsPanel /> : <ProjPanel />;
   const tabs = (
@@ -162,10 +166,10 @@ export default function Studio() {
   );
   const top = !S.zen && (
     <>
-    <div className="bar" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
+    <div className="bar projectTools" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
       <IBtn icon="home" label={t('Gestor de projetos')} onClick={() => S.closeProject()} />
-      <button className="btn sm" style={{ border: 0, background: 'transparent', maxWidth: wide ? 220 : undefined, flex: wide ? undefined : 1, minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 700 }} onClick={() => { const n = prompt(t('Nome do projeto'), project.name); if (n) S.mutate('Renomear projeto', (p) => { p.name = n; }); }}>{project.name}{S.dirty ? ' •' : ''}</button>
-      <select className="inp" style={{ width: wide ? 200 : 108, flex: 'none' }} value={S.shotId} onChange={(e) => S.setShot(e.target.value)} aria-label={t('Plano')}>{fl.map((x) => <option key={x.shot.id} value={x.shot.id}>{x.scene.name.split('—')[0]}· {x.shot.name}</option>)}</select>
+      <button className="btn sm" title={project.name} style={{ display:'block',whiteSpace:'nowrap', border: 0, background: 'transparent', maxWidth: wide ? 220 : undefined, flex: wide ? undefined : 1, minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 700 }} onClick={() => { const n = prompt(t('Nome do projeto'), project.name); if (n) S.mutate('Renomear projeto', (p) => { p.name = n; }); }}>{project.name}{S.dirty ? ' •' : ''}</button>
+      <select className="inp" style={{ width: wide ? 200 : 'clamp(78px, 45vw - 66px, 108px)', flex: 'none' }} value={S.shotId} onChange={(e) => S.setShot(e.target.value)} aria-label={t('Plano')} disabled={S.penActive}>{fl.map((x) => <option key={x.shot.id} value={x.shot.id}>{studying?x.shot.name:x.scene.name.split('—')[0]+'· '+x.shot.name}</option>)}</select>
       {wide && <span className="flex-1" />}
       {wide && (<div className="row" style={{ gap: 0 }}>{MODES.map(([m, l, ic]) => <IBtn key={m} icon={ic} label={t(l)} on={S.mode === m} fam="select" onClick={() => goMode(m)} sm={!wide} />)}</div>)}
       {wide && S.prevMode !== S.mode && <IBtn icon="left" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
@@ -192,7 +196,7 @@ export default function Studio() {
         <div className="editColumn" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
           <div className="stageArea"><Canvas />
           {S.zen && <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 4, background: 'var(--panel)', borderRadius: 6, padding: 2, opacity: 0.9 }}><IBtn icon="play" label={t('Reproduzir')} on={S.playing} onClick={() => S.set({ playing: !S.playing })} sm /><IBtn icon="collapse" label={t('Sair do modo sem distrações')} onClick={() => S.set({ zen: false })} sm /></div>}
-          {!wide && !S.zen && (vtOpen ? <div className="vtools" role="toolbar" aria-label={t('Vista')}>
+          {!wide && !S.zen && !(S.playing&&S.playScope==='all') && (vtOpen ? <div className="vtools" role="toolbar" aria-label={t('Vista')}>
             {viewBtns}
             {S.prevMode !== S.mode && <IBtn icon="left" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
             <IBtn icon="chevR" className="vtClose" label={t('Recolher ferramentas de vista')} onClick={() => setVt(false)} sm />

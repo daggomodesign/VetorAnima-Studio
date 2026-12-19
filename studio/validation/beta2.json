@@ -1,7 +1,7 @@
 {
  "version": "0.9.0-beta.2",
  "browser": "Chromium headless (Playwright), toque emulado via CDP",
- "date": "2026-12-19T11:28:55.502Z",
+ "date": "2026-12-19T13:46:12.689Z",
  "ok": [
   "toque único em quadro com chave só navega (inclusive voltar ao quadro 1)",
   "toque duplo, pressão longa e botão ◆ abrem editar/apagar separados da navegação",

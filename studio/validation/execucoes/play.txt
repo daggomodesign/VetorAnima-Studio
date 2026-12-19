@@ -1,0 +1,24 @@
+390 Projeto em branco 25 27
+390 Vertical 9:16 (redes sociais) 31 33
+390 Personagem a caminhar (rig) 25 27
+390 Bola saltitante (squash & stretch) 25 26
+390 Animação explicativa 25 27
+390 Lip sync (personagem a falar) 26 28
+390 Viagem de balão 26 27
+390 Patinhas 25 27
+390 Literalmente Espaço 25 26
+390 Velejantes 25 27
+390 Faísca 360° (giro do personagem) 26 27
+390 Ponto de fuga 25 29
+1280 Projeto em branco 25 26
+1280 Vertical 9:16 (redes sociais) 31 37
+1280 Personagem a caminhar (rig) 25 27
+1280 Bola saltitante (squash & stretch) 26 26
+1280 Animação explicativa 26 27
+1280 Lip sync (personagem a falar) 25 26
+1280 Viagem de balão 25 26
+1280 Patinhas 25 26
+1280 Literalmente Espaço 26 27
+1280 Velejantes 25 26
+1280 Faísca 360° (giro do personagem) 26 27
+1280 Ponto de fuga 26 27

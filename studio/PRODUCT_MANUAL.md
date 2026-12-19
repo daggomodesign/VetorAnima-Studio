@@ -1,5 +1,9 @@
 # Manual Funcional — Vetorano
 
+## Beta.3: estudar uma cena de Ponto de fuga
+
+Abra a primeira capa em Projetos. A criação usa uma nova identidade local, inclusive para a trilha. **Estudar** abre o guia e **Abrir quadro** seleciona uma parte na sua cópia; a reprodução passa ao plano isolado. **Ver tudo** recomeça a montagem com câmera e som. Experimente os planos 05 (opacidade de bocas), 10 (ciclo dentro do salto), 11 (forma animada), 15 (pausa), 22 (pivô do sol). Use o joystick em **Editar** para ajustes indiretos. Em Caneta/Nós, Pincel, Tinta, formas e conta-gotas, **Preferências > Lupa ao desenhar com o dedo** liga ou desliga a ampliação temporária. Os passos completos e o histórico de testes estão em `LEIA-ME.md` e `ENTREGA.md`.
+
 > **Versão documentada:** estado do repositório em 2026-12-18  
 > **Público:** utilizadores, novos agentes de desenvolvimento e auditores  
 > **Estado das funcionalidades:** [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md)  

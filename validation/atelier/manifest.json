@@ -1,0 +1,39 @@
+{
+  "format": "VetorAnima-ImageSequence",
+  "version": 1,
+  "created": "2026-12-19T13:35:15.153Z",
+  "project": "Ponto de fuga",
+  "scope": "Ponto de fuga",
+  "fps": 24,
+  "width": 1280,
+  "height": 720,
+  "frameCount": 3168,
+  "durationSeconds": 132,
+  "timecodeEnd": "02:12:00",
+  "frames": {
+    "directory": "frames",
+    "pattern": "frame_%06d.png",
+    "first": 1,
+    "last": 3168,
+    "order": "ascending",
+    "pixelFormat": "RGBA8 (fundo opaco)"
+  },
+  "audio": {
+    "file": "audio.wav",
+    "sampleRate": 44100,
+    "channels": 1,
+    "bits": 16,
+    "startsAtFrame": 1,
+    "seconds": 132,
+    "note": "Já recortado e alinhado ao primeiro quadro."
+  },
+  "sourceProject": {
+    "fps": 24,
+    "width": 1280,
+    "height": 720,
+    "range": [
+      0,
+      3168
+    ]
+  }
+}

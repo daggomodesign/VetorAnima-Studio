@@ -42,6 +42,8 @@ export function dataURLToBytes(url: string): Uint8Array {
   return u;
 }
 export function bytesToDataURL(bytes: Uint8Array, mime: string): string {
+  const native=bytes as Uint8Array & {toBase64?:()=>string};
+  if(native.toBase64)return `data:${mime};base64,${native.toBase64()}`;
   let s = ''; const CH = 0x8000;
   for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode(...bytes.subarray(i, i + CH));
   return `data:${mime};base64,${btoa(s)}`;

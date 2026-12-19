@@ -1,5 +1,9 @@
 # Arquitetura do Sistema — Vetorano
 
+## Fluxo acrescentado na beta.3
+
+`docs/atelier/*.vanim` → `scripts/atelier/compilar.ts` → `src/content/ponto/pranchas.json` → clones independentes via `cloneObjects` → `montarFilme` → projeto comum, sem reprodutor ou formato especial. O áudio WAV é sintetizado na primeira criação da sessão, não na exibição da capa. O dado de áudio imutável pode ser reaproveitado, mas o ID, os metadados e a faixa pertencem à cópia. O guia lê o quadro do próprio projeto via `frameSVG`. O MP4 é um derivado, não é importado pelo editor para simular edição. As gravações passam por uma fila e só o instantâneo efetivamente gravado pode limpar `dirty`.
+
 > **Data:** 2026-12-18  
 > **Escopo:** arquitetura real observada no código atual  
 > **Documentos relacionados:** [TECHNICAL_SPECIFICATION.md](TECHNICAL_SPECIFICATION.md), [FEATURE_REGISTRY.md](FEATURE_REGISTRY.md), [CURRENT_STATE.md](CURRENT_STATE.md)
