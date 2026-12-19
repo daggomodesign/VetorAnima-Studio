@@ -1,5 +1,5 @@
-export const APP_NAME = 'VetorAnima';
-export const APP_FULL = 'VetorAnima Studio';
+export const APP_NAME = 'Vetorano';
+export const APP_FULL = 'Vetorano';
 let ctr = 0;
 export function uid(prefix = 'o'): string {
   ctr = (ctr + 1) % 1679616;

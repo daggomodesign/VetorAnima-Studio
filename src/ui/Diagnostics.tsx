@@ -34,8 +34,8 @@ export function Diagnostics({ onClose }: { onClose: () => void }) {
   };
   const report = () => {
     const nav: any = navigator;
-    const r = { app: 'VetorAnima', generated: new Date().toISOString(), browser: navigator.userAgent.replace(/\([^)]*\)/g, '(…)'), cores: nav.hardwareConcurrency, deviceMemoryGB: nav.deviceMemory, touchPoints: nav.maxTouchPoints, online: navigator.onLine, screen: `${screen.width}x${screen.height}@${devicePixelRatio}`, storageBackend: kind, storageEstimate: est, storageUsage: store, features: Object.fromEntries(feats), videoCodecs: codecs, tests: tests ?? 'não executados', performance: perf ?? 'não medido', errors: errorLog.map((e) => ({ t: new Date(e.ts).toISOString(), m: e.msg })), note: 'Não contém conteúdo de projetos nem dados pessoais.' };
-    download(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }), 'vetoranima-diagnostico.json'); S.toast(t('Relatório técnico exportado.'), 'ok');
+    const r = { app: 'Vetorano', generated: new Date().toISOString(), browser: navigator.userAgent.replace(/\([^)]*\)/g, '(…)'), cores: nav.hardwareConcurrency, deviceMemoryGB: nav.deviceMemory, touchPoints: nav.maxTouchPoints, online: navigator.onLine, screen: `${screen.width}x${screen.height}@${devicePixelRatio}`, storageBackend: kind, storageEstimate: est, storageUsage: store, features: Object.fromEntries(feats), videoCodecs: codecs, tests: tests ?? 'não executados', performance: perf ?? 'não medido', errors: errorLog.map((e) => ({ t: new Date(e.ts).toISOString(), m: e.msg })), note: 'Não contém conteúdo de projetos nem dados pessoais.' };
+    download(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' }), 'vetorano-diagnostico.json'); S.toast(t('Relatório técnico exportado.'), 'ok');
   };
   const bad = tests?.filter((x) => !x.ok).length ?? 0;
   return (

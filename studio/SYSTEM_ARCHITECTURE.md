@@ -1,4 +1,4 @@
-# Arquitetura do Sistema — VetorAnima Studio
+# Arquitetura do Sistema — Vetorano
 
 > **Data:** 2026-12-18  
 > **Escopo:** arquitetura real observada no código atual  
@@ -6,7 +6,7 @@
 
 ## 1. Visão geral
 
-VetorAnima Studio é uma aplicação React de página única, compilada por Vite para um HTML único. Não existe backend. O estado do projeto vive em memória durante a edição e é persistido localmente em IndexedDB, com fallback para memória.
+Vetorano é uma aplicação React de página única, compilada por Vite para um HTML único. Não existe backend. O estado do projeto vive em memória durante a edição e é persistido localmente em IndexedDB, com fallback para memória.
 
 A arquitetura divide-se em cinco camadas principais:
 

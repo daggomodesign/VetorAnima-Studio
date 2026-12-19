@@ -7,7 +7,7 @@ const browser=await chromium.launch(config);
 try{
 const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true});
 const errors=[];page.on('pageerror',e=>{console.error(e);errors.push(e)});page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});page.setDefaultTimeout(4500);
-await page.goto(new URL('../VetorAnima-Studio-offline.html',import.meta.url).href);
+await page.goto(new URL('../Vetorano-offline.html',import.meta.url).href);
 await page.waitForSelector('.manager');
 const snap=async name=>{if(process.env.CAPTURE)await page.screenshot({path:`/tmp/${name}.png`})};
 await snap('home');await page.getByText('Modelos',{exact:true}).tap();await page.getByText('Criar projeto editável',{exact:true}).nth(2).tap();await page.waitForSelector('g[data-id]');await page.waitForTimeout(350);await snap('editing');

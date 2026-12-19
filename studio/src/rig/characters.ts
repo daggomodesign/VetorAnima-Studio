@@ -10,18 +10,20 @@ export const shade = (c: string, f: number) => { const [r, g, b] = hex2rgb(c); r
 const INK = '#2b1b17';
 
 export const CHAR_STYLES: CharStyle[] = [
-  { name: 'Mika (estafeta)', skin: '#f5c9a0', hair: '#2a1d3a', top: '#ff2e93', bottom: '#2b3a67', shoes: '#f5f5ff', accent: '#00e5ff', hairStyle: 'long' },
+  { name: 'Mika (estafeta)', skin: '#f5c9a0', hair: '#2a1d3a', top: '#ee5264', bottom: '#2b3a67', shoes: '#f5f5ff', accent: '#ffcc54', hairStyle: 'long' },
   { name: 'Ren (perseguidor)', skin: '#e0a878', hair: '#1b1b1f', top: '#2f4f3a', bottom: '#22252e', shoes: '#c4553b', accent: '#ffe14d', hairStyle: 'spiky' },
-  { name: 'Yuki (estudante)', skin: '#ffe0c7', hair: '#5b3a7a', top: '#f5f5ff', bottom: '#34408a', shoes: '#1a1033', accent: '#d96a8c', hairStyle: 'bun' },
+  { name: 'Yuki (estudante)', skin: '#ffe0c7', hair: '#5b3a7a', top: '#ef824f', bottom: '#34408a', shoes: '#1a1033', accent: '#d96a8c', hairStyle: 'bun' },
   { name: 'Kenji (executivo)', skin: '#c68642', hair: '#111111', top: '#3d3d4a', bottom: '#2a2a33', shoes: '#111111', accent: '#c4553b', hairStyle: 'short' },
   { name: 'Hana (ciclista)', skin: '#8d5524', hair: '#3d2b1f', top: '#ffe14d', bottom: '#1b2350', shoes: '#ff7a00', accent: '#39ff88', hairStyle: 'cap' },
+  {name:'Lia (fotógrafa)',skin:'#a96342',hair:'#281e36',top:'#26968e',bottom:'#302a4e',shoes:'#f9cb56',accent:'#f9cb56',hairStyle:'bun'},
+  {name:'Davi (skatista)',skin:'#e3a271',hair:'#37223a',top:'#6854c6',bottom:'#26384d',shoes:'#fff7da',accent:'#ff7939',hairStyle:'cap'},
 ];
 
 export interface Built { objects: Obj[]; tracks: TrackMap; ik: IKC[]; rootId: string }
 export function buildCharacter(st: CharStyle): Built {
   const objs: Obj[] = [];
   const add = (type: ObjType, name: string, p: any, d: any, parent: Obj | null, role?: string, stroke = true) => {
-    const o = newObj(type, name, { ...(stroke && type !== 'bone' && type !== 'group' && type !== 'ctrl' && type !== 'face' ? { stroke: INK, strokeWidth: 2.5 } : {}), ...p }, d, parent?.id ?? null);
+    const o = newObj(type, name, { ...(stroke && type !== 'bone' && type !== 'group' && type !== 'ctrl' && type !== 'face' ? { stroke: INK, strokeWidth: 1.25 } : {}), ...p }, d, parent?.id ?? null);
     if (role) o.role = role;
     objs.push(o); return o;
   };
@@ -68,6 +70,11 @@ export function buildCharacter(st: CharStyle): Built {
     const fringe = add('path', 'Franja', { fill: st.hair }, {}, head);
     fringe.d.path = fr([[-38, -38], [-34, -64], [-10, -78], [22, -76], [38, -54], [30, -56], [10, -62], [-12, -58], [-26, -46]]).path;
   }
+  if(st.name.startsWith('Lia')){
+    add('rect','Câmara',{x:14,y:-44,w:49,h:32,r:7,fill:st.bottom},{},torso);
+    add('ellipse','Lente',{x:20,y:-44,rx:12,ry:12,fill:'#92dfdd',stroke:'#ffffff',strokeWidth:3},{},torso);
+  }
+  if(st.name.startsWith('Davi')) add('star','Emblema',{x:10,y:-50,radius:13,inner:.54,points:5,fill:st.accent,strokeWidth:0},{},torso);
   arm('L');
   // controladores IK (alvos)
   const ctrl = (name: string, x: number, y: number, role: string) => add('ctrl', name, { x, y }, {}, root, role, false);
@@ -117,7 +124,7 @@ export const MOTIONS: MotionPreset[] = [
       head: { rotation: [[0, -2], [12, -4], [24, -2]] },
       thighL: { rotation: walkThigh }, thighR: { rotation: [[0, 30], [12, -30], [24, 30]] },
       shinL: { rotation: walkShinL }, shinR: { rotation: [[0, 8], [6, 50], [12, 6], [24, 8]] },
-      footL: { rotation: [[0, 0], [12, -10], [18, 18], [24, 0]] }, footR: { rotation: [[0, 18], [6, 18], [12, -10], [24, 18]] },
+      footL: { rotation: [[0, 0], [12, -10], [18, 18], [24, 0]] }, footR: { rotation: [[0, -10], [6, 18], [12, 0], [24, -10]] },
       armL: { rotation: walkArm }, armR: { rotation: [[0, -30], [12, 30], [24, -30]] },
       foreL: { rotation: walkFore }, foreR: { rotation: [[0, -40], [12, -20], [24, -40]] },
     }),
@@ -127,7 +134,7 @@ export const MOTIONS: MotionPreset[] = [
     tracks: mk({
       hips: { y: [[0, -140], [4, -126], [8, -140], [12, -126], [16, -140]] }, torso: { rotation: [[0, 14], [8, 16], [16, 14]] }, head: { rotation: [[0, -8], [8, -10], [16, -8]] },
       thighL: { rotation: runThigh }, thighR: { rotation: [[0, 58], [8, -58], [16, 58]] },
-      shinL: { rotation: runShin }, shinR: { rotation: [[0, 105], [4, 20], [8, 20], [12, 8], [16, 105]] },
+      shinL: { rotation: runShin }, shinR: { rotation: [[0, 14], [4, 105], [8, 20], [12, 8], [16, 14]] },
       footL: { rotation: [[0, 10], [8, -20], [16, 10]] }, footR: { rotation: [[0, -20], [8, 10], [16, -20]] },
       armL: { rotation: runArm }, armR: { rotation: [[0, -62], [8, 62], [16, -62]] },
       foreL: { rotation: runFore }, foreR: { rotation: [[0, -100], [8, -85], [16, -100]] },
@@ -152,6 +159,8 @@ export const MOTIONS: MotionPreset[] = [
     id: 'wave', name: 'Acenar', dur: 24, loop: true, license: 'Original — CC0', builtin: true,
     tracks: mk({ armL: { rotation: [[0, -150], [24, -150]] }, foreL: { rotation: [[0, -35], [6, -75], [12, -35], [18, -75], [24, -35]] }, head: { rotation: [[0, 3], [12, -3], [24, 3]] } }),
   },
+  {id:'nod',name:'Concordar e piscar',dur:36,loop:false,license:'Original — CC0',builtin:true,tracks:mk({head:{rotation:[[0,0],[5,-5],[11,17],[18,-3],[24,9],[36,0]]},face:{eyeOpen:[[0,1],[7,1],[10,0],[13,1],[36,1]]}},['head.rotation'])},
+  {id:'float',name:'Flutuar',dur:60,loop:true,license:'Original — CC0',builtin:true,tracks:mk({root:{y:[[0,0],[30,-32],[60,0]]},head:{rotation:[[0,0],[17,-5],[43,4],[60,0]]},armL:{rotation:[[0,24],[35,44],[60,24]]},armR:{rotation:[[0,-21],[34,-40],[60,-21]]}},['root.y','head.rotation'])},
 ];
 
 export function applyMotion(shot: Shot, rootId: string, mp: MotionPreset, start: number, repeat: 'loop' | number) {

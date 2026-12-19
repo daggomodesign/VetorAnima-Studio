@@ -479,12 +479,24 @@ function TrackMenu({ x, y, id, prop, onClose }: { x: number; y: number; id: stri
   const S = useApp(); const shot = shotOf(S.project!, S.shotId); const tr = shot.tracks[id]?.[prop]; const [ex, setEx] = useState(tr?.expr ?? '');
   if (!tr) return null;
   const used = [...new Set(tr.k.map((k) => k.i))];
+  const start=tr.k[0]?.f??0,span=(tr.k[tr.k.length-1]?.f??0)-start;
+  const stretch=(factor:number)=>{
+    const frames=tr.k.map(k=>start+Math.round((k.f-start)*factor));
+    if(frames.some((f,i)=>f>=shot.dur || (i>0 && f<=frames[i-1])))return S.toast(t('Sem espaço para as chaves.'),'err');
+    S.mutate('Ajustar duração',p=>{shotOf(p,S.shotId).tracks[id][prop].k.forEach((k,i)=>{k.f=frames[i]})});
+  };
   return (
     <Pop x={x} y={y} onClose={onClose} w={290}>
       <div className="grid gap-2">
         <div style={{ fontWeight: 700 }}>{id === 'camera' ? t('Câmara') : objOf(shot, id)?.name} › {propLabel(prop)}</div>
         <div className="lbl">{tr.k.length ? t('{n} chaves, do quadro {a} ao {b}', { n: tr.k.length, a: tr.k[0].f + 1, b: tr.k[tr.k.length - 1].f + 1 }) : t('Sem chaves')}</div>
         <div className="row" style={{ flexWrap: 'wrap', gap: 4 }}>{used.map((i) => <span key={i} className="chip" style={{ borderColor: INTERP_META[i].color, borderWidth: 2 }} title={t(INTERP_META[i].hint)}>{t(INTERP_META[i].label)}</span>)}</div>
+        {span>0 && <><div className="lbl">{t('Duração da faixa')}</div>
+          <div className="row">{[.5,1.5,2].map(f=><button className="btn" key={f} onClick={()=>stretch(f)}>{f}×</button>)}</div>
+          <button className="btn" onClick={()=>S.mutate('Fechar ciclo',p=>{
+            const track=shotOf(p,S.shotId).tracks[id][prop];const end=track.k[track.k.length-1];
+            track.k.push({f:end.f+Math.max(1,Math.round(span/4)),v:JSON.parse(JSON.stringify(track.k[0].v)),i:'easeInOut'});track.cycle='loop';
+          })} disabled={start+span+Math.max(1,Math.round(span/4))>=shot.dur}>{t('Fechar ciclo com a pose inicial')}</button></>}
         <div className="lbl">{t('Repetição (movimento procedural)')}</div>
         <Seg value={tr.cycle ?? 'none'} opts={[['none', t('Nenhuma')], ['loop', t('Ciclo')], ['pingpong', t('Vai-e-vem')]]} onChange={(v) => S.mutate('Ciclo de trilha', (p) => { shotOf(p, S.shotId).tracks[id][prop].cycle = v; })} />
         <div className="lbl">{t('Expressão (v = valor, t = segundos, f = quadro)')}</div>

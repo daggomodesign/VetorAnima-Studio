@@ -1,5 +1,6 @@
 // Dicionário PT → EN. Chaves em falta usam o texto em português (ver docs: textos longos de ajuda ainda não traduzidos).
 export const en: Record<string, string> = {
+  'Meus projetos':'My projects','Modelos em destaque':'Featured templates','Crie sua primeira animação':'Create your first animation','Comece do zero ou use um modelo editável.':'Start from scratch or use an editable template.', 'Todas as categorias':'All categories','Ver todos':'View all','Dados salvos neste dispositivo':'Data saved on this device','Duração da faixa':'Track duration','Fechar ciclo com a pose inicial':'Close loop with starting pose','Sem espaço para as chaves.':'Not enough space for keyframes.', 
   'Selecione um objeto animado ou anime a câmara.':'Select an animated object or animate the camera.','Azul-noturno':'Midnight blue','Preto AMOLED':'AMOLED black','Toque para ver detalhes.':'Tap for details.','Guardar seleção':'Save selection','Prima Reproduzir ou Espaço para reproduzir a animação.':'Press Play or Space to play the animation.', 
   'objetos': 'objects',
   'Limpar': 'Clear',

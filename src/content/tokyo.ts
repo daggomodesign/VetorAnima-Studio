@@ -46,7 +46,23 @@ class SB {
     const role = (r: string) => b.objects.find((o) => o.role === r)!;
     return { root, role, face: role('face'), ik: b.ik };
   }
-  motion(c: { root: Obj }, id: string, start = 0, rep: 'loop' | number = 'loop') { applyMotion(this.shot, c.root.id, MOTIONS.find((m) => m.id === id)!, start, rep); }
+  motion(c: { root: Obj }, id: string, start = 0, rep: 'loop' | number = 'loop') {
+    const motion=MOTIONS.find(m=>m.id===id)!;
+    // Later loops must not repeat the earlier action on the same track.
+    const count=rep==='loop' && start>0 ? Math.ceil((this.shot.dur-start)/motion.dur) : rep;
+    applyMotion(this.shot,c.root.id,motion,start,count);
+    if(id==='idle' && start>0){
+      const roles=['thighL','thighR','shinL','shinR','footL','footR','foreL','foreR','torso'];
+      const children=new Set([c.root.id]);
+      for(const o of this.shot.objects){
+        if(!o.parent||!children.has(o.parent))continue;
+        children.add(o.id);
+        if(!roles.includes(o.role??''))continue;
+        const tr=this.shot.tracks[o.id]?.rotation;
+        if(tr){tr.cycle='none';tr.k=tr.k.filter(k=>k.f<start);tr.k.push({f:start+5,v:o.p.rotation,i:'easeInOut'});}
+      }
+    }
+  }
   pose(c: { face: Obj }, name: string, f: number) { applyPose(this.shot, c.face.id, FACE_POSES[name], f); }
   text(txt: string, x: number, y: number, size: number, fill = '#ffffff', font = 'display', extra: any = {}) {
     return this.add('text', txt, { x, y, fontSize: size, fill, ...extra }, { text: { text: txt, font, bold: true, anchor: 'middle', onPath: '' } });
@@ -158,7 +174,7 @@ export function buildTokyoChase(): { project: Project; shots: Shot[] } {
     for (const [x, h] of [[0, 100], [64, 76]]) { s.add('rect', 'Máquina', { w: 62, h, r: 6, x, y: -h / 2, fill: '#e8512f' }, {}, ob); s.add('rect', 'Visor', { w: 44, h: h * 0.45, x, y: -h * 0.6, fill: '#00e5ff', fill2: '#ff2e93' }, { paint: { k: 'pattern', pat: 'stripes', scale: 11 } }, ob); }
     s.key(ob, 'x', [[0, 1500, 'linear'], [150, -250, 'linear']]);
     const ren = s.char(1, 300, 625), mika = s.char(0, 600, 625);
-    run(s, ren); s.motion(mika, 'run', 0, 6); s.motion(mika, 'jump', 62, 1); s.motion(mika, 'run', 96, 'loop');
+    s.motion(mika, 'run', 0, 6); s.motion(mika, 'jump', 62, 1); s.motion(mika, 'run', 96, 'loop');
     s.motion(ren, 'run', 0, 'loop');
     const rr = ren.root; s.key(rr, 'x', [[0, 300, 'linear'], [118, 500, 'linear'], [150, 580, 'easeOut'], [192, 700]]);
     s.key(rr, 'rotation', [[0, 0], [118, 0], [134, 80, 'easeOut'], [160, 80], [190, 0]]);
@@ -191,10 +207,10 @@ export function buildTokyoChase(): { project: Project; shots: Shot[] } {
     s.sky(); s.far(700); s.tower(900); s.mid(400);
     s.add('rect', 'Telhado A', { w: 700, h: 400, x: 250, y: 830, fill: '#1c2146' }); s.add('rect', 'Telhado B', { w: 760, h: 400, x: 1130, y: 830, fill: '#1c2146' });
     for (const x of [90, 330]) s.add('rect', 'Chaminé', { w: 36, h: 60, x, y: 600, fill: '#2a2f5c' });
-    const ren = s.char(1, 250, 625), mika = s.char(0, 560, 625); run(s, ren); s.pose(mika, 'Concentrado', 0); s.pose(ren, 'Grito', 0);
-    s.motion(mika, 'run', 0, 6); s.motion(mika, 'jump', 110, 1); s.motion(mika, 'run', 144, 'loop');
-    s.motion(ren, 'run', 0, 'loop'); s.motion(ren, 'jump', 150, 1); s.motion(ren, 'run', 184, 'loop');
-    s.key(mika.root, 'x', [[0, 560], [110, 700, 'linear'], [140, 960, 'easeOut'], [240, 1060]]); s.key(ren.root, 'x', [[0, 250], [150, 520, 'linear'], [180, 820, 'easeOut'], [240, 920]]);
+    const ren = s.char(1, 250, 625), mika = s.char(0, 560, 625); s.pose(mika, 'Concentrado', 0); s.pose(ren, 'Grito', 0);
+    s.motion(mika, 'run', 0, 7); s.motion(mika, 'jump', 110, 1); s.motion(mika, 'run', 144, 'loop');
+    s.motion(ren, 'run', 0, 10); s.motion(ren, 'jump', 150, 1); s.motion(ren, 'run', 184, 'loop');
+    s.key(mika.root, 'x', [[0, 120, 'linear'], [110, 557, 'linear'], [140, 806, 'linear'], [240, 1150]]); s.key(ren.root, 'x', [[0, -125, 'linear'], [150, 550, 'linear'], [180, 806, 'linear'], [240, 998]]);
     s.cam({ x: [[0, 640], [120, 760], [240, 800]], y: [[0, 380], [120, 340], [240, 380]], rotation: [[0, 0], [120, -3], [240, 2]], zoom: [[0, 1], [130, 1.2], [240, 1.1]] }, 1.5);
     shots.push(s.shot); }
   // 10 — O alcance (IK)
@@ -229,7 +245,7 @@ export function buildTokyoChase(): { project: Project; shots: Shot[] } {
     const ren = s.char(1, 520, 625); s.motion(ren, 'wave', 0, 'loop'); s.pose(ren, 'Feliz', 0);
     const tr = s.add('rect', 'Comboio ao longe', { w: 420, h: 50, x: 300, y: 520, r: 12, fill: '#e8e8f0' }); s.key(tr, 'x', [[0, 300, 'linear'], [240, 1500, 'linear']]);
     const t = s.text('FIM', 640, 280, 150, '#ffffff', 'display', { opacity: 0, glow: 0.5 }); s.key(t, 'opacity', [[50, 0], [100, 1]]);
-    const c = s.text('Projeto demonstrativo editável — VetorAnima', 640, 340, 28, '#fff', 'sans', { opacity: 0 }); s.key(c, 'opacity', [[90, 0], [140, 1]]);
+    const c = s.text('Projeto demonstrativo editável — Vetorano', 640, 340, 28, '#fff', 'sans', { opacity: 0 }); s.key(c, 'opacity', [[90, 0], [140, 1]]);
     s.cam({ x: [[0, 640], [240, 640]], zoom: [[0, 1.2], [240, 1]] });
     shots.push(s.shot); }
 
@@ -240,7 +256,7 @@ export function buildTokyoChase(): { project: Project; shots: Shot[] } {
   const project: Project = {
     format: FORMAT, version: FORMAT_VERSION, id: uid('p'), name: 'Perseguição em Tóquio (episódio demo)', category: 'Episódios', created: Date.now(), modified: Date.now(),
     fps: 24, width: 1280, height: 720, bg: '#ffffff', scenes, audio: null, assets: {}, palette: ['#ff2e93', '#00e5ff', '#ffe14d', '#7c4dff', '#1a1033', '#ff7a00', '#39ff88', '#f5f5ff'],
-    meta: { author: 'VetorAnima', license: 'CC0 — conteúdo original gerado para demonstração', notes: 'Episódio de ~2 min com rig, IK, câmaras, transições e áudio sintetizado. Todos os elementos são objetos editáveis.', template: 'tokyo' },
+    meta: { author: 'Vetorano', license: 'CC0 — conteúdo original gerado para demonstração', notes: 'Episódio de ~2 min com rig, IK, câmaras, transições e áudio sintetizado. Todos os elementos são objetos editáveis.', template: 'tokyo' },
   };
   return { project, shots };
 }

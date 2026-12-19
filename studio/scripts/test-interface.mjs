@@ -9,7 +9,7 @@ try {
   p.on('pageerror',e=>errors.push(e.message));
   p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
   p.setDefaultTimeout(5000);
-  await p.goto(new URL('../VetorAnima-Studio-offline.html', import.meta.url).href);
+  await p.goto(new URL('../Vetorano-offline.html', import.meta.url).href);
   const l=s=>p.locator(s), click=s=>l(s).first().click(), delay=n=>p.waitForTimeout(n);
   const capture=name=>p.screenshot({path:`validation/${name}.png`});
   await click('[aria-label="Preferências"]');

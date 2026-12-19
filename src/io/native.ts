@@ -19,7 +19,7 @@ export async function serializeProject(project: Project, assets: Record<string, 
     if (key === 'exprOffset' && typeof value === 'number' && value !== 0) needsV2 = true;
     return value;
   });
-  const doc: NativeDoc = { format: FORMAT, version: needsV2 ? FORMAT_VERSION : 1, app: 'VetorAnima', exported: Date.now(), project, assets, library };
+  const doc: NativeDoc = { format: FORMAT, version: needsV2 ? FORMAT_VERSION : 1, app: 'Vetorano', exported: Date.now(), project, assets, library };
   const raw = new TextEncoder().encode(JSON.stringify(doc));
   if (canCompress()) return { bytes: await pipe(raw, new CompressionStream('gzip')), compressed: true };
   return { bytes: raw, compressed: false };
@@ -33,7 +33,7 @@ export async function parseProject(buf: ArrayBuffer | Uint8Array): Promise<{ doc
   }
   let doc: NativeDoc;
   try { doc = JSON.parse(new TextDecoder().decode(bytes)); } catch (e: any) { throw new Error('Ficheiro corrompido ou formato desconhecido: ' + e.message); }
-  if (doc.format !== FORMAT) throw new Error('Não é um projeto VetorAnima (formato "' + doc.format + '").');
+  if (doc.format !== FORMAT) throw new Error('Não é um projeto Vetorano (formato "' + doc.format + '").');
   if (doc.version > FORMAT_VERSION) throw new Error(`Projeto criado por uma versão mais recente do formato (v${doc.version}). Atualize a aplicação.`);
   const issues = validateProject(doc.project);
   return { doc, issues, compressed: gz };

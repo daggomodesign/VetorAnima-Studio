@@ -18,7 +18,7 @@ export interface Settings {
   quality: Quality; learn: boolean; favTools: ToolId[]; autoKey: boolean; interp: string; versionsMax: number; autosave: number; stickyTool: boolean;
   gestures: boolean; previewScale: number;
 }
-const DEF: Settings = { lang: 'pt', theme: 'light', density: 'normal', ctl: 40, iconSize: 20, accent: '#2f6fed', quality: 'full', learn: true, favTools: ['select', 'pen', 'rect', 'node'], autoKey: false, interp: 'easeInOut', versionsMax: 12, autosave: 1500, stickyTool: false, gestures: true, previewScale: 1 };
+const DEF: Settings = { lang: 'pt', theme: 'light', density: 'normal', ctl: 40, iconSize: 20, accent: '#6444df', quality: 'full', learn: true, favTools: ['select', 'pen', 'rect', 'node'], autoKey: false, interp: 'easeInOut', versionsMax: 12, autosave: 1500, stickyTool: false, gestures: true, previewScale: 1 };
 const loadSettings = (): Settings => { try { return { ...DEF, ...JSON.parse(localStorage.getItem('va-settings') || '{}') }; } catch { return DEF; } };
 
 export interface ToolOpts { fill: string; stroke: string; strokeWidth: number; sides: number; points: number; brush: number; fillOn: boolean }
@@ -79,7 +79,7 @@ export const useApp = create<S & A>()((set, get) => ({
     await loadProjectAssets(p);
     const first = p.scenes.flatMap((s) => s.shots)[0];
     setLang(get().settings.lang);
-    set({ project: p, screen: 'studio', mode:'draw',prevMode:'draw',panel:'layers',panelOpen:false,tlTab:'layers', candidates:null, precision:false, shotId: first?.id ?? '', sel: [], focus: null, frame: 0, playing: false, undo: [], redo: [], labels: [], dirty: false, keySel: [], nodeSel: [], tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
+    set({ project: p, screen: 'studio', mode:'draw',prevMode:'draw',panel:'layers',panelOpen:false,tlTab:'layers', candidates:null, precision:false, shotId: first?.id ?? '', range:null, playScope:'shot', sel: [], focus: null, frame: 0, playing: false, undo: [], redo: [], labels: [], dirty: false, keySel: [], nodeSel: [], tool: 'select', viewMode: 'edit', view: { x: p.width / 2, y: p.height / 2, zoom: 0.5, rot: 0 }, lastSaved: Date.now(), bottom: 'compact' });
   },
   closeProject: async () => {
     const s = get();

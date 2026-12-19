@@ -24,25 +24,26 @@ const PANELS: [Panel, string, string][] = [['layers', 'Camadas', 'layers'], ['pr
 function useWide() { const [w, setW] = useState(innerWidth >= 900); useEffect(() => { const f = () => setW(innerWidth >= 900); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []); return w; }
 
 function usePlayback() {
-  const playing = useApp((s) => s.playing); const player = useRef(new Player());
+  const playing = useApp((s) => s.playing);
+  const playSpeed=useApp(s=>s.speed), scope=useApp(s=>s.playScope), repeat=useApp(s=>s.loopMode), range=useApp(s=>s.range); const player = useRef(new Player());
   useEffect(() => {
     if (!playing) { player.current.stop(); return; }
     const S0 = useApp.getState(); const project = S0.project!; const fps = project.fps, speed = S0.speed, sc = S0.playScope === 'all', fl = flatShots(project);
     const cur = fl.find((x) => x.shot.id === S0.shotId)!, total = totalFrames(project);
     const lo = sc ? 0 : S0.range?.[0] ?? 0, hi = sc ? total - 1 : S0.range?.[1] ?? cur.shot.dur - 1, len = hi - lo + 1;
     let pos0 = sc ? cur.start + S0.frame : S0.frame; if (pos0 < lo || pos0 > hi) pos0 = lo;
-    let t0 = performance.now(), raf = 0, lastApplied = -1, lastT = 0, dir = 1, alive = true;
+    let t0 = performance.now(), raf = 0, lastApplied = -1, alive = true;
     const aud = project.audio; let buf: AudioBuffer | null = null;
-    const startAudio = (pos: number) => { if (buf && aud && !aud.mute && S0.loopMode !== 'pingpong') player.current.start(buf, aud.offset / fps, (sc ? pos : cur.start + pos) / fps, aud.volume); };
+    const startAudio = (pos: number) => { if (buf && aud && !aud.mute && S0.loopMode !== 'pingpong') player.current.start(buf, aud.offset / fps, (sc ? pos : cur.start + pos) / fps, aud.volume,undefined,speed); };
     if (aud && !aud.mute) { const d = assetURL(aud.asset); if (d) decodeAsset(aud.asset, d).then((b) => { buf = b; if (alive) startAudio(pos0 + ((performance.now() - t0) / 1000) * speed * fps); }).catch((e) => useApp.getState().toast('Áudio: ' + e.message, 'err')); }
-    const light = S0.settings.quality === 'light';
+
     const tick = (now: number) => {
-      const el = ((now - t0) / 1000) * speed * fps; let pos = pos0 + el * dir;
-      if (S0.loopMode === 'pingpong') { const m = ((pos - lo) % (2 * len) + 2 * len) % (2 * len); pos = lo + (m < len ? m : 2 * len - 1 - m); }
-      else if (pos > hi + 0.999) { if (S0.loopMode === 'once') { useApp.getState().set({ playing: false }); return; } pos = lo + ((pos - lo) % len); pos0 = pos; t0 = now; startAudio(pos); }
+      const el = ((now - t0) / 1000) * speed * fps; let pos = pos0 + Math.max(0,el);
+      if (S0.loopMode === 'pingpong') { const span=Math.max(1,hi-lo),m=Math.floor(pos-lo)%(2*span);pos=len===1?lo:lo+Math.min(m,2*span-m); }
+      else if (pos >= hi + 1) { if (S0.loopMode === 'once') { const end=sc?locate(project,hi):null; useApp.setState({ playing:false,frame:end?.f??hi,shotId:end?.fs.shot.id??cur.shot.id });return; } pos = lo + ((pos - lo) % len); pos0 = pos; t0 = now; startAudio(pos); }
       const f = Math.floor(pos);
-      if (f !== lastApplied && (!light || now - lastT > 80)) {
-        lastApplied = f; lastT = now;
+      if (f !== lastApplied) {
+        lastApplied = f;
         const st = useApp.getState();
         if (sc) { const loc = locate(project, f); if (loc) { if (loc.fs.shot.id !== st.shotId) useApp.setState({ shotId: loc.fs.shot.id, frame: loc.f }); else useApp.setState({ frame: loc.f }); } } else useApp.setState({ frame: f });
       }
@@ -50,7 +51,7 @@ function usePlayback() {
     };
     raf = requestAnimationFrame(tick);
     return () => { alive = false; cancelAnimationFrame(raf); player.current.stop(); };
-  }, [playing]);
+  }, [playing,playSpeed,scope,repeat,range]);
 }
 
 function useKeys() {

@@ -1,4 +1,4 @@
-# Identidade do Produto — VetorAnima Studio
+# Identidade do Produto — Vetorano
 
 > **Documento de identidade derivado de evidências**  
 > **Data:** 2026-12-18  
@@ -18,8 +18,8 @@ Não foi encontrado um manifesto de marca, uma estratégia escrita ou uma declar
 
 | Atributo | Conclusão | Evidência |
 |---|---|---|
-| Nome oficial visível | VetorAnima Studio | `index.html`, `public/manifest.webmanifest`, `src/core/util.ts` |
-| Nome curto | VetorAnima | `APP_NAME`, manifesto |
+| Nome oficial visível | Vetorano | `index.html`, `public/manifest.webmanifest`, `src/core/util.ts` |
+| Nome curto | Vetorano | `APP_NAME`, manifesto |
 | Categoria | Estúdio de animação 2D vetorial | Manual embutido, ferramentas, motor e exports |
 | Natureza | Aplicação web local/offline-first | React/Vite, IndexedDB, service worker, single-file build |
 | Modelo de trabalho | Projeto editável por camadas, cenas, planos e keyframes | `core/types.ts`, `engine/scene.ts`, UI |

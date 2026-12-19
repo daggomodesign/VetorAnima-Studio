@@ -173,3 +173,11 @@ export function cloneObjects(objs: Obj[], tracks: Record<string, any>, ik: IKC[]
   return { objects: no, tracks: nt, ik: nik, map };
 }
 export { shapeToPath, pathD };
+
+// Only for immutable UI snapshots, never for mutable drafts or export jobs.
+const preview = new WeakMap<Shot,{frame:number;fps:number;value:Evald}>();
+export function previewShot(shot:Shot, frame:number, fps:number){
+  const hit=preview.get(shot);
+  if(hit && hit.frame===frame && hit.fps===fps)return hit.value;
+  const value=evalShot(shot,frame,fps);preview.set(shot,{frame,fps,value});return value;
+}

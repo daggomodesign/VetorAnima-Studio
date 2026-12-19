@@ -1,4 +1,4 @@
-# Constituição de Desenvolvimento — VetorAnima Studio
+# Constituição de Desenvolvimento — Vetorano
 
 > **Estado:** regra permanente proposta para o projeto  
 > **Data:** 2026-12-18  
@@ -6,7 +6,7 @@
 
 ## 1. Autoridade e objetivo
 
-Esta constituição existe para preservar o conhecimento e a identidade do VetorAnima Studio quando os desenvolvedores ou agentes mudam. O produto deve sobreviver à substituição de todos os seus colaboradores sem depender de conversas anteriores.
+Esta constituição existe para preservar o conhecimento e a identidade do Vetorano quando os desenvolvedores ou agentes mudam. O produto deve sobreviver à substituição de todos os seus colaboradores sem depender de conversas anteriores.
 
 O objetivo não é paralisar a evolução. É garantir que cada alteração seja compreensível, delimitada, testada e compatível com a arquitetura e a identidade existentes.
 
@@ -43,7 +43,7 @@ Informações desconhecidas devem permanecer marcadas como desconhecidas. Infer�
 
 ## 4. Preservação da identidade
 
-O VetorAnima Studio é um estúdio de animação 2D vetorial, offline-first, editável e interoperável. Futuras alterações devem preservar:
+O Vetorano é um estúdio de animação 2D vetorial, offline-first, editável e interoperável. Futuras alterações devem preservar:
 
 - o nome e a categoria do produto;
 - o modelo de projeto editável;
@@ -245,7 +245,7 @@ Se uma decisão técnica for nova, deve ser registada com:
 
 Esta constituição só pode ser alterada por uma missão explícita de governação. A alteração deve indicar a regra anterior, a nova regra e o motivo. Não se deve alterar a constituição para contornar uma missão concreta.
 
-## 17. Invariantes específicos do VetorAnima Studio
+## 17. Invariantes específicos do Vetorano
 
 Enquanto esta constituição estiver em vigor:
 

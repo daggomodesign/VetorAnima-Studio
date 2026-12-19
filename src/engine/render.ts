@@ -208,13 +208,13 @@ export function svgWrap(W: number, H: number, body: string, outW = W, outH = H) 
   return `<svg ${NS} viewBox="0 0 ${W} ${H}" width="${outW}" height="${outH}">${body}</svg>`;
 }
 /** Quadro completo do episódio (com câmara e transições). */
-export function frameSVG(project: Project, g: number, o: Omit<RenderOpts, 'W' | 'H'> & { transitions?: boolean; outW?: number; outH?: number }): string {
+export function frameSVG(project: Project, g: number, o: Omit<RenderOpts, 'W' | 'H'> & { transitions?: boolean; outW?: number; outH?: number }, current?:Evald): string {
   const W = project.width, H = project.height;
   const loc = locate(project, g);
   if (!loc) return svgWrap(W, H, `<rect width="${W}" height="${H}" fill="#fff"/>`);
   const { fs, f } = loc;
   const oo: RenderOpts = { ...o, W, H };
-  const B = shotLayer(project, fs.shot, f, { ...oo, pre: 'b_' });
+  const B = shotLayer(project, fs.shot, f, { ...oo, pre: 'b_' }, true, current);
   const tr = fs.shot.trIn;
   const fl = flatShots(project);
   let out = `<g clip-path="url(#clipall)">${B}</g>`;

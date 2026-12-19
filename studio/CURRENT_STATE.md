@@ -1,4 +1,4 @@
-# Estado Atual, Riscos e Auditoria — VetorAnima Studio
+# Estado Atual, Riscos e Auditoria — Vetorano
 
 > **Data da auditoria:** 2026-12-18  
 > **Natureza:** relatório não destrutivo; nenhum defeito foi corrigido  
@@ -6,7 +6,7 @@
 
 ## 1. Resumo executivo
 
-O VetorAnima Studio está funcionalmente completo para um estúdio vetorial de âmbito reduzido. O motor, a interface, a persistência, os modelos e os exporters estão implementados e os testes atuais passam. No entanto, o produto não está isento de defeitos:
+O Vetorano está funcionalmente completo para um estúdio vetorial de âmbito reduzido. O motor, a interface, a persistência, os modelos e os exporters estão implementados e os testes atuais passam. No entanto, o produto não está isento de defeitos:
 
 - um aviso crítico de segurança no Vite de desenvolvimento;
 - perda de integridade em duplicação animada e desagrupamento de ossos com IK;

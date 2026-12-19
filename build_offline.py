@@ -16,7 +16,7 @@ class Verificador(HTMLParser):
         if tag=='link' and a.get('href') and not a['href'].startswith(('data:', '#')): self.pendencias.append(a['href'])
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--output', type=Path, default=ROOT/'VetorAnima-Studio-offline.html')
+    p.add_argument('--output', type=Path, default=ROOT/'Vetorano-offline.html')
     args=p.parse_args(); node=shutil.which('node'); vite=ROOT/'node_modules/vite/bin/vite.js'
     if not node or not vite.is_file(): sys.exit('Instale Node.js 20.19+ e execute npm ci uma vez na pasta do projeto. Depois, o builder funciona offline.')
     if not (ROOT/'src/main.tsx').is_file(): sys.exit('Erro: arquivos do projeto não encontrados.')

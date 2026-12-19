@@ -1,4 +1,4 @@
-# Sistema de Design e UX — VetorAnima Studio
+# Sistema de Design e UX — Vetorano
 
 > **Data:** 2026-12-18  
 > **Fonte principal:** `src/index.css`, `src/ui/*`, `src/App.tsx`  

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const file = 'file://' + path.resolve(here, '..', 'VetorAnima-Studio-offline.html');
+const file = 'file://' + path.resolve(here, '..', 'Vetorano-offline.html');
 const out = path.resolve(here, '..', 'validation');
 const browser = await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox','--disable-gpu']}:{});
 const results = { file, requests: [], pageErrors: [], consoleErrors: [], diagnostics: '', screenshots: [] };

@@ -1,4 +1,4 @@
-# Especificação Técnica — VetorAnima Studio
+# Especificação Técnica — Vetorano
 
 > **Data:** 2026-12-18  
 > **Base:** inspeção do código e execução local  
@@ -232,7 +232,7 @@ Estrutura:
 {
   "format": "VETORANIMA-PROJECT",
   "version": 1,
-  "app": "VetorAnima",
+  "app": "Vetorano",
   "exported": 0,
   "project": {},
   "assets": {},
@@ -281,7 +281,7 @@ Contentor gerado por MediaRecorder. Codecs são detetados por `isTypeSupported`.
 
 - `manifest.json` de exportação;
 - `animation.json` do leitor SVG;
-- `vetoranima-diagnostico.json`;
+- `vetorano-diagnostico.json`;
 - `test-report.json` gerado pelos testes Node.
 
 ## 10. APIs do navegador e fallbacks

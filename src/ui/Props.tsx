@@ -4,7 +4,7 @@ import { Btn, ColorField, Field, Hint, Num, Section, Seg } from './widgets';
 import { IBtn } from './widgets';
 import { t } from '../i18n';
 import { alignObjs, booleanObjs, flipObjs, groupObjs, mirrorCopy, objOf, setPath, setProp, shotOf, toggleKey, toPath, ungroup, pathOf, topLevel, type Box } from '../core/ops';
-import { evalShot } from '../engine/scene';
+import { previewShot } from '../engine/scene';
 import { worldAABB } from '../engine/bounds';
 import { BLENDS, FONTS } from '../engine/render';
 import { joinPaths, reversePath, setNodeType, simplifyPath, splitPathAt, splitSeg, removeNode, transformPath, inv, mul, ap } from '../engine/geom';
@@ -21,7 +21,7 @@ function useEdit() {
 }
 
 export function ContextBar() {
-  const S = useApp(); const shot = shotOf(S.project!, S.shotId); const ev = evalShot(shot, S.frame, S.project!.fps); const E = useEdit();
+  const S = useApp(); const shot = shotOf(S.project!, S.shotId); const ev = previewShot(shot, S.frame, S.project!.fps); const E = useEdit();
   const r = S.sel.length ? ev.byId.get(S.sel[0]) : null; const key = (p: string) => !!shot.tracks[S.sel[0]]?.[p]?.k.some((k) => k.f === S.frame);
   const drawTool = ['rect', 'ellipse', 'polygon', 'star', 'line', 'pen', 'brush', 'ink', 'text'].includes(S.tool);
   const to = S.toolOpts;
@@ -51,7 +51,7 @@ export function ContextBar() {
 }
 
 export function NodeBar() {
-  const S = useApp(); const shot = shotOf(S.project!, S.shotId); const ev = evalShot(shot, S.frame, S.project!.fps);
+  const S = useApp(); const shot = shotOf(S.project!, S.shotId); const ev = previewShot(shot, S.frame, S.project!.fps);
   const id = S.sel[0], o = id ? objOf(shot, id) : null, pd = id ? pathOf(ev, id) : null;
   const act = (label: string, fn: (pd: any) => { pd: any; sel?: number[] } | null) => {
     if (!o) return;
@@ -80,7 +80,7 @@ export function NodeBar() {
 }
 
 export default function PropsPanel() {
-  const S = useApp(); const E = useEdit(); const project = S.project!; const shot = shotOf(project, S.shotId); const ev = evalShot(shot, S.frame, project.fps);
+  const S = useApp(); const E = useEdit(); const project = S.project!; const shot = shotOf(project, S.shotId); const ev = previewShot(shot, S.frame, project.fps);
   const ids = S.sel.filter((i) => ev.byId.has(i)); const r = ids.length ? ev.byId.get(ids[0])! : null;
   const keyed = (p: string, id = ids[0]) => !!shot.tracks[id]?.[p]?.k.some((k) => k.f === S.frame);
   const setAll = (prop: string, v: any) => E.apply((sh) => { for (const id of ids) setProp(sh, id, prop, v, S.frame, S.settings.autoKey); });

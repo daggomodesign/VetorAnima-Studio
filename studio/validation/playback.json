@@ -1,0 +1,218 @@
+[
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Projeto em branco",
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Vertical 9:16 (redes sociais)",
+    "distinctFramesIn1020ms": 31,
+    "pausedAt": "33"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Personagem a caminhar (rig)",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Bola saltitante (squash & stretch)",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Animação explicativa",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Lip sync (personagem a falar)",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Cidade com parallax",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "27"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Episódio: Perseguição em Tóquio (~2 min)",
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "28"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Viagem de balão",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Gato curioso",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Missão espacial",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "name": "Veleiro ao pôr do sol",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Projeto em branco",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Vertical 9:16 (redes sociais)",
+    "distinctFramesIn1020ms": 31,
+    "pausedAt": "33"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Personagem a caminhar (rig)",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Bola saltitante (squash & stretch)",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Animação explicativa",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Lip sync (personagem a falar)",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Cidade com parallax",
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "28"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Episódio: Perseguição em Tóquio (~2 min)",
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "28"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Viagem de balão",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Gato curioso",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Missão espacial",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  },
+  {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "name": "Veleiro ao pôr do sol",
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
+  }
+]

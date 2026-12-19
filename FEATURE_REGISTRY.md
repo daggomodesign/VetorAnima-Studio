@@ -1,4 +1,4 @@
-# Registo de Funcionalidades — VetorAnima Studio
+# Registo de Funcionalidades — Vetorano
 
 > **Data:** 2026-12-18  
 > **Critério:** inventário do código e dos comportamentos observáveis, não de intenções históricas  
@@ -105,7 +105,7 @@
 
 ### F-007 — Importação de projeto nativo `.vanim`
 
-- **Finalidade:** reabrir projetos VetorAnima.
+- **Finalidade:** reabrir projetos Vetorano.
 - **Localização/acesso:** `src/io/native.ts`, `ImportWizard`.
 - **Entradas:** bytes gzip ou JSON.
 - **Processamento:** descompressão, parsing, validação de formato/versão e reparação.

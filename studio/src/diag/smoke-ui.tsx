@@ -18,7 +18,7 @@ const { default: App } = await import('../App'); const { useApp } = await import
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let fails = 0; const check = (c: any, m: string) => { if (!c) { fails++; console.log('FAIL', m); } else console.log(' OK ', m); };
 const root = createRoot(w.document.getElementById('root')); root.render(React.createElement(App)); await sleep(100);
-check(w.document.body.textContent!.includes('VetorAnima Studio'), 'Gestor de projetos renderiza');
+check(w.document.body.textContent!.includes('Vetorano'), 'Gestor de projetos renderiza');
 const S = () => useApp.getState();
 // abrir episódio demo
 const p = await createFromTemplate('tokyo'); await persistNew(p); await S().openProject(p); await sleep(150);

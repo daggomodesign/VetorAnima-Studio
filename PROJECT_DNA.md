@@ -1,21 +1,21 @@
-# VetorAnima Studio — DNA do Projeto
+# Vetorano — DNA do Projeto
 
 > **Estado:** documentação de auditoria autónoma  
 > **Data da auditoria:** 2026-12-18  
 > **Base de evidência:** ficheiros atuais do repositório, execução de type-check/build, testes do motor, smoke tests da UI e validação externa de artefactos  
 > **Natureza deste documento:** apresentação e índice de navegação; não substitui o manual, a arquitetura nem o registo de funcionalidades
 
-## 1. O que é o VetorAnima Studio
+## 1. O que é o Vetorano
 
-**VetorAnima Studio** é um estúdio de animação 2D vetorial que funciona no navegador e foi concebido para operar localmente, sem depender de um servidor de criação ou de uma ligação permanente à Internet. O produto permite criar projetos editáveis, desenhar formas e caminhos, animar propriedades, montar rigs simples, controlar personagens e câmaras, importar SVG e exportar o trabalho em vários formatos.
+**Vetorano** é um estúdio de animação 2D vetorial que funciona no navegador e foi concebido para operar localmente, sem depender de um servidor de criação ou de uma ligação permanente à Internet. O produto permite criar projetos editáveis, desenhar formas e caminhos, animar propriedades, montar rigs simples, controlar personagens e câmaras, importar SVG e exportar o trabalho em vários formatos.
 
-O nome visível é **VetorAnima Studio**. A constante interna `APP_FULL` está em [`src/core/util.ts`](src/core/util.ts), o título da aplicação em [`index.html`](index.html) e o nome curto no manifesto em [`public/manifest.webmanifest`](public/manifest.webmanifest).
+O nome visível é **Vetorano**. A constante interna `APP_FULL` está em [`src/core/util.ts`](src/core/util.ts), o título da aplicação em [`index.html`](index.html) e o nome curto no manifesto em [`public/manifest.webmanifest`](public/manifest.webmanifest).
 
 O produto não é um leitor de vídeo nem uma aplicação de pintura raster. A cena é mantida como uma estrutura de objetos vetoriais serializáveis e avaliada por quadro; o resultado é transformado em SVG para visualização e exportação. O palco interativo usa SVG; a API Canvas 2D é usada, entre outras tarefas, para rasterizar SVG durante exports e gerar miniaturas.
 
 ## 2. Problema que resolve
 
-O VetorAnima Studio procura tornar a criação de animação vetorial acessível sem instalar uma suite pesada e sem entregar o controle criativo a um serviço remoto. Resolve, em particular:
+O Vetorano procura tornar a criação de animação vetorial acessível sem instalar uma suite pesada e sem entregar o controle criativo a um serviço remoto. Resolve, em particular:
 
 - criação de animações 2D editáveis a partir de formas, caminhos, texto e personagens parametrizados;
 - organização de narrativas em cenas, planos e transições;

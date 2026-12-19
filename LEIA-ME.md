@@ -1,6 +1,6 @@
-# VetorAnima Studio — edição por partes e quadros
+# Vetorano — edição por partes e quadros
 
-Abra `VetorAnima-Studio-offline.html` no navegador, sem servidor e sem rede. Não é necessário instalar nada para usar o HTML. No celular, use um navegador capaz de executar arquivos HTML locais, não uma prévia de documento. O projeto fonte inclui também a PWA. O gestor usa como referência a revisão 00b8985, sem capas. Para abrir o exemplo, em Modelos escolha Personagem a caminhar (rig).
+Abra `Vetorano-offline.html` no navegador, sem servidor e sem rede. Não é necessário instalar nada para usar o HTML. No celular, use um navegador capaz de executar arquivos HTML locais, não uma prévia de documento. O projeto fonte inclui também a PWA. Use uma das quatro capas em Projetos para criar uma cópia editável ou abra Modelos para ver os 12 projetos. Consulte ATUALIZACAO.md para as alterações, limitações e testes desta versão.
 
 ### Atualização de interface
 
@@ -23,7 +23,7 @@ Exporte uma cópia `.vanim` de cada projeto importante pelo gestor antigo. A bas
 5. Expressões, rotações governadas por IK e repetições de um ciclo podem impedir a edição rápida. Use o controlador ou a chave original na trilha, sem remover a hierarquia. Confira a animação e exporte a nova cópia .vanim.
 
 ## Compilação e testes
-Node 20.19+ e Python 3. Execute `npm ci`, `npm run build`, `python3 build_offline.py`. Testes: `npx tsc --noEmit`, `npx tsx src/diag/run-node.ts`, `npx tsx src/diag/smoke-ui.tsx`. Para o teste opcional de navegador: instale Playwright em ambiente de teste (`npm install --no-save playwright && npx playwright install chromium`), execute `node scripts/test-touch.mjs`. A variável CHROME pode apontar para outro Chromium. Logs da revisão em `validation/precision-*`; arquivos anteriores são históricos. JSDOM não implementa todas as APIs de canvas; o teste adicional executa o arquivo real em Chromium sem rede.
+Node 20.19+ e Python 3. Execute `npm ci`, `npm run build`, `python3 build_offline.py`. Testes: `npx tsc --noEmit`, `npx tsx src/diag/run-node.ts`, `npx tsx src/diag/smoke-ui.tsx`. Para o teste opcional de navegador: instale Playwright em ambiente de teste (`npm install --no-save playwright && npx playwright install chromium`), execute `node scripts/test-touch.mjs`. A variável CHROME pode apontar para outro Chromium. Consulte os relatórios em `validation/`. Para publicar também os dois downloads do rodapé, execute `python3 scripts/package.py` depois de gerar o HTML e então `npm run build`. JSDOM não implementa todas as APIs de canvas; o teste adicional executa o arquivo real em Chromium sem rede.
 
 ## Ainda validar em aparelhos físicos
 Android Chrome e iOS Safari: abertura local e persistência, instalação PWA, áreas seguras, rotação de tela, teclado decimal, pinça versus seleção, conforto do painel com uma mão e desempenho de cenas densas. Verificar também o fluxo completo de seus próprios arquivos com rigs, áudio e exportações. Emulação não substitui esses testes.

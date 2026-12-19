@@ -22,16 +22,16 @@ export class Player {
   private src: AudioBufferSourceNode | null = null;
   private gain: GainNode | null = null;
   /** posSec = posição da linha temporal (s) em que o áudio começa; fromSec = posição atual de reprodução */
-  start(buf: AudioBuffer, audioStartSec: number, fromSec: number, volume: number, dest?: AudioNode) {
+  start(buf: AudioBuffer, audioStartSec: number, fromSec: number, volume: number, dest?: AudioNode, rate=1) {
     this.stop();
     const c = getCtx(); if (!c) return;
     if (c.state === 'suspended') c.resume().catch(() => {});
-    const s = c.createBufferSource(); s.buffer = buf;
+    const s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value=rate;
     const g = c.createGain(); g.gain.value = volume;
     s.connect(g); g.connect(dest ?? c.destination);
     const rel = fromSec - audioStartSec;
     if (rel >= buf.duration) return;
-    if (rel >= 0) s.start(0, rel); else s.start(c.currentTime + -rel, 0);
+    if (rel >= 0) s.start(0, rel); else s.start(c.currentTime + -rel/rate, 0);
     this.src = s; this.gain = g;
   }
   setVolume(v: number) { if (this.gain) this.gain.gain.value = v; }

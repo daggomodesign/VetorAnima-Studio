@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../core/store';
-import { evalShot, flatShots, newObj } from '../engine/scene';
+import { previewShot, evalShot, flatShots, newObj } from '../engine/scene';
 import { contentSVG, frameSVG } from '../engine/render';
 import { assetURL } from '../io/assets';
-import { I, ap, apv, closestOnPath, flatten, fitPoints, inv, localMat, mkPath, moveHandle, mul, node, pointInPoly, recenterPath, rdp, setNodeType, splitSeg, decompose } from '../engine/geom';
+import { mstr, I, ap, apv, closestOnPath, flatten, fitPoints, inv, localMat, mkPath, moveHandle, mul, node, pointInPoly, recenterPath, rdp, setNodeType, splitSeg, decompose } from '../engine/geom';
 import { localBox, corners, worldAABB, unionBox, type Box } from '../engine/bounds';
 import { addObj, deleteObjs, objOf, pathOf, setPivot, setPath, setProp, shotOf, topLevel, toPath } from '../core/ops';
 import type { Evald, Obj, PathData, R } from '../core/types';
@@ -25,7 +25,7 @@ export default function Canvas() {
   const space = useRef(false);
   const shot = project ? shotOf(project, shotId) : null;
   const fps = project?.fps ?? 24, W = project?.width ?? 1280, H = project?.height ?? 720;
-  const ev: Evald | null = useMemo(() => (shot ? evalShot(shot, frame, fps) : null), [shot, frame, fps]);
+  const ev: Evald | null = useMemo(() => (shot ? previewShot(shot, frame, fps) : null), [shot, frame, fps]);
   const k = 1 / view.zoom;
 
   useLayoutEffect(() => { const el = wrap.current!; const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight })); ro.observe(el); setSize({ w: el.clientWidth, h: el.clientHeight }); return () => ro.disconnect(); }, []);
@@ -49,20 +49,33 @@ export default function Canvas() {
 
   // ---------- conteúdo SVG ----------
   const renderMs = useRef(0);
+  // During pure transform animation, keep the SVG tree and patch only moving groups.
+  const fast=useMemo(()=>playing && viewMode==='edit' && shot && Object.values(shot.tracks).every(row=>Object.keys(row).every(k=>['x','y','scaleX','scaleY','rotation','px','py','skewX'].includes(k))) ? {shot,nodes:new Map<string,Element>()}:null,[shot,playing,viewMode,settings.quality]);
   const content = useMemo(() => {
     if (!project || !shot || !ev) return '';
+    if(fast)return null;
     const t0 = performance.now();
     const q = playing && settings.quality === 'light' ? 'light' : settings.quality;
     let s: string;
     if (viewMode === 'camera') {
       const fl = flatShots(project), cur = fl.find((x) => x.shot.id === shot.id)!;
-      s = frameSVG(project, cur.start + frame, { quality: q, assets: assetURL, transitions: true });
+      s = frameSVG(project, cur.start + frame, { quality: q, assets: assetURL, transitions: true },ev);
     } else s = contentSVG(ev, { W, H, quality: q, assets: assetURL, ids: true, solo: true });
     renderMs.current = performance.now() - t0;
     return s;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project, shot, ev, viewMode, settings.quality, playing]);
-  useLayoutEffect(() => { if (sceneG.current) sceneG.current.innerHTML = content; }, [content]);
+  useLayoutEffect(() => {
+    const layer=sceneG.current;if(!layer||!ev)return;
+    if(!fast){layer.innerHTML=content??'';return;}
+    if(!fast.nodes.size){
+      layer.innerHTML=contentSVG(ev,{W,H,quality:settings.quality,assets:assetURL,ids:true,solo:true});
+      layer.querySelectorAll('g[data-id]').forEach(el=>fast.nodes.set(el.getAttribute('data-id')!,el));
+    }else fast.nodes.forEach((el,id)=>{
+      const r=ev.byId.get(id);if(!r || (!fast.shot.tracks[id] && !r.o.d.follow && r.o.type!=='bone' && !fast.shot.ik.some(c=>c.on)))return;
+      const next=mstr(r.lm);if(el.getAttribute('transform')!==next)el.setAttribute('transform',next);
+    });
+  }, [content,fast,ev,W,H,settings.quality]);
   useEffect(() => { if (!playing && Math.abs(S.perf.render - renderMs.current) > 2) S.set({ perf: { render: +renderMs.current.toFixed(1) } }); /* eslint-disable-next-line */ }, [content]);
   const onionStr = useMemo(() => {
     if (!onion.on || playing || !shot || viewMode !== 'edit') return '';
@@ -477,7 +490,7 @@ export default function Canvas() {
   }
   // rig: ossos e controladores — desenhados POR BAIXO das alças de seleção e sem roubar toques:
   // só o osso selecionado, o pai e os filhos ficam completos/clicáveis; o resto vira um traço fino que não intercepta toques.
-  if (viewMode === 'edit' && showRig) {
+  if (viewMode === 'edit' && showRig && !playing) {
     const rigMode = mode === 'rig', selSet = new Set(sel), related = new Set<string>(), rigOv: React.ReactNode[] = [];
     for (const id of sel) { const r0 = ev.byId.get(id); if (!r0) continue; related.add(id); if (r0.o.parent) related.add(r0.o.parent); for (const kid of r0.kids) related.add(kid.o.id); }
     for (const r of ev.byId.values()) {

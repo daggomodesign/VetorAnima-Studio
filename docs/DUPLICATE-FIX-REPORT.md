@@ -1,4 +1,4 @@
-# VetorAnima Studio — investigação e correção: duplicação de objetos animados
+# Vetorano — investigação e correção: duplicação de objetos animados
 
 **Data:** 2026-12-18 · **Base:** ZIP do commit `1240ff23a50fb89392cc788557dbab93b3fb476d` · **Builder:** `build_offline.py` (fora do ZIP)
 
@@ -77,7 +77,7 @@ Propriedades preservadas:
 | `npx tsx src/diag/run-node.ts` | **30/30** |
 | `npx tsx src/diag/smoke-ui.tsx` | **35/35** (ver nota abaixo) |
 | `npm run build` | OK — `dist/index.html` |
-| `python3 build_offline.py` | OK — `VetorAnima-Studio-offline.html`, **653 264 bytes** |
+| `python3 build_offline.py` | OK — `Vetorano-offline.html`, **653 264 bytes** |
 | HTML offline em `file://` (Chromium headless 161, Linux) | 0 pedidos externos, 0 `pageerror`, 0 erros de consola |
 | Diagnóstico dentro do HTML offline | **30/30**; os 7 testes de duplicação com ✓ |
 | Canvas do episódio demo | SVG com 30 841 caracteres |
@@ -105,7 +105,7 @@ Capturas em `validation/`: gestor desktop, diagnóstico com a suite, estúdio do
 - `src/diag/selftests.ts` — 7 testes de regressão.
 - `scripts/validate-offline.mjs` — validação do HTML offline em Chromium headless.
 - `validation/browser-report.json` + capturas — evidência do browser.
-- `VetorAnima-Studio-offline.html` — HTML único offline gerado por `build_offline.py`.
+- `Vetorano-offline.html` — HTML único offline gerado por `build_offline.py`.
 - `dist/index.html` — cópia do artefacto offline servido.
 
 ## 7. Como reproduzir
@@ -116,7 +116,7 @@ npx tsx src/diag/run-node.ts          # 30/30
 npx tsx src/diag/smoke-ui.tsx         # 35/35
 npx tsc --noEmit                      # limpo
 npm run build
-python3 build_offline.py              # VetorAnima-Studio-offline.html
+python3 build_offline.py              # Vetorano-offline.html
 # Validação browser (requer Playwright + Chromium):
 PLAYWRIGHT_MODULE=/caminho/para/playwright/index.mjs node scripts/validate-offline.mjs
 ```

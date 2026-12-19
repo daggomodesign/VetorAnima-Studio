@@ -1,4 +1,4 @@
-# Manual Funcional — VetorAnima Studio
+# Manual Funcional — Vetorano
 
 > **Versão documentada:** estado do repositório em 2026-12-18  
 > **Público:** utilizadores, novos agentes de desenvolvimento e auditores  

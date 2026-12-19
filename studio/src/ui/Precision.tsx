@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../core/store';
 import { objOf,shotOf,topLevel } from '../core/ops';
 import type { Project, Shot, InterpT } from '../core/types';
-import { evalShot } from '../engine/scene';
+import { previewShot } from '../engine/scene';
 import { setKey,cycleFrame } from '../engine/anim';
 import { inv, apv, I } from '../engine/geom';
 import { ancestorsOf,TYPE_ICON } from './tlModel';
@@ -42,7 +42,7 @@ function Value({value,name,onChange}:{value:number,name:string,onChange:(v:numbe
 }
 export function Precision(){
   const s=useApp(),sh=s.shot(),f=s.frame;
-  const ev=useMemo(()=>evalShot(sh,f,s.project!.fps),[sh,f,s.project!.fps]);
+  const ev=useMemo(()=>previewShot(sh,f,s.project!.fps),[sh,f,s.project!.fps]);
   const [mode,change]=useState(0),[fine,setFine]=useState(false);
   const drag=useRef<null|{pointer:number,move:(x:number,y:number)=>void}>(null);
   const finish=(cancel=false)=>{if(!drag.current)return; drag.current=null;if(cancel)s.cancel();else s.end(t('Transformar no quadro'))};

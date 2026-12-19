@@ -2,11 +2,14 @@
  OK  Estúdio abre com o episódio (barra de ferramentas presente)
  OK  Canvas contém o plano renderizado
  OK  Modos, painéis e timeline (faixas/dope/curvas) renderizam sem exceções
- OK  Reprodução avança quadros (frame=26)
+ OK  Reprodução avança quadros (frame=40)
+Not implemented: HTMLCanvasElement's toDataURL() method: without installing the canvas npm package
  OK  Diálogo «export» abre
  OK  Diálogo «import» abre
  OK  Diálogo «recover» abre
  OK  Diálogo «docs» abre
+Not implemented: HTMLCanvasElement's toDataURL() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's toDataURL() method: without installing the canvas npm package
  OK  Diálogo «diag» abre
  OK  Diálogo «settings» abre
  OK  Diálogo «library» abre

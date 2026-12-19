@@ -32,7 +32,7 @@ export default function LibraryPanel() {
     if (it.kind === 'expression') { const face = root ? [root, ...descendants(shot, root.id)].find((x) => x.type === 'face') : S.sel.map((i) => objOf(shot, i)).find((x) => x?.type === 'face'); if (!face) return S.toast(t('Selecione um personagem ou rosto.'), 'err'); S.mutate('Aplicar expressão', (p) => applyPose(shotOf(p, S.shotId), face.id, it.data, S.frame)); return S.toast(t('Expressão aplicada.'), 'ok'); }
     if (it.kind === 'motion') { if (!root) return S.toast(t('Selecione um personagem.'), 'err'); S.mutate('Aplicar movimento', (p) => applyMotion(shotOf(p, S.shotId), root.id, it.data, S.frame, 'loop')); return S.toast(t('Movimento aplicado em ciclo.'), 'ok'); }
     if (it.kind === 'effect-preset') { if (!S.sel.length) return S.toast(t('Selecione objetos.'), 'err'); S.mutate('Aplicar efeito', (p) => { const sh = shotOf(p, S.shotId); for (const id of S.sel) for (const [k, v] of Object.entries(it.data.p)) setProp(sh, id, k, v, S.frame, S.settings.autoKey); }); return S.toast(t('Efeito aplicado.'), 'ok'); }
-    const at: [number, number] = [S.view.x, S.view.y + (it.kind === 'character' ? 140 : 0)]; let ids: string[] = [];
+    const at: [number, number] = [S.view.x, S.view.y + (it.objects.some(o=>o.d.character) ? 140 : 0)]; let ids: string[] = [];
     S.mutate('Inserir ' + it.name, (p) => { ids = instantiate(shotOf(p, S.shotId), it, at, S.focus && objOf(shotOf(p, S.shotId), S.focus) ? S.focus : null); });
     S.set({ sel: ids }); S.toast(t('«{n}» inserido — todos os elementos são editáveis.', { n: it.name }), 'ok');
   };

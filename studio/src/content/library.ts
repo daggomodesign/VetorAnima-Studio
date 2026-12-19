@@ -1,3 +1,5 @@
+import {fox} from './fox';
+import {collection} from './collection';
 // Biblioteca global offline (assets originais, licença CC0) + miniaturas.
 import type { LibItem, Obj, ObjType, Shot } from '../core/types';
 import { newObj, newShot, evalShot } from '../engine/scene';
@@ -5,7 +7,7 @@ import { contentSVG } from '../engine/render';
 import { CHAR_STYLES, buildCharacter, FACE_POSES, MOTIONS, motionToLib } from '../rig/characters';
 import { fitPoints, mkPath } from '../engine/geom';
 
-const LIC = 'Original VetorAnima — CC0 (domínio público)';
+const LIC = 'Original Vetorano — CC0 (domínio público)';
 export class B {
   objs: Obj[] = [];
   a(type: ObjType, name: string, p: any = {}, d: any = {}, parent: Obj | null = null, role?: string) {
@@ -145,7 +147,7 @@ const FX: Record<string, any> = {
 };
 const fxs = Object.entries(FX).map(([n, d]): LibItem => ({ id: 'fx-' + n, kind: 'effect-preset', name: n, objects: [], tracks: {}, ik: [], ext: [0, 0, 1, 1], license: LIC, data: d }));
 
-export const BUILTIN_LIBRARY: LibItem[] = [...chars, ...props, ...parts, ...faces, ...poses, ...MOTIONS.map(motionToLib), ...textures, ...fxs];
+export const BUILTIN_LIBRARY: LibItem[] = [...chars, fox(), ...collection, ...props, ...parts, ...faces, ...poses, ...MOTIONS.map(motionToLib), ...textures, ...fxs];
 export const CATEGORIES: { id: string; pt: string; kinds: string[] }[] = [
   { id: 'all', pt: 'Tudo', kinds: [] }, { id: 'character', pt: 'Personagens', kinds: ['character'] }, { id: 'part', pt: 'Partes corporais, mãos e rostos', kinds: ['part'] },
   { id: 'pose', pt: 'Poses', kinds: ['pose'] }, { id: 'expression', pt: 'Expressões', kinds: ['expression'] }, { id: 'motion', pt: 'Movimentos', kinds: ['motion'] },

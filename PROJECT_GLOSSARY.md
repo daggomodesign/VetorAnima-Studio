@@ -1,4 +1,4 @@
-# Glossário do Projeto — VetorAnima Studio
+# Glossário do Projeto — Vetorano
 
 > **Data:** 2026-12-18  
 > **Objetivo:** fixar terminologia para utilizadores, programadores e futuros agentes  
@@ -6,11 +6,11 @@
 
 ## 1. Termos de produto
 
-### VetorAnima Studio
+### Vetorano
 
 Nome oficial visível da aplicação. Constante `APP_FULL` em `src/core/util.ts`.
 
-### VetorAnima
+### Vetorano
 
 Nome curto e constante `APP_NAME`. Também usado no relatório de diagnóstico e no formato nativo.
 

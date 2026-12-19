@@ -1,6 +1,6 @@
-# VetorAnima Studio — revisão de toque e interface
+# Vetorano — revisão de toque e interface
 
-Base: VetorAnima-Studio.zip de daggomodesign/VetorAnima-Studio, main, c3cb105. Referência do gestor: 00b8985eed008ac7f19e0bbf7b3b9f2aa8ba656b. O gestor histórico foi adaptado a telas pequenas, com diferenças de espaçamento, busca, filtro, estado vazio e rodapé. Não se trata de uma reprodução pixel a pixel. Foram comparados os diretórios src antes da alteração: apenas Manager.tsx, a folha de estilos do gestor e as duas capas exclusivas de studio/src divergiam. Os fontes src entregues são idênticos. Mantidos os algoritmos de identificação sob o toque e da mira. Não houve alteração no esquema dos projetos, banco local ou motor de animação.
+Base: Vetorano.zip de daggomodesign/Vetorano, main, c3cb105. Referência do gestor: 00b8985eed008ac7f19e0bbf7b3b9f2aa8ba656b. O gestor histórico foi adaptado a telas pequenas, com diferenças de espaçamento, busca, filtro, estado vazio e rodapé. Não se trata de uma reprodução pixel a pixel. Foram comparados os diretórios src antes da alteração: apenas Manager.tsx, a folha de estilos do gestor e as duas capas exclusivas de studio/src divergiam. Os fontes src entregues são idênticos. Mantidos os algoritmos de identificação sob o toque e da mira. Não houve alteração no esquema dos projetos, banco local ou motor de animação.
 
 Abra o HTML offline na raiz ou em studio. Antes de mudar de origem, perfil ou arquivo, exporte os projetos locais em .vanim e confira a reimportação. O pacote não contém dados privados de outros navegadores. Leia studio/LEIA-ME.md para uso e compilação.
 

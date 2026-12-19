@@ -1,0 +1,77 @@
+{
+  "library": 69,
+  "report": [
+    {
+      "id": "blank",
+      "shots": 1,
+      "sampledFrames": 28,
+      "vanimBytes": 428
+    },
+    {
+      "id": "vertical",
+      "shots": 1,
+      "sampledFrames": 32,
+      "vanimBytes": 905
+    },
+    {
+      "id": "walker",
+      "shots": 1,
+      "sampledFrames": 24,
+      "vanimBytes": 2689
+    },
+    {
+      "id": "ball",
+      "shots": 1,
+      "sampledFrames": 22,
+      "vanimBytes": 1079
+    },
+    {
+      "id": "explainer",
+      "shots": 1,
+      "sampledFrames": 34,
+      "vanimBytes": 1399
+    },
+    {
+      "id": "lipsync",
+      "shots": 1,
+      "sampledFrames": 28,
+      "vanimBytes": 2615
+    },
+    {
+      "id": "city",
+      "shots": 1,
+      "sampledFrames": 44,
+      "vanimBytes": 7522
+    },
+    {
+      "id": "tokyo",
+      "shots": 12,
+      "sampledFrames": 535,
+      "vanimBytes": 3665945
+    },
+    {
+      "id": "air",
+      "shots": 1,
+      "sampledFrames": 30,
+      "vanimBytes": 2829
+    },
+    {
+      "id": "cat",
+      "shots": 1,
+      "sampledFrames": 24,
+      "vanimBytes": 2099
+    },
+    {
+      "id": "rocket",
+      "shots": 1,
+      "sampledFrames": 24,
+      "vanimBytes": 2545
+    },
+    {
+      "id": "sea",
+      "shots": 1,
+      "sampledFrames": 30,
+      "vanimBytes": 2598
+    }
+  ]
+}
