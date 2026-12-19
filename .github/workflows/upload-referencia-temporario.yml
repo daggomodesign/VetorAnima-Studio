@@ -13,11 +13,11 @@ jobs:
       - name: Converter e publicar
         run: |
           mkdir -p referencias
-          base64 -d .upload-referencia-video.b64 > referencias/referencia-animacao.mp4
+          cat .upload-referencia/*.txt | base64 -d > referencias/referencia-animacao.mp4
           test -s referencias/referencia-animacao.mp4
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add referencias/referencia-animacao.mp4
-          git rm .upload-referencia-video.b64 .github/workflows/upload-referencia-temporario.yml
+          git rm -r .upload-referencia .upload-referencia-video.b64 .github/workflows/upload-referencia-temporario.yml
           git commit -m "Adicionar video de referencia para animacao"
           git push
