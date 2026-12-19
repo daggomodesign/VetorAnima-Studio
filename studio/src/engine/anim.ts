@@ -144,3 +144,36 @@ export function evalExpr(src: string, vars: Record<string, number>): number {
   return Number.isFinite(r) ? r : vars.v;
 }
 export const exprValid = (src: string) => !src || compileExpr(src) !== null;
+
+/** Converte um ciclo (loop/vai-e-vem) em chaves explícitas até o fim do plano, preservando a animação.
+ *  Depois disso cada quadro pode ser personalizado sem alterar as outras repetições. */
+export function bakeCycle(tr: Track, dur: number): boolean {
+  const ks = tr.k;
+  if (!tr.cycle || tr.cycle === 'none' || ks.length < 2) return false;
+  const s = ks[0].f, e = ks[ks.length - 1].f, span = e - s;
+  if (span <= 0) { tr.cycle = 'none'; return false; }
+  const swap: Record<string, InterpT> = { easeIn: 'easeOut', easeOut: 'easeIn' };
+  const out = new Map<number, Key>();
+  const put = (f: number, k: Key) => { if (f >= 0 && f <= dur - 1) out.set(f, k); };
+  const copy = (k: Key, f: number, v = k.v, i = k.i, c = k.c): Key => ({ f, v: JSON.parse(JSON.stringify(v)), i, ...(c ? { c: [...c] as Key['c'] } : {}), ...(k.sp ? { sp: [...k.sp] as Key['sp'] } : {}) });
+  for (const k of ks) put(k.f, copy(k, k.f));
+  for (let rep = 1; s + rep * span <= dur - 1 + span && rep < 10000; rep++) {
+    const off = s + rep * span;
+    if (tr.cycle === 'loop') {
+      for (const k of ks.slice(0, -1)) put(k.f - s + off, copy(k, k.f - s + off));
+    } else {
+      const back = rep % 2 === 1;
+      if (!back) { for (const k of ks.slice(0, -1)) put(k.f - s + off, copy(k, k.f - s + off)); continue; }
+      // trecho invertido: a chave em e−(g−s) recebe a interpolação do segmento original que termina em g
+      for (let j = ks.length - 1; j >= 1; j--) {
+        const g = ks[j], prev = ks[j - 1], f = off + (e - g.f);
+        const c = prev.c ? [1 - prev.c[2], 1 - prev.c[3], 1 - prev.c[0], 1 - prev.c[1]] as Key['c'] : undefined;
+        put(f, copy(g, f, g.v, swap[prev.i] ?? prev.i, c));
+      }
+    }
+  }
+  const last = Math.max(...out.keys());
+  if (last < dur - 1) { const v = evalTrack(tr, dur - 1); out.set(dur - 1, { f: dur - 1, v, i: 'linear' }); }
+  tr.k = [...out.values()].sort((a, b) => a.f - b.f); tr.cycle = 'none';
+  return true;
+}

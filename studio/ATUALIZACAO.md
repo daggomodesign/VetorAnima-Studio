@@ -1,3 +1,6 @@
+## 0.9.0-beta.2
+Correções de sobreposição e glitches do palco. Separação entre navegar (toque) e editar chaves (toque duplo, pressão longa, ◆). Editor de chaves ampliado e quadros interpolados ou de ciclo editáveis. Coluna de vista recolhível, joystick de pivô e faixa compacta de variantes. Novo modelo Faísca 360° (giro 2.5D). Versão alinhada em package.json/lockfile. Ver ENTREGA.md.
+
 > Histórico do ZIP de origem. Consulte ENTREGA.md e LEIA-ME.md para a versão 0.9.0-beta.1.
 
 # Vetorano — guia da atualização

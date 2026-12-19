@@ -1,3 +1,4 @@
+import { APP_TITLE } from './version';
 import {KeyEdit} from './ui/Timeline';
 import { useEffect } from 'react';
 import { useApp, initPersistence } from './core/store';
@@ -20,7 +21,7 @@ function accent(hex:string,bright:boolean){
 }
 let booted = false;
 export default function App() {
-  useEffect(()=>{document.title='Vetorano 0.9.0-beta.1 — Editor de animação vetorial 2D'},[]);
+  useEffect(()=>{document.title=APP_TITLE},[]);
   const keyEdit=useApp(s=>String(s.dialog)==='keyEdit');
   const screen = useApp((s) => s.screen), st = useApp((s) => s.settings);
   if (!booted) { booted = true; setLang(useApp.getState().settings.lang); }

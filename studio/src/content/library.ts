@@ -1,3 +1,4 @@
+import { turnFoxItem } from './turnfox';
 import {fox} from './fox';
 import {collection,streetKit} from './collection';
 // Biblioteca global offline (assets originais, licença CC0) + miniaturas.
@@ -147,7 +148,7 @@ const FX: Record<string, any> = {
 };
 const fxs = Object.entries(FX).map(([n, d]): LibItem => ({ id: 'fx-' + n, kind: 'effect-preset', name: n, objects: [], tracks: {}, ik: [], ext: [0, 0, 1, 1], license: LIC, data: d }));
 
-export const BUILTIN_LIBRARY: LibItem[] = [...chars, fox(), ...collection, ...streetKit, ...props, ...parts, ...faces, ...poses, ...MOTIONS.map(motionToLib), ...textures, ...fxs];
+export const BUILTIN_LIBRARY: LibItem[] = [...chars, fox(), turnFoxItem(), ...collection, ...streetKit, ...props, ...parts, ...faces, ...poses, ...MOTIONS.map(motionToLib), ...textures, ...fxs];
 export const CATEGORIES: { id: string; pt: string; kinds: string[] }[] = [
   { id: 'all', pt: 'Tudo', kinds: [] }, { id: 'character', pt: 'Personagens', kinds: ['character'] }, { id: 'part', pt: 'Partes corporais, mãos e rostos', kinds: ['part'] },
   { id: 'pose', pt: 'Poses', kinds: ['pose'] }, { id: 'expression', pt: 'Expressões', kinds: ['expression'] }, { id: 'motion', pt: 'Movimentos', kinds: ['motion'] },

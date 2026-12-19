@@ -1,0 +1,17 @@
+{
+ "version": "0.9.0-beta.2",
+ "browser": "Chromium headless (Playwright), toque emulado via CDP",
+ "date": "2026-12-19T11:28:55.502Z",
+ "ok": [
+  "toque único em quadro com chave só navega (inclusive voltar ao quadro 1)",
+  "toque duplo, pressão longa e botão ◆ abrem editar/apagar separados da navegação",
+  "editor de chaves: 13 chaves movidas para Q15 com valor decimal e desfeitas",
+  "quadro interpolado e repetição de ciclo convertidos em chaves editáveis (com desfazer)",
+  "joystick na ferramenta Pivô: pivô 0,-22 → 64.85,35.67, desenho parado",
+  "variantes em faixa de 293×46 px; fecha com Esc, toque fora ou escolha",
+  "coluna de vista recolhe e reabre pela aba",
+  "palco recortado e sem sobrepor a interface em 7 tamanhos; pinça não amplia a página",
+  "Faísca 360°: controle 0–360°, vistas, expressões, chaves e reprodução (parou em 249°)",
+  "sem erros de página nem requisições de rede"
+ ]
+}

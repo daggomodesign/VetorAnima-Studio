@@ -87,6 +87,8 @@ export function evalShot(shot: Shot, f: number, fps: number): Evald {
       if (r.o.d.orient) r.p.rotation = deg(Math.atan2(lm[1] * Math.cos(pt.a * Math.PI / 180) + lm[3] * Math.sin(pt.a * Math.PI / 180), lm[0] * Math.cos(pt.a * Math.PI / 180) + lm[2] * Math.sin(pt.a * Math.PI / 180))) + (r.o.d.orientOffset || 0);
     }
   }
+  // giro 2.5D: grupos com d.turn controlam vistas, paralaxe e ordem de desenho dos descendentes
+  for (const r of byId.values()) if (r.o.d.turn) applyTurn(r);
   const place = (r: R, pm: typeof I) => {
     r.lm = localMat(r.p); r.m = mul(pm, r.lm);
     for (const k of r.kids) place(k, r.m);
@@ -180,4 +182,63 @@ export function previewShot(shot:Shot, frame:number, fps:number){
   const hit=preview.get(shot);
   if(hit && hit.frame===frame && hit.fps===fps)return hit.value;
   const value=evalShot(shot,frame,fps);preview.set(shot,{frame,fps,value});return value;
+}
+
+// ───────────── Giro 2.5D (rig de vistas para personagens) ─────────────
+// Não é 3D verdadeiro: cada parte é um desenho 2D colocado num cilindro imaginário.
+// O grupo raiz tem d.turn e as propriedades animáveis p.turn (graus) e p.expr (expressão).
+// Cada parte pode ter d.tw (TurnSpec). Partes sem d.tw não se movem e ficam na profundidade 0.
+export interface TurnSpec {
+  /** azimute da posição em graus (0 = virado para a câmara) */ az?: number;
+  /** azimute para onde a superfície aponta (escorço e visibilidade); padrão = az */ fa?: number;
+  /** raio do cilindro: deslocamento horizontal = r·sen(az−giro) */ r?: number;
+  /** escala mínima do escorço: scaleX × (cx + (1−cx)·|cos|) */ cx?: number;
+  /** alongamento de perfil: scaleX × (1 + sx·|sen|) */ sx?: number;
+  /** espelhar conforme o lado: scaleX × clamp(flip·sen(az−giro), −1, 1) */ flip?: number;
+  /** visível só de frente ou só de costas, com transição suave */ show?: 'front' | 'back';
+  /** largura da transição em graus (padrão 14) */ fade?: number;
+  /** desvio de profundidade */ z?: number;
+  /** inclinação extra conforme o lado: rotation + rot·sen(az−giro) */ rot?: number;
+  /** expressões (valores inteiros de p.expr) em que a parte aparece */ ex?: number[];
+}
+export const TURN_VIEWS: [number, string][] = [[0, 'Frente'], [45, '¾ olhando à esquerda'], [90, 'Perfil olhando à esquerda'], [135, '¾ de costas'], [180, 'Costas'], [225, '¾ de costas (outro lado)'], [270, 'Perfil olhando à direita'], [315, '¾ olhando à direita']];
+const RAD = Math.PI / 180;
+const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export function turnSides(spec: TurnSpec, turn: number) {
+  const az = spec.az ?? 0, fa = spec.fa ?? az, d = (az - turn) * RAD, e = (fa - turn) * RAD;
+  return { s: Math.sin(d), c: Math.cos(d), sf: Math.sin(e), cf: Math.cos(e) };
+}
+function applyTurn(root: R) {
+  const th = Number(root.p.turn) || 0, ex = Math.round(Number(root.p.expr) || 0);
+  const depth = new Map<R, number>();
+  const walk = (r: R) => {
+    let moved = false;
+    for (const k of r.kids) {
+      const tw = k.o.d.tw as TurnSpec | undefined;
+      if (tw && !k.o.d.turn) {
+        const { s, c, sf, cf } = turnSides(tw, th), p = { ...k.p };
+        if (tw.az !== undefined && tw.r) p.x = (Number(p.x) || 0) + tw.r * s;
+        if (tw.rot) p.rotation = (Number(p.rotation) || 0) + tw.rot * s;
+        let sx = 1;
+        if (tw.cx !== undefined) sx *= tw.cx + (1 - tw.cx) * Math.abs(cf);
+        if (tw.sx) sx *= 1 + tw.sx * Math.abs(sf);
+        if (tw.flip) sx *= clamp(tw.flip * s, -1, 1);
+        if (sx !== 1) p.scaleX = (p.scaleX ?? 1) * (Math.abs(sx) < 0.02 ? (sx < 0 ? -0.02 : 0.02) : sx);
+        let op = 1; const fade = Math.sin((tw.fade ?? 14) * RAD);
+        if (tw.show === 'front') op *= smooth(-fade, fade, cf); else if (tw.show === 'back') op *= smooth(-fade, fade, -cf);
+        if (tw.ex && !tw.ex.includes(ex)) op = 0;
+        if (op < 1) p.opacity = (p.opacity ?? 1) * op;
+        (k as any).raw = k.p; k.p = p; depth.set(k, (tw.az !== undefined ? (tw.r || 0) * c : 0) + (tw.z || 0)); moved = true;
+      }
+      if (!k.o.d.turn) walk(k);
+    }
+    if (moved) r.kids.sort((a, b) => (depth.get(a) ?? 0) - (depth.get(b) ?? 0));
+  };
+  walk(root);
+}
+/** Raiz de giro que contém o objeto (ou o próprio objeto). */
+export function turnRootOf(shot: Shot, id: string | undefined | null): string | null {
+  let o = id ? shot.objects.find((x) => x.id === id) : undefined; let guard = 0;
+  while (o && guard++ < 200) { if (o.d.turn) return o.id; o = o.parent ? shot.objects.find((x) => x.id === o!.parent) : undefined; }
+  return null;
 }

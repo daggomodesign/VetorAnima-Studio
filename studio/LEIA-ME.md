@@ -1,14 +1,21 @@
-# Vetorano 0.9.0-beta.1 — edição por partes e quadros
+# Vetorano 0.9.0-beta.2 — edição por partes e quadros
 
 Abra `Vetorano-offline.html` no navegador, sem servidor e sem rede. Não é necessário instalar nada para usar o HTML. No celular, use um navegador capaz de executar arquivos HTML locais, não uma prévia de documento. O projeto fonte inclui também a PWA. Use uma das quatro capas em Projetos para criar uma cópia editável ou abra Modelos para ver os 10 projetos. Consulte ENTREGA.md para as alterações, limitações e testes desta versão.
+
+### Novidades da 0.9.0-beta.2 (detalhes em ENTREGA.md)
+- **Quadros:** um toque só navega. Para editar ou apagar chaves, use toque duplo, pressão longa, botão direito ou o botão ◆ do transporte. Em quadros interpolados ou repetidos por ciclo, «Criar chave neste quadro e editar» torna o quadro personalizável sem mudar a animação.
+- **Coluna de vista:** recolha com › e reabra pela aba ‹ na borda direita do palco.
+- **Pivô:** com a ferramenta Pivô e um objeto selecionado, arraste o joystick. O desenho fica parado no quadro e o novo centro vale para toda a animação.
+- **Variantes de ferramenta:** aparecem numa faixa compacta de ícones. Feche com ×, Esc ou um toque fora.
+- **Modelo Faísca 360°:** selecione o modelo em Modelos e use a barra «Giro 360°» no palco. O slider vai de 0° a 360°; há vistas prontas, expressões, ◆ para gravar chave e ⋯ para inserir um giro completo. É um giro 2.5D por vistas e paralaxe, não 3D verdadeiro (veja as limitações em ENTREGA.md).
 
 ### Atualização de interface
 
 - Curvas abre sem o inspetor de câmara. Use a seta para baixo para recolher e a seta para cima para reabrir. A aba Compor mantém busca e categorias separadas da grade rolável. Escolha uma miniatura e use Inserir, ou dê dois toques nela.
 - Toque em ↔ ou ↕ para limitar o arraste do joystick a um eixo da tela. A seta destacada e Só X/Y mostram a restrição. Repita para liberar. Em Pivô, selecione apenas um objeto. O painel continua aberto na reprodução; o arraste edita o quadro em que começou. Campos numéricos e seleção de chave pausam.
-- Toque no quadro com ◆ para editar ou apagar chaves. O número entre parênteses informa quantas estão agrupadas. Expanda a camada para isolar uma propriedade. Para ver variantes, mantenha pressionado ou toque novamente na ferramenta ativa.
+- Toque duplo, pressão longa ou o botão ◆ do transporte editam ou apagam chaves (um toque só navega). O número entre parênteses informa quantas estão agrupadas. Expanda a camada para isolar uma propriedade. Para ver variantes, mantenha pressionado ou toque novamente na ferramenta ativa.
 - Preferências → Tema: Claro, Escuro, Azul-noturno e Preto AMOLED. Os temas alteram a interface, não as cores dos projetos.
-- Validação automatizada em Chromium, sem teste em celular físico. Para repetir: npm ci, npx playwright install chromium, npx tsx src/diag/run-node.ts, npx tsx src/diag/smoke-ui.tsx, node scripts/test-interface.mjs, node scripts/test-touch.mjs e node scripts/test-mouse.cjs. Gere o HTML após mudanças com python3 build_offline.py.
+- Validação automatizada em Chromium, sem teste em celular físico. Para repetir: npm ci, npx playwright install chromium, npx tsx src/diag/run-node.ts, npx tsx src/diag/smoke-ui.tsx, node scripts/test-interface.mjs, node scripts/test-touch.mjs, node scripts/test-mouse.cjs e node scripts/test-beta2.mjs. Gere o HTML após mudanças com python3 build_offline.py.
 
 ### Edição por partes
 Em Partes, toque no nome para selecionar só aquele objeto. Para combinar, marque as caixas e toque em Concluir. Toque em outro ponto para acrescentar mais itens. A lista mostra os itens marcados e o caminho na hierarquia. As setas restringem o eixo do joystick, sem mover a seleção. Fino reduz a sensibilidade do arraste. Se pai e filho estiverem selecionados, o filho acompanha o pai sem transformação duplicada. Os campos numéricos aparecem para um alvo individual. Use o ícone de uma aba para abrir ou recolher o painel. Em paisagem estreita a timeline compacta fica ao lado do desenho.

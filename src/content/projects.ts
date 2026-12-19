@@ -1,5 +1,6 @@
 import {mkPath} from '../engine/geom';
 import {featured,compose} from './collection';
+import {buildTurnFoxShot} from './turnfox';
 // Criação de projetos e modelos (templates) — cada modelo é um projeto real e editável.
 import type { Asset, Project } from '../core/types';
 import { FORMAT, FORMAT_VERSION } from '../core/types';
@@ -80,4 +81,7 @@ export const TEMPLATES: TemplateDef[] = [
   ...featured.map(([id,name,category],i)=>({id,name,category,desc:['Flutuação e balanço com ciclos independentes.','Olhos, cabeça e cauda com ritmos próprios.','Propulsão pulsante e oscilação em órbita.','Ondas, gaivotas e balanço do casco.'][i],build:()=>{
     const project=blankProject(name,1280,720,24,category);project.meta.template=id;project.meta.license='CC0';compose(project.scenes[0].shots[0],i);return {project};
   }})),
+  { id: 'turnaround', name: 'Faísca 360° (giro do personagem)', desc: 'Raposa com controle de giro de 0° a 360°, vistas, expressões e animação na timeline. Giro 2.5D por vistas e paralaxe, não 3D verdadeiro.', category: 'Personagens', build: () => {
+    const p = blankProject('Faísca 360°', 1280, 720, 24, 'Personagens'); buildTurnFoxShot(p); p.meta.template = 'turnaround'; p.meta.license = 'CC0'; return { project: p };
+  } },
 ];

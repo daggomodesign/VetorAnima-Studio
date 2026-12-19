@@ -1,65 +1,71 @@
 {
-  "library": 75,
+  "library": 76,
   "report": [
     {
       "id": "blank",
       "shots": 1,
       "sampledFrames": 28,
-      "vanimBytes": 429
+      "vanimBytes": 428
     },
     {
       "id": "vertical",
       "shots": 1,
       "sampledFrames": 32,
-      "vanimBytes": 905
+      "vanimBytes": 904
     },
     {
       "id": "walker",
       "shots": 1,
       "sampledFrames": 24,
-      "vanimBytes": 2686
+      "vanimBytes": 2694
     },
     {
       "id": "ball",
       "shots": 1,
       "sampledFrames": 22,
-      "vanimBytes": 1083
+      "vanimBytes": 1080
     },
     {
       "id": "explainer",
       "shots": 1,
       "sampledFrames": 34,
-      "vanimBytes": 1397
+      "vanimBytes": 1400
     },
     {
       "id": "lipsync",
       "shots": 1,
       "sampledFrames": 28,
-      "vanimBytes": 3146
+      "vanimBytes": 3138
     },
     {
       "id": "air",
       "shots": 1,
       "sampledFrames": 30,
-      "vanimBytes": 2830
+      "vanimBytes": 2831
     },
     {
       "id": "cat",
       "shots": 1,
       "sampledFrames": 24,
-      "vanimBytes": 2368
+      "vanimBytes": 2364
     },
     {
       "id": "rocket",
       "shots": 1,
       "sampledFrames": 24,
-      "vanimBytes": 2960
+      "vanimBytes": 2961
     },
     {
       "id": "sea",
       "shots": 1,
       "sampledFrames": 30,
-      "vanimBytes": 2797
+      "vanimBytes": 2800
+    },
+    {
+      "id": "turnaround",
+      "shots": 1,
+      "sampledFrames": 42,
+      "vanimBytes": 4101
     }
   ]
 }

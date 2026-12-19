@@ -149,3 +149,37 @@ textarea.inp { height: auto; padding: 6px; }
 @media(min-width:941px) and (max-height:820px){.manager .brand{height:57px}.manager .navigation,.manager .navigation nav button{height:52px;min-height:52px}.filters{padding:17px 0}.welcome{min-height:clamp(190px,29vh,236px)}.headingRow{margin:20px 0 12px}.cover strong{padding:12px 14px}.manager footer.bar{min-height:40px}.projects{padding-bottom:20px}.start{padding-block:22px}.start p{margin:7px 0 19px}.foxtrot{width:min(65%,78vh);mask-image:linear-gradient(90deg,transparent,#000 18%)}}
 @media(min-width:941px) and (min-height:821px){.foxtrot{max-width:875px}}
 @media(max-width:780px){.brand>svg{width:30px}}
+
+/* ===== 0.9.0-beta.2 ===== */
+/* Palco isolado: o desenho nunca pinta fora da sua área nem por cima da interface (recorte + contenção de pintura). */
+.stageCanvas{isolation:isolate;contain:layout paint style;z-index:0}
+.stageArea{isolation:isolate}
+.studio{touch-action:manipulation}
+/* Coluna de vista recolhível */
+.vtools .vtClose{border-top:1px solid var(--line);border-radius:0 0 6px 6px}
+.vtoolsTab{position:absolute;top:8px;right:0;z-index:6;display:flex;align-items:center;gap:1px;height:40px;padding:0 6px 0 4px;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18);touch-action:manipulation}
+.vtoolsTab:active{background:var(--panel2)}
+/* Variantes da ferramenta: faixa compacta junto à barra */
+.toolFly{position:fixed;z-index:61;display:flex;align-items:center;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.28);max-width:calc(100vw - 12px);overflow-x:auto;scrollbar-width:none}
+.toolFly .ib{width:38px;height:38px;flex:none}
+.toolFly .favDot{position:absolute;top:1px;right:3px;font-size:9px;font-style:normal;color:var(--warn)}
+.toolFly .flySep{width:1px;height:24px;background:var(--line);margin:0 2px;flex:none}
+/* Faixa de quadros: toque navega; toque duplo/pressão longa abre ações */
+.strip button{touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.strip button:active:after{content:'';position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:var(--accent);transform-origin:left;animation:holdVA .45s linear}
+.strip button[aria-current=true][data-key]{box-shadow:inset 0 0 0 2px var(--c-cam)}
+/* Editor de chaves */
+.modal.keyEdit{max-width:460px;display:flex;flex-direction:column;gap:10px;padding:12px 14px max(12px,env(safe-area-inset-bottom))}
+.keyRows{overflow-y:auto;max-height:52dvh;display:grid;gap:8px}
+.keyRow{display:grid;gap:4px;padding:6px 0;border-top:1px solid var(--line)}
+.keyRow .row{flex-wrap:wrap}
+.pivotHint{flex:3;font-size:12px;color:var(--mute);white-space:normal;line-height:1.25;padding:0 4px;min-width:140px}
+/* Controle de giro 360° */
+.turnBar{position:absolute;left:8px;bottom:8px;z-index:7;display:grid;gap:3px;width:min(440px,calc(100% - 16px));padding:4px 6px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.turnRow{display:flex;align-items:center;gap:4px;min-width:0}
+.turnRow input[type=range]{flex:1;min-width:80px;height:32px;accent-color:var(--accent);touch-action:none}
+.turnRow select{flex:1;min-width:0;height:32px}
+.turnIcon{color:var(--accent);display:flex}
+.turnVal{min-width:40px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.turnPill{position:absolute;left:8px;bottom:8px;z-index:7;display:flex;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 94%,transparent);color:var(--ink);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+@media(max-height:560px){.turnBar{grid-template-columns:1fr 1fr;width:min(620px,calc(100% - 16px))}.turnBar .turnRow:first-child{grid-column:1/-1}}

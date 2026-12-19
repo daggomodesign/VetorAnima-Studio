@@ -1,4 +1,4 @@
-import {PartList} from './Precision';
+import {PartList, Precision} from './Precision';
 import { useEffect, useRef, useState } from 'react';
 import { useApp, type Mode, type Panel, type ToolId } from '../core/store';
 import Canvas from './Canvas';
@@ -7,6 +7,7 @@ import Toolbar, { TOOLS } from './Toolbar';
 import PropsPanel, { ContextBar } from './Props';
 import { LayersPanel, ProjPanel, RigPanel, CharsPanel } from './Panels';
 import LibraryPanel from './Library';
+import TurnBar from './TurnBar';
 import { IBtn } from './widgets';
 import { t } from '../i18n';
 import { Ic } from './Icons';
@@ -113,8 +114,24 @@ function Tutorial() {
   );
 }
 
+function usePinchGuard() {
+  // Impede o zoom da página inteira por pinça/gesto fora do palco (o palco trata a sua própria pinça).
+  useEffect(() => {
+    const o: AddEventListenerOptions = { passive: false };
+    const move = (e: TouchEvent) => { if (e.touches.length > 1 && !(e.target as Element | null)?.closest?.('.stageCanvas')) e.preventDefault(); };
+    const gesture = (e: Event) => e.preventDefault();
+    document.addEventListener('touchmove', move, o); document.addEventListener('gesturestart', gesture, o); document.addEventListener('gesturechange', gesture, o);
+    return () => { document.removeEventListener('touchmove', move, o); document.removeEventListener('gesturestart', gesture, o); document.removeEventListener('gesturechange', gesture, o); };
+  }, []);
+}
+function useStoredFlag(key: string, initial = true): [boolean, (v: boolean) => void] {
+  const [v, setV] = useState(() => { try { const s = localStorage.getItem(key); return s === null ? initial : s === '1'; } catch { return initial; } });
+  return [v, (n: boolean) => { setV(n); try { localStorage.setItem(key, n ? '1' : '0'); } catch { /* sem armazenamento */ } }];
+}
+
 export default function Studio() {
-  const S = useApp(); const wide = useWide(); const project = S.project!; usePlayback(); useKeys();
+  const S = useApp(); const wide = useWide(); const project = S.project!; usePlayback(); useKeys(); usePinchGuard();
+  const [vtOpen, setVt] = useStoredFlag('va-vtools');
   const fl = flatShots(project); const cur = fl.find((x) => x.shot.id === S.shotId) ?? fl[0];
   const goMode = (m: Mode) => S.setMode(m);
   const menu = (p: { x: number; y: number }) => S.set({ menu: { x: p.x, y: p.y + 30, items: [
@@ -175,12 +192,16 @@ export default function Studio() {
         <div className="editColumn" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
           <div className="stageArea"><Canvas />
           {S.zen && <div style={{ position: 'absolute', top: 8, right: 8, display: 'flex', gap: 4, background: 'var(--panel)', borderRadius: 6, padding: 2, opacity: 0.9 }}><IBtn icon="play" label={t('Reproduzir')} on={S.playing} onClick={() => S.set({ playing: !S.playing })} sm /><IBtn icon="collapse" label={t('Sair do modo sem distrações')} onClick={() => S.set({ zen: false })} sm /></div>}
-          {!wide && !S.zen && <div className="vtools" role="toolbar" aria-label={t('Vista')}>
+          {!wide && !S.zen && (vtOpen ? <div className="vtools" role="toolbar" aria-label={t('Vista')}>
             {viewBtns}
             {S.prevMode !== S.mode && <IBtn icon="left" label={t('Voltar ao modo anterior: ') + t(MODES.find((x) => x[0] === S.prevMode)![1])} sm onClick={() => S.backMode()} />}
-          </div>}
+            <IBtn icon="chevR" className="vtClose" label={t('Recolher ferramentas de vista')} onClick={() => setVt(false)} sm />
+          </div> : <button className="vtoolsTab" aria-label={t('Mostrar ferramentas de vista')} title={t('Ferramentas de vista')} aria-expanded={false} onClick={() => setVt(true)}><Ic n="chevL" s={15} /><Ic n="zoomfit" s={16} /></button>)}
+          <TurnBar />
           </div>
           {!S.zen && <>{!S.precision && (S.tool!=='select'||(S.mode==='draw'&&!!S.sel.length))&&<ContextBar />}
+            {/* Ferramenta Pivô com um objeto: joystick de pivô sempre disponível, mesmo com painel aberto */}
+            {S.tool==='pivot'&&S.sel.length===1&&S.viewMode==='edit'&&!S.penActive&&<section className="compactVA pivotPad" aria-label={t('Joystick do pivô')}><Precision key={'pv'+S.sel[0]} pivotOnly/></section>}
             {!wide && S.panelOpen && <div className="panel mobilePanel" style={{ height:S.panel==='lib'?'clamp(241px,36dvh,320px)':'clamp(110px,25dvh,240px)' , borderLeft: 0, borderTop: '1px solid var(--line)' }}>{panelBody}</div>}
             {bottomBar}
             <Toolbar />

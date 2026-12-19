@@ -80,8 +80,8 @@ export default function Canvas() {
   const onionStr = useMemo(() => {
     if (!onion.on || playing || !shot || viewMode !== 'edit') return '';
     let s = '';
-    for (let i = onion.before; i >= 1; i--) { const f = frame - i * onion.step; if (f >= 0) s += `<g opacity="${onion.opB * (1 - (i - 1) / (onion.before + 1))}">${contentSVG(evalShot(shot, f, fps), { W, H, quality: 'light', tint: onion.cB, ids: false })}</g>`; }
-    for (let i = 1; i <= onion.after; i++) { const f = frame + i * onion.step; if (f < shot.dur) s += `<g opacity="${onion.opA * (1 - (i - 1) / (onion.after + 1))}">${contentSVG(evalShot(shot, f, fps), { W, H, quality: 'light', tint: onion.cA, ids: false })}</g>`; }
+    for (let i = onion.before; i >= 1; i--) { const f = frame - i * onion.step; if (f >= 0) s += `<g opacity="${onion.opB * (1 - (i - 1) / (onion.before + 1))}">${contentSVG(evalShot(shot, f, fps), { W, H, quality: 'light', tint: onion.cB, ids: false, pre: `ob${i}_` })}</g>`; }
+    for (let i = 1; i <= onion.after; i++) { const f = frame + i * onion.step; if (f < shot.dur) s += `<g opacity="${onion.opA * (1 - (i - 1) / (onion.after + 1))}">${contentSVG(evalShot(shot, f, fps), { W, H, quality: 'light', tint: onion.cA, ids: false, pre: `oa${i}_` })}</g>`; }
     return s;
   }, [onion, frame, shot, playing, viewMode, fps, W, H]);
   useLayoutEffect(() => { if (onionG.current) onionG.current.innerHTML = onionStr; }, [onionStr]);
@@ -528,6 +528,8 @@ export default function Canvas() {
   const camTool = tool === 'camera';
   const camUp = ap([Math.cos((cam.rotation * Math.PI) / 180), Math.sin((cam.rotation * Math.PI) / 180), -Math.sin((cam.rotation * Math.PI) / 180), Math.cos((cam.rotation * Math.PI) / 180), cam.x, cam.y], 0, -ch / 2 - 34 * k);
   const guides = shot.guides;
+  // limites da área visível (em unidades do palco), com margem: evita coordenadas gigantes, que causam artefatos de rasterização
+  const vr = Math.hypot(size.w, size.h) / view.zoom + 40 * k, vx0 = Math.round(view.x - vr), vx1 = Math.round(view.x + vr), vy0 = Math.round(view.y - vr), vy1 = Math.round(view.y + vr);
   const gridId = 'gridp';
   // réguas
   const rul = snap.rulers && view.rot === 0 && viewMode === 'edit';
@@ -538,13 +540,15 @@ export default function Canvas() {
     return out;
   };
   return (
-    <div ref={wrap} className="relative flex-1 overflow-hidden" style={{ touchAction: 'none', background: 'var(--canvas)', cursor: tool === 'hand' ? 'grab' : tool === 'select' ? 'default' : 'crosshair', minHeight: 120 }}
+    <div ref={wrap} className="stageCanvas relative flex-1 overflow-hidden" style={{ touchAction: 'none', background: 'var(--canvas)', cursor: tool === 'hand' ? 'grab' : tool === 'select' ? 'default' : 'crosshair', minHeight: 120 }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
       onPointerLeave={() => undefined}>
-      <svg width={size.w} height={size.h} style={{ position: 'absolute', inset: 0, display: 'block' }} role="img" aria-label={t('Área de desenho')}>
+      <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, display: 'block', overflow: 'hidden' }} role="img" aria-label={t('Área de desenho')}>
         <defs><pattern id={gridId} width={snap.size} height={snap.size} patternUnits="userSpaceOnUse"><path d={`M${snap.size} 0H0V${snap.size}`} fill="none" stroke="rgba(80,90,110,.35)" strokeWidth={k} /></pattern></defs>
         <g transform={vt}>
-          <rect x={0} y={0} width={W} height={H} fill={viewMode === 'camera' ? '#000' : shot.bg} style={{ filter: 'drop-shadow(0 2px 8px rgba(0,0,0,.35))' }} />
+          {/* sombra simples, sem filtro CSS: filtros em áreas grandes falham na GPU de celulares ao ampliar */}
+          <rect x={2 * k} y={3 * k} width={W} height={H} fill="rgba(0,0,0,.22)" pointerEvents="none" />
+          <rect x={0} y={0} width={W} height={H} fill={viewMode === 'camera' ? '#000' : shot.bg} />
           <g ref={onionG} pointerEvents="none" />
           <g ref={sceneG} />
           {S.penActive&&G.current?.type==='pen'&&(()=>{
@@ -560,9 +564,9 @@ export default function Canvas() {
               {ns.map((n,i)=>{const [cx,cy]=pt(n.x,n.y);return <circle key={i} cx={cx} cy={cy} r={(i?4:8)*k} stroke="#4823cd" fill={i?'white':'#ffce49'} strokeWidth={2*k}/>})}
             </g>
           })()}
-          {viewMode === 'edit' && <path d={`M-100000 -100000H100000V100000H-100000Z M0 0V${H}H${W}V0Z`} fillRule="evenodd" fill="rgba(60,66,80,.28)" pointerEvents="none" />}
+          {viewMode === 'edit' && <path d={`M${vx0} ${vy0}H${vx1}V${vy1}H${vx0}Z M0 0V${H}H${W}V0Z`} fillRule="evenodd" fill="rgba(60,66,80,.28)" pointerEvents="none" />}
           {viewMode === 'edit' && snap.show && <rect x={0} y={0} width={W} height={H} fill={`url(#${gridId})`} pointerEvents="none" />}
-          {viewMode === 'edit' && guides.map((g) => <g key={g.id}><line x1={g.axis === 'v' ? g.pos : -5000} x2={g.axis === 'v' ? g.pos : 6000} y1={g.axis === 'h' ? g.pos : -5000} y2={g.axis === 'h' ? g.pos : 6000} stroke="#18b6d6" strokeWidth={k} pointerEvents="none" /><line data-guide={g.id} data-axis={g.axis} x1={g.axis === 'v' ? g.pos : -5000} x2={g.axis === 'v' ? g.pos : 6000} y1={g.axis === 'h' ? g.pos : -5000} y2={g.axis === 'h' ? g.pos : 6000} stroke="transparent" strokeWidth={14 * k} style={{ cursor: g.axis === 'v' ? 'ew-resize' : 'ns-resize' }} /></g>)}
+          {viewMode === 'edit' && guides.map((g) => <g key={g.id}><line x1={g.axis === 'v' ? g.pos : vx0} x2={g.axis === 'v' ? g.pos : vx1} y1={g.axis === 'h' ? g.pos : vy0} y2={g.axis === 'h' ? g.pos : vy1} stroke="#18b6d6" strokeWidth={k} pointerEvents="none" /><line data-guide={g.id} data-axis={g.axis} x1={g.axis === 'v' ? g.pos : vx0} x2={g.axis === 'v' ? g.pos : vx1} y1={g.axis === 'h' ? g.pos : vy0} y2={g.axis === 'h' ? g.pos : vy1} stroke="transparent" strokeWidth={14 * k} style={{ cursor: g.axis === 'v' ? 'ew-resize' : 'ns-resize' }} /></g>)}
           {viewMode === 'edit' && (
             <g>
               <polygon points={poly(ccs)} fill="none" stroke="var(--c-cam)" strokeWidth={(camTool ? 2.5 : 1.3) * k} strokeDasharray={camTool ? undefined : `${6 * k} ${4 * k}`} pointerEvents="none" />
@@ -572,13 +576,13 @@ export default function Canvas() {
             </g>
           )}
           {overlay}
-          {fx.lines?.map((l: any, i: number) => <line key={i} x1={l.x ?? -5000} x2={l.x ?? 6000} y1={l.y ?? -5000} y2={l.y ?? 6000} stroke="#e0342b" strokeWidth={k} strokeDasharray={`${4 * k} ${3 * k}`} pointerEvents="none" />)}
+          {fx.lines?.map((l: any, i: number) => <line key={i} x1={l.x ?? vx0} x2={l.x ?? vx1} y1={l.y ?? vy0} y2={l.y ?? vy1} stroke="#e0342b" strokeWidth={k} strokeDasharray={`${4 * k} ${3 * k}`} pointerEvents="none" />)}
           {fx.marq && <rect x={Math.min(fx.marq.x0, fx.marq.x1)} y={Math.min(fx.marq.y0, fx.marq.y1)} width={Math.abs(fx.marq.x1 - fx.marq.x0)} height={Math.abs(fx.marq.y1 - fx.marq.y0)} fill="rgba(47,111,237,.12)" stroke="var(--accent)" strokeWidth={k} strokeDasharray={`${4 * k} ${3 * k}`} pointerEvents="none" />}
           {fx.lasso && <polyline points={poly(fx.lasso)} fill="rgba(47,111,237,.1)" stroke="var(--accent)" strokeWidth={k} pointerEvents="none" />}
           {fx.stroke && <polyline points={poly(fx.stroke)} fill="none" stroke={useApp.getState().toolOpts.stroke} strokeWidth={useApp.getState().toolOpts.brush} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" opacity={0.8} />}
         </g>
       </svg>
-      {rul && <svg width={size.w} height={size.h} style={{ position: 'absolute', inset: 0 }} pointerEvents="none"><rect width={size.w} height={20} fill="var(--panel)" opacity=".92" /><rect width={20} height={size.h} fill="var(--panel)" opacity=".92" />{ticks('x')}{ticks('y')}<rect data-ruler="h" width={size.w} height={20} fill="transparent" pointerEvents="all" style={{ cursor: 'ns-resize' }} /><rect data-ruler="v" width={20} height={size.h} fill="transparent" pointerEvents="all" style={{ cursor: 'ew-resize' }} /></svg>}
+      {rul && <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }} pointerEvents="none"><rect width={size.w} height={20} fill="var(--panel)" opacity=".92" /><rect width={20} height={size.h} fill="var(--panel)" opacity=".92" />{ticks('x')}{ticks('y')}<rect data-ruler="h" width={size.w} height={20} fill="transparent" pointerEvents="all" style={{ cursor: 'ns-resize' }} /><rect data-ruler="v" width={20} height={size.h} fill="transparent" pointerEvents="all" style={{ cursor: 'ew-resize' }} /></svg>}
       {viewMode === 'camera' && <div className="lbl" style={{ position: 'absolute', left: 8, top: 6, background: 'var(--panel)', padding: '2px 8px', borderRadius: 4, opacity: 0.9, pointerEvents: 'none' }}>{t('Vista da câmara (pré-visualização)')}</div>}
       {S.penActive && (
         <div className="row" style={{ position: 'absolute', left: '50%', bottom: 12, transform: 'translateX(-50%)', background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: 8, padding: 4, boxShadow: '0 4px 16px rgba(0,0,0,.25)' }}>

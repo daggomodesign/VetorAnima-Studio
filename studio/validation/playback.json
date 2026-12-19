@@ -15,7 +15,7 @@
     },
     "name": "Vertical 9:16 (redes sociais)",
     "distinctFramesIn1020ms": 31,
-    "pausedAt": "34"
+    "pausedAt": "33"
   },
   {
     "viewport": {
@@ -24,7 +24,7 @@
     },
     "name": "Personagem a caminhar (rig)",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "27"
+    "pausedAt": "26"
   },
   {
     "viewport": {
@@ -32,8 +32,8 @@
       "height": 844
     },
     "name": "Bola saltitante (squash & stretch)",
-    "distinctFramesIn1020ms": 26,
-    "pausedAt": "27"
+    "distinctFramesIn1020ms": 25,
+    "pausedAt": "26"
   },
   {
     "viewport": {
@@ -51,7 +51,7 @@
     },
     "name": "Lip sync (personagem a falar)",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "27"
+    "pausedAt": "26"
   },
   {
     "viewport": {
@@ -87,7 +87,7 @@
     },
     "name": "Velejantes",
     "distinctFramesIn1020ms": 25,
-    "pausedAt": "27"
+    "pausedAt": "26"
   },
   {
     "viewport": {
@@ -113,7 +113,7 @@
       "height": 800
     },
     "name": "Personagem a caminhar (rig)",
-    "distinctFramesIn1020ms": 26,
+    "distinctFramesIn1020ms": 25,
     "pausedAt": "26"
   },
   {
@@ -149,8 +149,8 @@
       "height": 800
     },
     "name": "Viagem de balão",
-    "distinctFramesIn1020ms": 25,
-    "pausedAt": "26"
+    "distinctFramesIn1020ms": 26,
+    "pausedAt": "27"
   },
   {
     "viewport": {

@@ -9,8 +9,8 @@ import { evalShot, flatShots } from '../engine/scene';
 import { timecode } from '../core/util';
 import { assetURL } from '../io/assets';
 import { decodeAsset, peaks } from '../io/audio';
-import { exprValid } from '../engine/anim';
-import type { InterpT } from '../core/types';
+import { exprValid, cycleFrame, bakeCycle, evalTrack, setKey } from '../engine/anim';
+import type { InterpT, Shot } from '../core/types';
 import CurveEditor from './Curves';
 import TimelineInfo from './TimelineInfo';
 import { HEAD, INTERP_LIST, INTERP_META, ROW, TYPE_ICON, ancestorsOf, buildRows, fmtVal, keyId, propLabel, rowCells, type Cell, type Row } from './tlModel';
@@ -35,6 +35,7 @@ export function Transport({keyed=false}:{keyed?:boolean}={}) {
   const S = useApp(); const { project, shot } = useSceneInfo(); const a = S;
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const go = (f: number) => {a.set({playing:false});a.setFrame(f)};
+  const hereKeys = useMemo(() => keysAt(shot, S.sel, S.frame).length, [shot, S.sel, S.frame]);
   const jump = (dir: 1 | -1) => {
     const fs = keyFrames(shot, S.sel); const f = dir > 0 ? fs.find((x) => x > S.frame) : [...fs].reverse().find((x) => x < S.frame);
     if (f === undefined) a.toast(dir > 0 ? t('Não há chaves à frente.') : t('Não há chaves atrás.')); else go(f);
@@ -50,7 +51,8 @@ export function Transport({keyed=false}:{keyed?:boolean}={}) {
       </div>
       <IBtn icon="keyprev" label={t('Ir à chave anterior')} onClick={() => jump(-1)} sm />
       <IBtn icon="keynext" label={t('Ir à chave seguinte')} onClick={() => jump(1)} sm />
-      <IBtn icon="keyadd" label={t('Criar chave de pose na seleção (K)')} fam="cam" sm onClick={() => { if (!S.sel.length) { a.toast(t('Selecione um objeto.')); return; } a.mutate('Keyframe de pose', (p) => keyPose(shotOf(p, S.shotId), evalShot(shot, S.frame, project.fps), S.sel, S.frame)); }} />
+      {hereKeys ? <IBtn icon="key" className="keyBtn" label={t('Chaves do quadro {n}: editar ou apagar', { n: S.frame + 1 }) + ` (${hereKeys})`} fam="cam" on sm onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); frameActions(S.frame, r.left, r.bottom); }} />
+        : <IBtn icon="keyadd" className="keyBtn" label={t('Criar chave de pose na seleção (K)')} fam="cam" sm onClick={(e) => { if (!S.sel.length) { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); frameActions(S.frame, r.left, r.bottom); return; } a.mutate('Keyframe de pose', (p) => keyPose(shotOf(p, S.shotId), evalShot(shot, S.frame, project.fps), S.sel, S.frame)); }} />}
       {keyed?<span className="keyed" title={t('Este painel sempre grava chaves no quadro atual')}>◆ {t('Auto')}</span>:<button className="btn sm" onClick={() => S.setSettings({ autoKey: !S.settings.autoKey })} title={t('Auto-key: cria chaves ao editar um objeto')} aria-pressed={S.settings.autoKey} style={{ padding: '0 6px', gap: 3, margin: '0 2px', flex: 'none', ...(S.settings.autoKey ? { background: 'var(--c-cam)', borderColor: 'var(--c-cam)', color: '#fff' } : {}) }}><Ic n="rec" s={12} />{t('Auto')}</button>}
       <IBtn icon="more" label={t('Mais opções de reprodução')} sm on={!!menu || S.onion.on || !!S.range || S.playScope === 'all' || S.loopMode !== 'loop'} onClick={(e) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setMenu({ x: r.right - 290, y: r.bottom + 4 }); }} />
       {menu && <TransportMenu {...menu} onClose={() => setMenu(null)} />}
@@ -106,37 +108,111 @@ function Scrubber() {
 }
 
 // ───────────────────────────── Estrutura principal ─────────────────────────────
+/** Chaves reais no quadro n (da seleção ou de todo o plano). */
+function keysAt(sh:Shot,sel:string[],n:number):KeySel[]{
+  const ids=sel.length?sel:Object.keys(sh.tracks);
+  return ids.flatMap(id=>Object.entries(sh.tracks[id]||{}).filter(([,tr])=>tr.k.some(k=>k.f===n)).map(([prop])=>({id,prop,f:n})));
+}
+/** Trilhas cujo valor no quadro n vem da repetição de um ciclo (sem chave própria). */
+function cycledAt(sh:Shot,sel:string[],n:number){
+  const ids=sel.length?sel:Object.keys(sh.tracks),out:{id:string,prop:string,src:number}[]=[];
+  for(const id of ids)for(const [prop,tr] of Object.entries(sh.tracks[id]||{})){const src=cycleFrame(tr,n);if(src!==n&&!tr.k.some(k=>k.f===n))out.push({id,prop,src});}
+  return out;
+}
+/** Cria chaves no quadro n com os valores atuais (a animação não muda) para poder personalizá-las. */
+function keyHere(n:number):KeySel[]{
+  const s=useApp.getState(),sel=s.sel,made:KeySel[]=[];
+  s.mutate(t('Chave')+' · '+(n+1),p=>{
+    const shot=shotOf(p,s.shotId);
+    for(const id of sel.length?sel:Object.keys(shot.tracks)){
+      const animated=Object.entries(shot.tracks[id]||{}).filter(([,tr])=>tr.k.length);
+      if(animated.length){for(const [prop,tr] of animated){
+        if(tr.cycle&&tr.cycle!=='none'&&cycleFrame(tr,n)!==n)bakeCycle(tr,shot.dur);
+        const v=evalTrack(tr,n);if(v===undefined)continue;
+        setKey(tr,n,JSON.parse(JSON.stringify(v)),s.settings.interp as InterpT);made.push({id,prop,f:n});
+      }}else if(sel.includes(id)&&id!=='camera'){
+        keyPose(shot,evalShot(shot,n,p.fps),[id],n);
+        for(const [prop,tr] of Object.entries(shot.tracks[id]||{}))if(tr.k.some(k=>k.f===n))made.push({id,prop,f:n});
+      }
+    }
+  });
+  return made;
+}
+function editKeys(keys:KeySel[]){const s=useApp.getState();s.set({playing:false,keySel:keys,menu:null});s.openDialog('keyEdit',keys);}
+function removeKeys(keys:KeySel[]){
+  const s=useApp.getState();if(!keys.length)return;
+  if(keys.length>1&&!confirm(t('Apagar {n} chaves?',{n:keys.length})))return;
+  s.mutate('Apagar chave',p=>deleteKeys(shotOf(p,s.shotId),keys));s.set({keySel:[]});
+}
 function keyActions(keys:KeySel[],x:number,y:number){
   if(!keys.length)return;
   const s=useApp.getState();
   s.set({playing:false,keySel:keys,menu:{x,y,items:[
-    {label:t('Editar chave')+` (${keys.length})`,run:()=>s.openDialog('keyEdit',keys)},
-    {label:t('Apagar chave')+` (${keys.length})`,danger:true,run:()=>{
-      if(keys.length>1&&!confirm(`Apagar ${keys.length} chaves?`))return;
-      s.mutate('Apagar chave',p=>deleteKeys(shotOf(p,s.shotId),keys));s.set({keySel:[]});
-    }}
+    {label:t('Editar chave')+` (${keys.length})`,run:()=>editKeys(keys)},
+    {label:t('Apagar chave')+` (${keys.length})`,danger:true,run:()=>removeKeys(keys)}
   ]}});
 }
+/** Ações do quadro: separadas da navegação (toque duplo, pressão prolongada, botão direito ou botão ◆). */
+export function frameActions(n:number,x:number,y:number){
+  const s=useApp.getState(),sh=s.shot(),sel=s.sel;
+  s.set({playing:false});s.setFrame(n);
+  const keys=keysAt(sh,sel,n),cyc=cycledAt(sh,sel,n),items:{label:string,run:()=>void,danger?:boolean}[]=[];
+  if(keys.length){
+    items.push({label:`${t('Editar chave')} · Q${n+1} (${keys.length})`,run:()=>editKeys(keys)});
+    items.push({label:`${t('Apagar chave')} · Q${n+1} (${keys.length})`,danger:true,run:()=>removeKeys(keys)});
+  }
+  if(cyc.length){
+    const src=Math.min(...cyc.map(c=>c.src));
+    items.push({label:`${t('Ir à chave de origem do ciclo')} · Q${src+1}`,run:()=>{s.setFrame(src);}});
+  }
+  if(!keys.length)items.push({label:`${t('Criar chave neste quadro e editar')} · Q${n+1}`,run:()=>{const made=keyHere(n);if(made.length)editKeys(made);else s.toast(t('Selecione um objeto.'));}});
+  else if(cyc.length)items.push({label:t('Tornar editáveis as repetições do ciclo'),run:()=>{const made=keyHere(n);if(made.length)editKeys(keysAt(useApp.getState().shot(),sel,n));}});
+  s.set({menu:{x,y,items}});
+}
+const PCT=new Set(['opacity','scaleX','scaleY']);
+const hex6=(v:string)=>/^#[0-9a-f]{6}$/i.test(v)?v:/^#[0-9a-f]{3}$/i.test(v)?'#'+[...v.slice(1)].map(c=>c+c).join(''):null;
 export function KeyEdit(){
- const s=useApp(),keys=s.dialogArg as KeySel[],sh=s.shot();
+ const s=useApp(),keys=(s.dialogArg as KeySel[])||[],sh=s.shot();
+ const [all,setAll]=useState('');
  const close=()=>s.set({dialog:null,dialogArg:null});
+ const rows=keys.map(k=>({...k,tr:sh.tracks[k.id]?.[k.prop],key:sh.tracks[k.id]?.[k.prop]?.k.find(x=>x.f===k.f)})).filter(r=>r.key);
+ const same=rows.length>0&&rows.every(r=>r.f===rows[0].f);
+ if(!rows.length)return null;
  return <div className="modal-bg" onPointerDown={e=>{if(e.target===e.currentTarget)close()}}>
-  <form className="modal" role="dialog" aria-label="Editar chave" style={{maxWidth:440,display:'flex',flexDirection:'column',gap:12,padding:16}} onSubmit={e=>{
+  <form className="modal keyEdit" role="dialog" aria-label={t('Editar chave')} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();close();}}} onSubmit={e=>{
     e.preventDefault();const data=new FormData(e.currentTarget);
-    s.mutate('Editar chave',p=>{const shot=shotOf(p,sh.id);keys.forEach(({id,prop,f},i)=>{
+    const nf=same?parseInt(String(data.get('frame')??''),10)-1:NaN;
+    const target=same&&Number.isFinite(nf)?Math.max(0,Math.min(sh.dur-1,nf)):null;
+    s.mutate('Editar chave',p=>{const shot=shotOf(p,sh.id);rows.forEach(({id,prop,f},i)=>{
       const key=shot.tracks[id]?.[prop]?.k.find(k=>k.f===f);if(!key)return;
-      const v=data.get('v'+i);if(typeof key.v==='number'&&v!==null&&Number.isFinite(Number(v)))key.v=Number(v);
-      const interp=data.get('i'+i) as InterpT;if(interp&&interp!==key.i)setInterpKeys(shot,[{id,prop,f}],interp);
-    })});close();
+      const raw=data.get('v'+i);
+      if(typeof key.v==='number'&&raw!==null){const n=Number(String(raw).trim().replace(',','.'));if(String(raw).trim()!==''&&Number.isFinite(n))key.v=n/(PCT.has(prop)?100:1);}
+      else if(typeof key.v==='string'&&raw!==null&&String(raw).trim())key.v=String(raw).trim();
+      else if(typeof key.v==='boolean')key.v=raw==='on';
+      const interp=(all||data.get('i'+i)) as InterpT;if(interp&&interp!==key.i)setInterpKeys(shot,[{id,prop,f}],interp);
+    });
+    if(target!==null&&target!==rows[0].f)moveKeys(shot,rows.map(({id,prop,f})=>({id,prop,f})),target-rows[0].f);});
+    if(target!==null&&target!==rows[0].f){s.set({keySel:rows.map(r=>({id:r.id,prop:r.prop,f:target}))});s.setFrame(target);}
+    close();
   }}>
-    <b>Editar chave · Q{keys[0].f+1}</b>
-    <div style={{overflowY:'auto',maxHeight:'55dvh'}}>{keys.map(({id,prop,f},i)=>{
-      const key=sh.tracks[id]?.[prop]?.k.find(k=>k.f===f);if(!key)return null;
-      return <div key={i} style={{marginBottom:12}}><label>{objOf(sh,id)?.name??'Câmara'} · {propLabel(prop)}
-      {typeof key.v==='number'&&<input className="inp" style={{width:'100%',height:42,fontSize:16}} name={'v'+i} type="number" step="any" required defaultValue={key.v}/>}</label>
-      <select className="inp" style={{width:'100%',height:42,marginTop:4}} aria-label="Interpolação" name={'i'+i} defaultValue={key.i}>{INTERP_LIST.map(k=><option key={k} value={k}>{t(INTERP_META[k].label)}</option>)}</select></div>
-    })}</div>
-    <div className="row"><button type="button" className="btn" onClick={close}>Cancelar</button><button type="submit" className="btn pri">Aplicar</button></div>
+    <div className="row"><b style={{flex:1}}>{t('Editar chave')} · Q{rows[0].f+1}{same?'':'…'} <span className="lbl">({rows.length})</span></b><button type="button" className="ib" aria-label={t('Fechar')} onClick={close}><Ic n="close"/></button></div>
+    <div className="row" style={{flexWrap:'wrap'}}>
+      {same&&<label className="row lbl">{t('Quadro')}<input className="inp" name="frame" inputMode="numeric" style={{width:70,height:40,fontSize:16}} defaultValue={rows[0].f+1} aria-label={t('Quadro da chave')}/></label>}
+      {rows.length>1&&<label className="row lbl" style={{flex:1,minWidth:170}}>{t('Interpolação')}<select className="inp" style={{height:40}} value={all} onChange={e=>setAll(e.target.value)} aria-label={t('Interpolação de todas')}><option value="">{t('— por chave —')}</option>{INTERP_LIST.map(k=><option key={k} value={k}>{t(INTERP_META[k].label)}</option>)}</select></label>}
+    </div>
+    <div className="keyRows">{rows.map(({id,prop,key,tr},i)=>{
+      const v=key!.v,name=id==='camera'?t('Câmara'):objOf(sh,id)?.name??id,pct=PCT.has(prop),hx=typeof v==='string'?hex6(v):null;
+      return <div key={id+prop} className="keyRow">
+        <div className="row lbl"><b style={{color:'var(--ink)',flex:1,minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{name} · {propLabel(prop)}</b>{tr?.cycle&&tr.cycle!=='none'&&<span className="chip">{tr.cycle==='loop'?t('ciclo'):t('vai-e-vem')}</span>}{tr?.expr&&<span className="chip" title={tr.expr}>{t('expressão')}</span>}</div>
+        <div className="row">
+          {typeof v==='number'?<label className="row" style={{flex:1}}><input className="inp" name={'v'+i} inputMode="decimal" style={{height:42,fontSize:16}} defaultValue={+(v*(pct?100:1)).toFixed(4)} aria-label={`${t('Valor')} ${propLabel(prop)}`}/>{pct&&<span className="lbl">%</span>}</label>
+          :typeof v==='string'?(hx?<input type="color" name={'v'+i} defaultValue={hx} style={{height:42,width:64}} aria-label={`${t('Cor')} ${propLabel(prop)}`}/>:<input className="inp" name={'v'+i} defaultValue={v} style={{height:42,flex:1}} aria-label={`${t('Valor')} ${propLabel(prop)}`}/>)
+          :typeof v==='boolean'?<label className="row"><input type="checkbox" name={'v'+i} defaultChecked={v}/>{t('Ativo')}</label>
+          :<span className="lbl" style={{flex:1}}>{t('Forma: ajuste os nós neste quadro com a ferramenta Nós.')}</span>}
+          <select className="inp" style={{height:42,width:'auto',flex:1,minWidth:120}} aria-label={t('Interpolação')} name={'i'+i} defaultValue={key!.i} disabled={!!all}>{INTERP_LIST.map(k=><option key={k} value={k}>{t(INTERP_META[k].label)}</option>)}</select>
+        </div>
+      </div>})}</div>
+    <div className="row" style={{justifyContent:'space-between'}}><button type="button" className="btn dan" onClick={()=>{removeKeys(rows.map(({id,prop,f})=>({id,prop,f})));close();}}>{t('Apagar')}</button><span style={{flex:1}}/><button type="button" className="btn" onClick={close}>{t('Cancelar')}</button><button type="submit" className="btn pri">{t('Aplicar')}</button></div>
   </form></div>
 }
 function FrameStrip(){
@@ -144,20 +220,30 @@ function FrameStrip(){
   const ref=useRef<HTMLDivElement>(null);
   const frames=useMemo(()=>new Set(keyFrames(sh,s.sel)),[sh.tracks,s.sel]);
   const [start,scroll]=useState(0);
+  const hold=useRef<{timer:number,n:number,x:number,y:number,fired:boolean}|null>(null),tap=useRef({n:-1,t:0});
   const step=44;
   useEffect(()=>{
     const el=ref.current;if(!el)return;
     const follow=()=>{if(f*step<el.scrollLeft||(f+1)*step>el.scrollLeft+el.clientWidth)el.scrollLeft=(f+.5)*step-el.clientWidth/2};
     follow();const ro=new ResizeObserver(follow);ro.observe(el);return ()=>ro.disconnect();
   },[f]);
+  useEffect(()=>()=>{if(hold.current)clearTimeout(hold.current.timer)},[]);
+  const stop=(drop=false)=>{const h=hold.current;if(h&&!h.fired)clearTimeout(h.timer);if(drop&&h&&!h.fired)hold.current=null;};
   const first=Math.max(0,start-4),count=Math.max(0,Math.min(sh.dur-first,Math.ceil(innerWidth/step)+10));
-  return <div className="strip" ref={ref} onScroll={e=>scroll(Math.floor(e.currentTarget.scrollLeft/step))}>
+  return <div className="strip" ref={ref} onScroll={e=>{stop(true);scroll(Math.floor(e.currentTarget.scrollLeft/step))}}>
     <div style={{position:'relative',width:sh.dur*step,height:44}}>{Array.from({length:count},(_,i)=>{
-      const n=first+i,key=frames.has(n);
-      return <button key={n} aria-label={`${t('Quadro')} ${n+1}${key?' · '+t('Chave'):''}`} aria-current={n===f} style={{left:n*step}} onClick={e=>{s.set({playing:false,keySel:[]});s.setFrame(n);
-        if(key){const ids=s.sel.length?s.sel:Object.keys(sh.tracks);
-          keyActions(ids.flatMap(id=>Object.entries(sh.tracks[id]||{}).filter(([,tr])=>tr.k.some(k=>k.f===n)).map(([prop])=>({id,prop,f:n}))),e.clientX,e.clientY)}
-      }}>{n+1}<span>{key?'◆':'·'}</span></button>
+      const n=first+i,key=frames.has(n),cur=n===f;
+      return <button key={n} aria-haspopup="menu" aria-label={`${t('Quadro')} ${n+1}${key?' · '+t('Chave'):''}`} title={t('Toque: ir ao quadro. Toque duplo ou pressão longa: editar chaves.')} aria-current={cur} data-key={key||undefined} style={{left:n*step}}
+        onPointerDown={e=>{if(e.button!==0||!e.isPrimary)return;stop();const x=e.clientX,y=e.clientY;hold.current={n,x,y,fired:false,timer:window.setTimeout(()=>{const h=hold.current;if(h&&h.n===n&&!h.fired){h.fired=true;navigator.vibrate?.(10);frameActions(n,x,y);}},450)};}}
+        onPointerMove={e=>{const h=hold.current;if(h&&!h.fired&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>10)stop(true);}}
+        onPointerUp={()=>stop()} onPointerCancel={()=>stop(true)} onPointerLeave={()=>stop()}
+        onContextMenu={e=>{e.preventDefault();const h=hold.current;if(h?.fired||(e.nativeEvent as PointerEvent).pointerType==='touch')return;stop(true);frameActions(n,e.clientX,e.clientY);}}
+        onClick={e=>{
+          const h=hold.current;hold.current=null;if(h?.fired&&h.n===n)return;
+          const now=performance.now(),dbl=tap.current.n===n&&now-tap.current.t<450;tap.current={n:dbl?-1:n,t:now};
+          if(dbl){frameActions(n,e.clientX,e.clientY);return;}
+          s.set({playing:false,keySel:[]});s.setFrame(n);
+        }}>{n+1}<span>{key?'◆':'·'}</span></button>
     })}</div>
   </div>
 }
