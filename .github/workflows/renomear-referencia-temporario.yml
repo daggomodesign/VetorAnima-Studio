@@ -1,0 +1,24 @@
+name: Renomear video de referencia
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/renomear-referencia-temporario.yml
+permissions:
+  contents: write
+jobs:
+  renomear:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Renomear e verificar video
+        run: |
+          set -euo pipefail
+          test ! -e referencia-animacao.mp4
+          echo "de188f3375467479858ee750cb93e05b7d46a49eb422cd2f824fa75c917b82c7  screen-20261219-134318.mp4" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv screen-20261219-134318.mp4 referencia-animacao.mp4
+          git rm .github/workflows/renomear-referencia-temporario.yml
+          git commit -m "Renomear vídeo de referência da animação"
+          git push
