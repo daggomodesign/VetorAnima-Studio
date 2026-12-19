@@ -1,0 +1,42 @@
+name: Sincronizar beta 3 temporariamente
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sincronizar-beta3-temporario.yml
+permissions:
+  contents: read
+jobs:
+  sincronizar:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sincronizar sem modificar o pacote
+        run: |
+          set -euo pipefail
+          echo "aW1wb3J0IG9zLCB6aXBmaWxlLCBoYXNobGliLCBwYXRobGliLCBzaHV0aWwsIHN1YnByb2Nlc3MKcm9vdCA9IHBhdGhsaWIuUGF0aC5jd2QoKQphcmNoaXZlID0gcm9vdCAvICd2ZXRvcmFuby1hbmltYXRvci1kZXZlbG9wbWVudC1jaGFsbGVuZ2UuemlwJwphc3NlcnQgaGFzaGxpYi5zaGEyNTYoYXJjaGl2ZS5yZWFkX2J5dGVzKCkpLmhleGRpZ2VzdCgpID09ICcxZDI1ODFjMWQyNWM5OTA2MWIxYTRhYThmZGYyNmY1ZjcwZjRmMTZjMDY1M2FhZmE0Yzk3NDM5MWFmMWVmNDlmJwphc3NlcnQgbm90IChyb290IC8gJ1ZldG9yYW5vLTAuOS4wLWJldGEuMy56aXAnKS5leGlzdHMoKQpwcmV2aW91cyA9IFsndmFsaWRhdGlvbi9jdXJ2YXMucG5nJywgJ3ZhbGlkYXRpb24vMDMtc3R1ZGlvLWRlc2t0b3AucG5nJywgJ3ZhbGlkYXRpb24vY3VydmFzLWF0aXZhcy5wbmcnLCAndmFsaWRhdGlvbi9jb21wb3ItcGFpc2FnZW0ucG5nJywgJ3ZhbGlkYXRpb24vY29tcG9yLnBuZycsICd2YWxpZGF0aW9uLzA0LW1hbmFnZXItbW9iaWxlLnBuZycsICd2YWxpZGF0aW9uLzAyLWRpYWdub3N0aWNzLWRlc2t0b3AucG5nJywgJ3ZhbGlkYXRpb24vMDEtbWFuYWdlci1kZXNrdG9wLnBuZyddCmZvciBuYW1lIGluIHByZXZpb3VzOgogICAgdGFyZ2V0ID0gcm9vdCAvICdoaXN0b3JpY28vdmFsaWRhY2FvLWFudGVyaW9yJyAvIG5hbWUKICAgIHRhcmdldC5wYXJlbnQubWtkaXIocGFyZW50cz1UcnVlLCBleGlzdF9vaz1UcnVlKQogICAgc2h1dGlsLmNvcHkyKHJvb3QgLyBuYW1lLCB0YXJnZXQpCndpdGggemlwZmlsZS5aaXBGaWxlKGFyY2hpdmUpIGFzIHBhY2thZ2U6CiAgICBhc3NlcnQgcGFja2FnZS50ZXN0emlwKCkgaXMgTm9uZQogICAgZm9yIGVudHJ5IGluIHBhY2thZ2UuaW5mb2xpc3QoKToKICAgICAgICBpZiBlbnRyeS5pc19kaXIoKToKICAgICAgICAgICAgY29udGludWUKICAgICAgICBuYW1lID0gcGF0aGxpYi5QdXJlUG9zaXhQYXRoKGVudHJ5LmZpbGVuYW1lKQogICAgICAgIGFzc2VydCBub3QgbmFtZS5pc19hYnNvbHV0ZSgpIGFuZCAnLi4nIG5vdCBpbiBuYW1lLnBhcnRzIGFuZCBub3QgZW50cnkuZmlsZW5hbWUuc3RhcnRzd2l0aCgnLmdpdGh1Yi8nKQogICAgICAgIGFzc2VydCAoZW50cnkuZXh0ZXJuYWxfYXR0ciA+PiAxNikgJiAwbzE3MDAwMCAhPSAwbzEyMDAwMAogICAgICAgIGRhdGEgPSBwYWNrYWdlLnJlYWQoZW50cnkpCiAgICAgICAgZm9yIGRpcmVjdG9yeSBpbiAocm9vdCwgcm9vdCAvICdzdHVkaW8nKToKICAgICAgICAgICAgdGFyZ2V0ID0gZGlyZWN0b3J5IC8gbmFtZQogICAgICAgICAgICBhc3NlcnQgdGFyZ2V0LnJlc29sdmUoKS5pc19yZWxhdGl2ZV90byhkaXJlY3RvcnkucmVzb2x2ZSgpKQogICAgICAgICAgICB0YXJnZXQucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKICAgICAgICAgICAgdGFyZ2V0LndyaXRlX2J5dGVzKGRhdGEpCmZvciBkaXJlY3RvcnkgaW4gKHJvb3QsIHJvb3QgLyAncHVibGljJywgcm9vdCAvICdzdHVkaW8nLCByb290IC8gJ3N0dWRpby9wdWJsaWMnKToKICAgIHNodXRpbC5jb3B5ZmlsZShkaXJlY3RvcnkgLyAnVmV0b3Jhbm8tb2ZmbGluZS5odG1sJywgZGlyZWN0b3J5IC8gJ1ZldG9yQW5pbWEtU3R1ZGlvLW9mZmxpbmUuaHRtbCcpCnJlYWRtZSA9IHJvb3QgLyAnUkVBRE1FLm1kJwpvbGQgPSByZWFkbWUucmVhZF90ZXh0KGVuY29kaW5nPSd1dGYtOCcpCm5vdGljZSA9ICcjIFZldG9yYW5vIEFuaW1hdG9yIDAuOS4wLWJldGEuM1xuXG5BIHZlcnPDo28gYXR1YWwgZXN0w6Egbm9zIGFycXVpdm9zIGRhIHJhaXogZSBlbSBgc3R1ZGlvL2AuIENvbnN1bHRlIGBMRUlBLU1FLm1kYCwgYEVOVFJFR0EubWRgIGUgYENVUlJFTlRfU1RBVEUubWRgIHBhcmEgaW5mb3JtYcOnw7VlcyBkYSBiZXRhLjMuIE9zIFpJUHMgYW50ZXJpb3JlcyBmb3JhbSBwcmVzZXJ2YWRvcy4gQSBkb2N1bWVudGHDp8OjbyBkYSBlbnRyZWdhIG1lbmNpb25hIGFycXVpdm9zIC52YW5pbSBlIE1QNCBxdWUgbsOjbyBjb25zdGFtIG5vIFpJUCByZWNlYmlkby5cblxuLS0tXG5cbj4gTm90YTogbyB0ZXh0byBhYmFpeG8gw6kgaGlzdMOzcmljbyBlIHBvZGUgZGVzY3JldmVyIHZlcnPDtWVzIGFudGVyaW9yZXMuXG5cbicKcmVhZG1lLndyaXRlX3RleHQobm90aWNlICsgb2xkLCBlbmNvZGluZz0ndXRmLTgnKQpzdWJwcm9jZXNzLnJ1bihbJ2dpdCcsICdtdicsIHN0cihhcmNoaXZlLm5hbWUpLCAnVmV0b3Jhbm8tMC45LjAtYmV0YS4zLnppcCddLCBjaGVjaz1UcnVlKQpzdWJwcm9jZXNzLnJ1bihbJ2dpdCcsICdybScsICcuZ2l0aHViL3dvcmtmbG93cy9zaW5jcm9uaXphci1iZXRhMy10ZW1wb3JhcmlvLnltbCddLCBjaGVjaz1UcnVlKQpwcmludCgnUHJvamV0byBzaW5jcm9uaXphZG87IFpJUCBvcmlnaW5hbCByZW5vbWVhZG8gc2VtIG1vZGlmaWNhw6fDo28uJykK" | base64 -d > /tmp/sync-vetorano-beta3.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python /tmp/sync-vetorano-beta3.py
+          git add -A
+          git commit -m "Atualizar Vetorano Animator para 0.9.0-beta.3"
+          git push
+  verificar:
+    needs: sincronizar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+      - name: Compilar
+        run: npm run build
+      - name: Testar motor
+        run: npx tsx src/diag/run-node.ts
